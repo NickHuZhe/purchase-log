@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AccountMenu, LoginView, NoticeView } from './auth'
 import { EntryForm, OrderList } from './ledger'
 import { loadStore, saveStore } from './storage'
+import { fetchCloudStore } from './storage/cloud'
 import { supabase } from './storage/supabase'
 import {
   SupplierManager,
@@ -28,8 +29,13 @@ export default function App() {
   const [store, setStore] = useState(() => loadStore())
 
   useEffect(() => {
-    saveStore(store)
+    if (!supabase) saveStore(store)
   }, [store])
+
+  useEffect(() => {
+    if (!supabase || !user) return
+    fetchCloudStore().then((data) => { if (data) setStore(data) }).catch(() => {})
+  }, [user?.id])
 
   useEffect(() => {
     if (!supabase) return
