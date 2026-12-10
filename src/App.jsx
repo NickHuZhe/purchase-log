@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { AccountMenu, LoginView, NoticeView } from './auth'
 import { EntryForm, OrderList } from './ledger'
 import { loadStore, saveStore } from './storage'
-import { fetchCloudStore } from './storage/cloud'
+import { cloud, fetchCloudStore } from './storage/cloud'
 import { supabase } from './storage/supabase'
 import {
   SupplierManager,
@@ -65,10 +65,12 @@ export default function App() {
       ...prev,
       suppliers: [...prev.suppliers, { id, name, phone, address, paused: false }],
     }))
+    cloud.addSupplier({ id, name, phone, address })
     return id
   }
 
   function handleUpdateSupplier(supplierId, { name, phone, address }) {
+    cloud.updateSupplier(supplierId, { name, phone, address })
     setStore((prev) => ({
       ...prev,
       suppliers: prev.suppliers.map((s) =>
@@ -78,6 +80,8 @@ export default function App() {
   }
 
   function handleToggleSupplierPaused(supplierId) {
+    const cur = store.suppliers.find((s) => s.id === supplierId)
+    if (cur) cloud.setSupplierPaused(supplierId, !cur.paused)
     setStore((prev) => ({
       ...prev,
       suppliers: prev.suppliers.map((s) =>
@@ -94,11 +98,13 @@ export default function App() {
       suppliers: prev.suppliers.filter((s) => s.id !== supplierId),
       items: prev.items.filter((i) => i.supplierId !== supplierId),
     }))
+    cloud.deleteSupplier(supplierId)
     return { ok: true }
   }
 
   function handleAddItem({ supplierId, name, unit, lastUnitPrice }) {
     const id = `item-${Date.now()}`
+    cloud.addItem({ id, supplierId, name, unit, lastUnitPrice })
     setStore((prev) => ({
       ...prev,
       items: [
@@ -109,6 +115,7 @@ export default function App() {
   }
 
   function handleUpdateItem(itemId, { name, unit, lastUnitPrice }) {
+    cloud.updateItem(itemId, { name, unit, lastUnitPrice })
     setStore((prev) => ({
       ...prev,
       items: prev.items.map((i) =>
@@ -118,6 +125,8 @@ export default function App() {
   }
 
   function handleToggleItemPaused(itemId) {
+    const cur = store.items.find((i) => i.id === itemId)
+    if (cur) cloud.setItemPaused(itemId, !cur.paused)
     setStore((prev) => ({
       ...prev,
       items: prev.items.map((i) =>
@@ -133,6 +142,7 @@ export default function App() {
       ...prev,
       items: prev.items.filter((i) => i.id !== itemId),
     }))
+    cloud.deleteItem(itemId)
     return { ok: true }
   }
 
@@ -142,6 +152,7 @@ export default function App() {
       id: orderId,
       date: getLocalToday(),
       supplierId,
+      recorderId: user.id || null,
       recorderName: user.name,
       note: '',
     }
@@ -153,6 +164,7 @@ export default function App() {
       baseUnitPrice: baseUnitPrice ?? unitPrice,
       unitPrice,
     }
+    cloud.addEntry(newOrder, newItem)
     setStore((prev) => ({
       ...prev,
       purchase_orders: [newOrder, ...prev.purchase_orders],
@@ -161,6 +173,7 @@ export default function App() {
   }
 
   function handleUpdateEntry(purchaseItemId, { qty, unitPrice }) {
+    cloud.updateEntry(purchaseItemId, { qty, unitPrice })
     setStore((prev) => ({
       ...prev,
       purchase_items: prev.purchase_items.map((pi) =>
@@ -177,6 +190,9 @@ export default function App() {
   }
 
   function handleDeleteEntry(purchaseItemId) {
+    const target = store.purchase_items.find((pi) => pi.id === purchaseItemId)
+    const dropOrderId = target && !store.purchase_items.some((pi) => pi.id !== purchaseItemId && pi.orderId === target.orderId) ? target.orderId : ""
+    cloud.deleteEntry(purchaseItemId, dropOrderId)
     setStore((prev) => {
       const nextItems = prev.purchase_items.filter((pi) => pi.id !== purchaseItemId)
       const activeOrderIds = new Set(nextItems.map((pi) => pi.orderId))
