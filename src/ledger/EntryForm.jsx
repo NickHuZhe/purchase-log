@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, Modal, MoneyText, NumberInput, WindowPanel } from '../ui'
 
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
@@ -16,6 +16,15 @@ export function EntryForm({ suppliers, items, onAddEntry }) {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+
+  useEffect(() => {
+    if (supplierId || suppliers.length === 0) return
+    const supId = suppliers[0].id
+    const first = items.find((i) => i.supplierId === supId) || null
+    setSupplierId(supId)
+    setItemId(first?.id || "")
+    setUnitPrice(first ? String(first.lastUnitPrice) : "")
+  }, [suppliers, items, supplierId])
 
   const supplier = suppliers.find((s) => s.id === supplierId) || null
   const supplierItems = items.filter((i) => i.supplierId === supplierId)
