@@ -34,7 +34,7 @@ export default function App() {
 
   useEffect(() => {
     if (!supabase || !user) return
-    fetchCloudStore().then((data) => { if (data) setStore(data) }).catch(() => {})
+    fetchCloudStore().then((data) => { if (data) setStore(data) }).catch((err) => console.error("fetchCloudStore failed:", err))
   }, [user?.id])
 
   useEffect(() => {
