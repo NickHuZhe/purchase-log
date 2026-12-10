@@ -18,13 +18,21 @@ export function EntryForm({ suppliers, items, onAddEntry }) {
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
-    if (supplierId || suppliers.length === 0) return
-    const supId = suppliers[0].id
-    const first = items.find((i) => i.supplierId === supId) || null
-    setSupplierId(supId)
-    setItemId(first?.id || "")
-    setUnitPrice(first ? String(first.lastUnitPrice) : "")
-  }, [suppliers, items, supplierId])
+    if (suppliers.length === 0) return
+    const validSup = suppliers.some((s) => s.id === supplierId) ? supplierId : suppliers[0].id
+    const supItems = items.filter((i) => i.supplierId === validSup)
+    if (validSup !== supplierId) {
+      const first = supItems[0] || null
+      setSupplierId(validSup)
+      setItemId(first?.id || "")
+      setUnitPrice(first ? String(first.lastUnitPrice) : "")
+      return
+    }
+    if (supItems.length > 0 && !supItems.some((i) => i.id === itemId)) {
+      setItemId(supItems[0].id)
+      setUnitPrice(String(supItems[0].lastUnitPrice))
+    }
+  }, [suppliers, items, supplierId, itemId])
 
   const supplier = suppliers.find((s) => s.id === supplierId) || null
   const supplierItems = items.filter((i) => i.supplierId === supplierId)
