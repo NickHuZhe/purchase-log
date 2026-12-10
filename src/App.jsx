@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AccountMenu, LoginView, NoticeView } from './auth'
 import { EntryForm, OrderList } from './ledger'
 import { loadStore, saveStore } from './storage'
+import { supabase } from './storage/supabase'
 import {
   SupplierManager,
   getItemById,
@@ -30,16 +31,25 @@ export default function App() {
     saveStore(store)
   }, [store])
 
+  useEffect(() => {
+    if (!supabase) return
+    const toUser = (u) => (u ? { id: u.id, name: u.user_metadata?.display_name || u.email?.split("@")[0] || "同仁" } : null)
+    supabase.auth.getSession().then(({ data }) => setUser(toUser(data.session?.user)))
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setUser(toUser(session?.user)))
+    return () => sub.subscription.unsubscribe()
+  }, [])
+
   function handleLogin({ account }) {
     setShowNotice(true)
     setUser({ name: account })
     return { ok: true }
   }
 
-  function handleLogout() {
+  async function handleLogout() {
+    await supabase?.auth.signOut()
     setShowNotice(true)
     setShowSuppliers(false)
-    setLedgerView('entry')
+    setLedgerView("entry")
     setUser(null)
   }
 
