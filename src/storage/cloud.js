@@ -17,3 +17,39 @@ export async function fetchCloudStore() {
     purchase_items: pi.data.map((r) => ({ id: r.id, orderId: r.order_id, itemId: r.item_id, qty: Number(r.qty), baseUnitPrice: Number(r.base_unit_price), unitPrice: Number(r.unit_price) })),
   }
 }
+
+export const cloud = {
+  addSupplier: (s) => supabase?.from('suppliers').insert({ id: s.id, name: s.name, phone: s.phone, address: s.address, paused: false }),
+  updateSupplier: (id, p) => supabase?.from('suppliers').update({ name: p.name, phone: p.phone, address: p.address }).eq('id', id),
+  setSupplierPaused: (id, paused) => supabase?.from('suppliers').update({ paused }).eq('id', id),
+  deleteSupplier: (id) => supabase?.from('suppliers').delete().eq('id', id),
+  addItem: (i) => supabase?.from('items').insert({ id: i.id, supplier_id: i.supplierId, name: i.name, unit: i.unit, last_unit_price: i.lastUnitPrice, paused: false }),
+  updateItem: (id, p) => supabase?.from('items').update({ name: p.name, unit: p.unit, last_unit_price: p.lastUnitPrice }).eq('id', id),
+  setItemPaused: (id, paused) => supabase?.from('items').update({ paused }).eq('id', id),
+  deleteItem: (id) => supabase?.from('items').delete().eq('id', id),
+  async addEntry(order, item) {
+    if (!supabase) return
+    await supabase.from('purchase_orders').insert({
+      id: order.id,
+      order_date: order.date,
+      supplier_id: order.supplierId,
+      recorder_id: order.recorderId || null,
+      recorder_name: order.recorderName,
+      note: order.note || '',
+    })
+    await supabase.from('purchase_items').insert({
+      id: item.id,
+      order_id: item.orderId,
+      item_id: item.itemId,
+      qty: item.qty,
+      base_unit_price: item.baseUnitPrice,
+      unit_price: item.unitPrice,
+    })
+  },
+  updateEntry: (id, p) => supabase?.from('purchase_items').update({ qty: p.qty, unit_price: p.unitPrice }).eq('id', id),
+  async deleteEntry(id, dropOrderId) {
+    if (!supabase) return
+    await supabase.from('purchase_items').delete().eq('id', id)
+    if (dropOrderId) await supabase.from('purchase_orders').delete().eq('id', dropOrderId)
+  },
+}
