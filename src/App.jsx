@@ -1,0 +1,263 @@
+import { useEffect, useState } from 'react'
+import { AccountMenu, LoginView, NoticeView } from './auth'
+import { EntryForm, OrderList } from './ledger'
+import { loadStore, saveStore } from './storage'
+import {
+  SupplierManager,
+  getItemById,
+  getSupplierById,
+} from './suppliers'
+import { Button } from './ui'
+
+const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
+
+function getLocalToday() {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+export default function App() {
+  const [user, setUser] = useState(null)
+  const [showNotice, setShowNotice] = useState(true)
+  const [showSuppliers, setShowSuppliers] = useState(false)
+  const [ledgerView, setLedgerView] = useState('entry')
+  const [store, setStore] = useState(() => loadStore())
+
+  useEffect(() => {
+    saveStore(store)
+  }, [store])
+
+  function handleLogin({ account }) {
+    setShowNotice(true)
+    setUser({ name: account })
+    return { ok: true }
+  }
+
+  function handleLogout() {
+    setShowNotice(true)
+    setShowSuppliers(false)
+    setLedgerView('entry')
+    setUser(null)
+  }
+
+  function handleAddSupplier({ name, phone, address }) {
+    const id = `sup-${Date.now()}`
+    setStore((prev) => ({
+      ...prev,
+      suppliers: [...prev.suppliers, { id, name, phone, address, paused: false }],
+    }))
+    return id
+  }
+
+  function handleUpdateSupplier(supplierId, { name, phone, address }) {
+    setStore((prev) => ({
+      ...prev,
+      suppliers: prev.suppliers.map((s) =>
+        s.id === supplierId ? { ...s, name, phone, address } : s,
+      ),
+    }))
+  }
+
+  function handleToggleSupplierPaused(supplierId) {
+    setStore((prev) => ({
+      ...prev,
+      suppliers: prev.suppliers.map((s) =>
+        s.id === supplierId ? { ...s, paused: !s.paused } : s,
+      ),
+    }))
+  }
+
+  function handleDeleteSupplier(supplierId) {
+    const used = store.purchase_orders.some((o) => o.supplierId === supplierId)
+    if (used) return { ok: false, message: '這家廠商已有進貨紀錄，改按暫停就好' }
+    setStore((prev) => ({
+      ...prev,
+      suppliers: prev.suppliers.filter((s) => s.id !== supplierId),
+      items: prev.items.filter((i) => i.supplierId !== supplierId),
+    }))
+    return { ok: true }
+  }
+
+  function handleAddItem({ supplierId, name, unit, lastUnitPrice }) {
+    const id = `item-${Date.now()}`
+    setStore((prev) => ({
+      ...prev,
+      items: [
+        ...prev.items,
+        { id, supplierId, name, unit, lastUnitPrice, paused: false },
+      ],
+    }))
+  }
+
+  function handleUpdateItem(itemId, { name, unit, lastUnitPrice }) {
+    setStore((prev) => ({
+      ...prev,
+      items: prev.items.map((i) =>
+        i.id === itemId ? { ...i, name, unit, lastUnitPrice } : i,
+      ),
+    }))
+  }
+
+  function handleToggleItemPaused(itemId) {
+    setStore((prev) => ({
+      ...prev,
+      items: prev.items.map((i) =>
+        i.id === itemId ? { ...i, paused: !i.paused } : i,
+      ),
+    }))
+  }
+
+  function handleDeleteItem(itemId) {
+    const used = store.purchase_items.some((pi) => pi.itemId === itemId)
+    if (used) return { ok: false, message: '這個品項已有進貨紀錄，改按暫停就好' }
+    setStore((prev) => ({
+      ...prev,
+      items: prev.items.filter((i) => i.id !== itemId),
+    }))
+    return { ok: true }
+  }
+
+  function handleAddEntry({ supplierId, itemId, qty, baseUnitPrice, unitPrice }) {
+    const orderId = `ord-${Date.now()}`
+    const newOrder = {
+      id: orderId,
+      date: getLocalToday(),
+      supplierId,
+      recorderName: user.name,
+      note: '',
+    }
+    const newItem = {
+      id: `pi-${Date.now()}`,
+      orderId,
+      itemId,
+      qty,
+      baseUnitPrice: baseUnitPrice ?? unitPrice,
+      unitPrice,
+    }
+    setStore((prev) => ({
+      ...prev,
+      purchase_orders: [newOrder, ...prev.purchase_orders],
+      purchase_items: [newItem, ...prev.purchase_items],
+    }))
+  }
+
+  function handleUpdateEntry(purchaseItemId, { qty, unitPrice }) {
+    setStore((prev) => ({
+      ...prev,
+      purchase_items: prev.purchase_items.map((pi) =>
+        pi.id === purchaseItemId
+          ? {
+              ...pi,
+              qty,
+              baseUnitPrice: pi.baseUnitPrice ?? pi.unitPrice,
+              unitPrice,
+            }
+          : pi,
+      ),
+    }))
+  }
+
+  function handleDeleteEntry(purchaseItemId) {
+    setStore((prev) => {
+      const nextItems = prev.purchase_items.filter((pi) => pi.id !== purchaseItemId)
+      const activeOrderIds = new Set(nextItems.map((pi) => pi.orderId))
+      return {
+        ...prev,
+        purchase_items: nextItems,
+        purchase_orders: prev.purchase_orders.filter((o) => activeOrderIds.has(o.id)),
+      }
+    })
+  }
+
+  if (!user) return <LoginView onLogin={handleLogin} />
+
+  const activeSuppliers = store.suppliers.filter((s) => !s.paused)
+  const activeItems = store.items.filter((i) => !i.paused)
+  const rows = store.purchase_items.map((pi) => {
+    const order = store.purchase_orders.find((o) => o.id === pi.orderId)
+    const supplier = getSupplierById(store.suppliers, order?.supplierId)
+    const item = getItemById(store.items, pi.itemId)
+    return {
+      id: pi.id,
+      date: order?.date || '',
+      recorderName: order?.recorderName || '',
+      supplierName: supplier?.name || '未指定廠商',
+      itemName: item?.name || '未指定品項',
+      unit: item?.unit || '',
+      qty: pi.qty,
+      baseUnitPrice: pi.baseUnitPrice ?? pi.unitPrice,
+      unitPrice: pi.unitPrice,
+      subtotal: round1(pi.qty * pi.unitPrice),
+    }
+  })
+
+  return (
+    <main className="min-h-screen bg-stone-50 p-4">
+      <div className="mx-auto max-w-sm space-y-4">
+        <header className="flex items-center justify-start gap-2">
+          <AccountMenu
+            userName={user.name}
+            onOpenNotice={() => { setShowSuppliers(false); setShowNotice(true) }}
+            onOpenEntry={() => { setShowNotice(false); setShowSuppliers(false); setLedgerView("entry") }}
+            onOpenList={() => { setShowNotice(false); setShowSuppliers(false); setLedgerView("list") }}
+            onOpenSuppliers={() => { setShowNotice(false); setShowSuppliers(true) }}
+            onLogout={handleLogout}
+          />
+        </header>
+
+        {showNotice ? (
+          <NoticeView onContinue={() => setShowNotice(false)} />
+        ) : showSuppliers ? (
+          <SupplierManager
+            suppliers={store.suppliers}
+            items={store.items}
+            onAddSupplier={handleAddSupplier}
+            onUpdateSupplier={handleUpdateSupplier}
+            onToggleSupplierPaused={handleToggleSupplierPaused}
+            onDeleteSupplier={handleDeleteSupplier}
+            onAddItem={handleAddItem}
+            onUpdateItem={handleUpdateItem}
+            onToggleItemPaused={handleToggleItemPaused}
+            onDeleteItem={handleDeleteItem}
+          />
+        ) : (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                type="button"
+                variant={ledgerView === 'entry' ? 'primary' : 'secondary'}
+                onClick={() => setLedgerView('entry')}
+              >
+                新增進貨
+              </Button>
+              <Button
+                type="button"
+                variant={ledgerView === 'list' ? 'primary' : 'secondary'}
+                onClick={() => setLedgerView('list')}
+              >
+                進貨紀錄
+              </Button>
+            </div>
+
+            {ledgerView === 'entry' ? (
+              <EntryForm
+                suppliers={activeSuppliers}
+                items={activeItems}
+                onAddEntry={handleAddEntry}
+              />
+            ) : (
+              <OrderList
+                rows={rows}
+                onUpdateEntry={handleUpdateEntry}
+                onDeleteEntry={handleDeleteEntry}
+              />
+            )}
+          </div>
+        )}
+      </div>
+    </main>
+  )
+}

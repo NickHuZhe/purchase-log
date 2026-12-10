@@ -1,0 +1,177 @@
+import { useState } from 'react'
+import { Button, Modal, WindowPanel } from '../ui'
+import { getItemsForSupplier } from './catalog'
+
+export function SupplierTab({
+  suppliers,
+  items = [],
+  onAddSupplier,
+  onUpdateSupplier,
+  onToggleSupplierPaused,
+  onDeleteSupplier,
+  onOpenItems,
+}) {
+  const [formOpen, setFormOpen] = useState(false)
+  const [expandedId, setExpandedId] = useState('')
+  const [editingId, setEditingId] = useState('')
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [address, setAddress] = useState('')
+  const [pending, setPending] = useState(null)
+  const [pauseTarget, setPauseTarget] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [error, setError] = useState('')
+
+  function resetForm() {
+    setFormOpen(false)
+    setEditingId('')
+    setName('')
+    setPhone('')
+    setAddress('')
+    setPending(null)
+    setError('')
+  }
+
+  function startAdd() {
+    setEditingId('')
+    setName('')
+    setPhone('')
+    setAddress('')
+    setError('')
+    setFormOpen(true)
+  }
+
+  function startEdit(s) {
+    setEditingId(s.id)
+    setName(s.name || '')
+    setPhone(s.phone || '')
+    setAddress(s.address || '')
+    setError('')
+    setFormOpen(true)
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const clean = name.trim()
+    if (!clean) return setError('請輸入廠商名稱')
+    if (suppliers.some((s) => s.name === clean && s.id !== editingId)) return setError('這家廠商已經有了')
+    setError('')
+    setPending({ mode: editingId ? 'edit' : 'add', id: editingId, name: clean, phone: phone.trim(), address: address.trim() })
+  }
+
+  function handleConfirmPending() {
+    if (!pending) return
+    const payload = { name: pending.name, phone: pending.phone, address: pending.address }
+    if (pending.mode === 'edit') onUpdateSupplier?.(pending.id, payload)
+    else onAddSupplier(payload)
+    resetForm()
+  }
+
+  function handleConfirmDelete() {
+    if (!deleteTarget) return
+    const targetId = deleteTarget.id
+    setDeleteTarget(null)
+    const res = onDeleteSupplier?.(targetId)
+    if (res && !res.ok) return setError(res.message || '無法刪除廠商')
+    if (expandedId === targetId) setExpandedId('')
+    if (editingId === targetId) resetForm()
+    else setError('')
+  }
+
+  return (
+    <WindowPanel
+      title="現有廠商"
+      right={
+        <Button type="button" variant={formOpen && !editingId ? 'primary' : 'secondary'} onClick={startAdd} className="px-2.5">
+          新增廠商
+        </Button>
+      }
+    >
+      {formOpen ? (
+        <form onSubmit={handleSubmit} className="space-y-3 border-b border-stone-200 pb-3">
+          <p className="text-sm font-semibold text-[#1f2b40]">{editingId ? '編輯廠商' : '新增廠商'}</p>
+          <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="廠商名稱（例如 大發肉品）" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
+          <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="電話（例如 04-7221234）" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base tabular-nums text-[#1f2b40]" />
+          <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="地址（選填）" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
+          {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+          <div className="flex gap-2">
+            <Button type="submit" className="flex-1">{editingId ? '儲存修改' : '新增廠商'}</Button>
+            <Button type="button" variant="secondary" onClick={resetForm}>取消</Button>
+          </div>
+        </form>
+      ) : error ? (
+        <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+      ) : null}
+
+      <ul className="divide-y divide-stone-100">
+        {suppliers.map((s) => {
+          const count = getItemsForSupplier(items, s.id).length
+          const expanded = expandedId === s.id
+          return (
+            <li key={s.id} className="py-1.5 first:pt-0">
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setExpandedId(expanded ? '' : s.id)}
+                className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-[2px] px-1 text-left text-sm active:bg-[#eef3fc] ${s.paused ? 'opacity-50' : ''}`}
+              >
+                <span className="truncate font-medium text-stone-900">
+                  {s.name}{s.paused ? '（已暫停）' : ''}
+                </span>
+                <span className="shrink-0 text-xs tabular-nums text-stone-500">
+                  {count} 樣 {expanded ? '▴' : '▾'}
+                </span>
+              </button>
+              {expanded ? (
+                <div className="mt-1.5 space-y-2 pb-1">
+                  {s.phone ? <p className="text-xs tabular-nums text-stone-500">電話：{s.phone}</p> : null}
+                  {s.address ? <p className="text-xs text-stone-500">地址：{s.address}</p> : null}
+                  <Button type="button" variant="secondary" onClick={() => onOpenItems?.(s.id)} className="w-full">
+                    品項（{count}）
+                  </Button>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <Button type="button" variant="secondary" onClick={() => startEdit(s)} className="px-0">編輯</Button>
+                    <Button type="button" variant="secondary" onClick={() => setPauseTarget(s)} className="px-0">{s.paused ? '恢復' : '暫停'}</Button>
+                    <Button type="button" variant="secondary" onClick={() => setDeleteTarget(s)} className="px-0 text-red-700">刪除</Button>
+                  </div>
+                </div>
+              ) : null}
+            </li>
+          )
+        })}
+      </ul>
+
+      <Modal open={Boolean(pending)} title={pending?.mode === 'edit' ? '確認修改廠商' : '確認新增廠商'} onClose={() => setPending(null)}>
+        <div className="space-y-2 text-sm text-stone-700">
+          <p>名稱：<span className="font-semibold text-stone-900">{pending?.name}</span></p>
+          <p className="tabular-nums">電話：<span className="text-stone-900">{pending?.phone || '未填'}</span></p>
+          <p>地址：<span className="text-stone-900">{pending?.address || '未填'}</span></p>
+          <div className="grid grid-cols-2 gap-2 pt-2">
+            <Button type="button" variant="secondary" onClick={() => setPending(null)}>回去改</Button>
+            <Button type="button" onClick={handleConfirmPending}>確認</Button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal open={Boolean(pauseTarget)} title={pauseTarget?.paused ? '確認恢復廠商' : '確認暫停廠商'} onClose={() => setPauseTarget(null)}>
+        <div className="space-y-3 text-sm text-stone-700">
+          <p>{pauseTarget?.name}：{pauseTarget?.paused ? '恢復後可再次進貨。' : '暫停後進貨選單將無法選擇。'}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant="secondary" onClick={() => setPauseTarget(null)}>取消</Button>
+            <Button type="button" onClick={() => { onToggleSupplierPaused?.(pauseTarget.id); setPauseTarget(null) }}>確認</Button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal open={Boolean(deleteTarget)} title="確認刪除廠商" onClose={() => setDeleteTarget(null)}>
+        <div className="space-y-3 text-sm text-stone-700">
+          <p>確定要刪除 <span className="font-semibold text-stone-900">{deleteTarget?.name}</span> 嗎？</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant="secondary" onClick={() => setDeleteTarget(null)}>取消</Button>
+            <Button type="button" onClick={handleConfirmDelete} className="text-red-200">確認刪除</Button>
+          </div>
+        </div>
+      </Modal>
+    </WindowPanel>
+  )
+}

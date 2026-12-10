@@ -1,0 +1,207 @@
+import { useState } from 'react'
+import { Button, Modal, MoneyText, NumberInput, WindowPanel } from '../ui'
+
+const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
+
+export function EntryForm({ suppliers, items, onAddEntry }) {
+  const firstSup = suppliers[0]?.id || ''
+  const firstItems = items.filter((i) => i.supplierId === firstSup)
+
+  const [supplierId, setSupplierId] = useState(firstSup)
+  const [itemId, setItemId] = useState(firstItems[0]?.id || '')
+  const [qty, setQty] = useState('1')
+  const [unitPrice, setUnitPrice] = useState(String(firstItems[0]?.lastUnitPrice || ''))
+  const [priceUnlocked, setPriceUnlocked] = useState(false)
+  const [draft, setDraft] = useState([])
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const supplier = suppliers.find((s) => s.id === supplierId) || null
+  const supplierItems = items.filter((i) => i.supplierId === supplierId)
+  const selectedItem = supplierItems.find((i) => i.id === itemId) || null
+  const unitLabel = selectedItem?.unit || '單位'
+  const draftTotal = round1(draft.reduce((sum, row) => sum + round1(row.qty * row.unitPrice), 0))
+
+  function handleSupplierChange(nextId) {
+    if (draft.length > 0) return setError('請先送出或清空暫存，再換廠商')
+    setSupplierId(nextId)
+    const first = items.filter((i) => i.supplierId === nextId)[0] || null
+    setItemId(first?.id || '')
+    setUnitPrice(first ? String(first.lastUnitPrice) : '')
+    setPriceUnlocked(false)
+    setError('')
+    setNotice('')
+  }
+
+  function handleItemChange(nextId) {
+    setItemId(nextId)
+    const found = supplierItems.find((i) => i.id === nextId)
+    setUnitPrice(found ? String(found.lastUnitPrice) : '')
+    setPriceUnlocked(false)
+  }
+
+  function handleAddDraft(e) {
+    e.preventDefault()
+    const parsedQty = Number(qty)
+    const basePrice = round1(selectedItem?.lastUnitPrice)
+    const parsedPrice = priceUnlocked ? round1(unitPrice) : basePrice
+    if (!supplierId || !selectedItem) return setError('這家廠商還沒有品項，請先建立')
+    if (!(parsedQty > 0) || parsedPrice <= 0) return setError('數量與單價都要大於 0')
+    setError('')
+    setNotice('')
+    setDraft((prev) => [
+      ...prev,
+      {
+        key: `${Date.now()}-${prev.length}`,
+        itemId: selectedItem.id,
+        name: selectedItem.name,
+        unit: selectedItem.unit,
+        qty: parsedQty,
+        baseUnitPrice: basePrice,
+        unitPrice: parsedPrice,
+      },
+    ])
+    setQty('1')
+    setUnitPrice(String(selectedItem.lastUnitPrice || ''))
+    setPriceUnlocked(false)
+  }
+
+  function handleConfirmSubmit() {
+    if (draft.length === 0) return setConfirmOpen(false)
+    const count = draft.length
+    for (const row of draft) {
+      onAddEntry({
+        supplierId,
+        itemId: row.itemId,
+        qty: row.qty,
+        baseUnitPrice: row.baseUnitPrice,
+        unitPrice: row.unitPrice,
+      })
+    }
+    setDraft([])
+    setConfirmOpen(false)
+    setError('')
+    setNotice(`已送出 ${count} 樣`)
+  }
+
+  return (
+    <WindowPanel title="新增進貨">
+      <form onSubmit={handleAddDraft} className="space-y-3">
+        <select value={supplierId} onChange={(e) => handleSupplierChange(e.target.value)} className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]">
+          {suppliers.map((s) => (
+            <option key={s.id} value={s.id}>{s.name}</option>
+          ))}
+        </select>
+        <select value={itemId} onChange={(e) => handleItemChange(e.target.value)} disabled={supplierItems.length === 0} className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40] disabled:bg-stone-100 disabled:text-stone-400">
+          {supplierItems.length === 0 ? <option value="">尚無品項</option> : supplierItems.map((i) => <option key={i.id} value={i.id}>{i.name} · {i.unit}</option>)}
+        </select>
+        <div className="relative">
+          <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="數量" className="pr-12" />
+          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-stone-500">{unitLabel}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          {priceUnlocked ? (
+            <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={`NT$ / ${unitLabel}`} className="flex-1" />
+          ) : (
+            <div className="flex min-h-11 flex-1 items-center justify-between rounded-[2px] border border-stone-300 bg-stone-100 px-3 text-sm text-stone-700">
+              <span>單價 / {unitLabel}</span>
+              <MoneyText amount={selectedItem?.lastUnitPrice || 0} className="font-semibold text-stone-900" />
+            </div>
+          )}
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={!selectedItem}
+            onClick={() => {
+              setUnitPrice(String(selectedItem?.lastUnitPrice || ''))
+              setPriceUnlocked((v) => !v)
+            }}
+            className="shrink-0 px-3"
+          >
+            {priceUnlocked ? '鎖定' : '調價'}
+          </Button>
+        </div>
+        {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+        {notice ? <p role="status" className="rounded-[2px] bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p> : null}
+        <Button type="submit" variant="secondary" disabled={supplierItems.length === 0} className="w-full">加入暫存</Button>
+
+        <div className="space-y-2 border-t border-stone-200 pt-3">
+          <div className="flex items-baseline justify-between">
+            <span className="text-xs font-medium text-stone-500">暫存明細（{draft.length} 樣）</span>
+            <MoneyText amount={draftTotal} className="text-sm font-semibold text-stone-900" />
+          </div>
+          {draft.length === 0 ? (
+            <p className="text-sm text-stone-500">先加入品項，核對完再整張送出</p>
+          ) : (
+            <ul className="divide-y divide-stone-100">
+              {draft.map((row) => {
+                const adjusted = row.baseUnitPrice !== row.unitPrice
+                return (
+                  <li key={row.key} className="flex items-center justify-between gap-2 py-2 text-sm">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-stone-900">{row.name}</p>
+                      <p className="text-xs tabular-nums text-stone-500">
+                        {row.qty} {row.unit} ×{' '}
+                        {adjusted ? (
+                          <span className="text-amber-700">原 {row.baseUnitPrice.toFixed(1)} → {row.unitPrice.toFixed(1)}</span>
+                        ) : (
+                          <span>NT$ {row.unitPrice.toFixed(1)}</span>
+                        )}
+                        /{row.unit}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <MoneyText amount={round1(row.qty * row.unitPrice)} className="font-medium text-stone-900" />
+                      <Button type="button" variant="secondary" onClick={() => setDraft((prev) => prev.filter((d) => d.key !== row.key))} className="px-2.5 text-red-700">移除</Button>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          <Button type="button" disabled={draft.length === 0} onClick={() => setConfirmOpen(true)} className="w-full">整張送出</Button>
+        </div>
+
+        <Modal open={confirmOpen} title="確認送出進貨" onClose={() => setConfirmOpen(false)}>
+          <div className="space-y-3 text-sm text-stone-700">
+            <div className="flex items-baseline justify-between">
+              <p>廠商：<span className="font-semibold text-stone-900">{supplier?.name || '未指定'}</span></p>
+              <span className="text-xs tabular-nums text-stone-500">{draft.length} 樣</span>
+            </div>
+            <ul className="max-h-60 divide-y divide-stone-100 overflow-y-auto border-y border-stone-200">
+              {draft.map((row) => {
+                const adjusted = row.baseUnitPrice !== row.unitPrice
+                return (
+                  <li key={row.key} className="flex items-center justify-between gap-2 py-2">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-stone-900">{row.name}</p>
+                      <p className="text-xs tabular-nums text-stone-500">
+                        {row.qty} {row.unit} ×{' '}
+                        {adjusted ? (
+                          <span className="text-amber-700">原 {row.baseUnitPrice.toFixed(1)} → {row.unitPrice.toFixed(1)}</span>
+                        ) : (
+                          <span>NT$ {row.unitPrice.toFixed(1)}</span>
+                        )}
+                        /{row.unit}
+                      </p>
+                    </div>
+                    <MoneyText amount={round1(row.qty * row.unitPrice)} className="shrink-0 font-medium text-stone-900" />
+                  </li>
+                )
+              })}
+            </ul>
+            <div className="flex items-baseline justify-between">
+              <span>總金額</span>
+              <MoneyText amount={draftTotal} className="text-base font-semibold text-stone-900" />
+            </div>
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <Button type="button" variant="secondary" onClick={() => setConfirmOpen(false)}>回去改</Button>
+              <Button type="button" onClick={handleConfirmSubmit}>確認送出</Button>
+            </div>
+          </div>
+        </Modal>
+      </form>
+    </WindowPanel>
+  )
+}
