@@ -246,7 +246,7 @@ export default function App() {
         </header>
 
         {showNotice ? (
-          <NoticeView onContinue={() => setShowNotice(false)} />
+          <NoticeView user={user} />
         ) : showSuppliers ? (
           <SupplierManager
             suppliers={store.suppliers}
