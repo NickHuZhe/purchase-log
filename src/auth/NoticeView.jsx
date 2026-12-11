@@ -80,17 +80,7 @@ export function NoticeView({ user }) {
         </Button>
       }
     >
-      {formOpen ? (
-        <form onSubmit={handleAdd} className="space-y-2.5 pb-1">
-          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="公告標題" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
-          <textarea rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder="公告內容" className="w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] p-3 text-base text-[#1f2b40]" />
-          {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-          <div className="grid grid-cols-2 gap-2">
-            <Button type="button" variant="secondary" onClick={() => setFormOpen(false)}>取消</Button>
-            <Button type="submit">發布</Button>
-          </div>
-        </form>
-      ) : loading ? (
+      {loading ? (
         <p className="text-sm text-stone-500">載入公告中...</p>
       ) : notices.length === 0 ? (
         <p className="text-sm text-stone-500">目前沒有公告</p>
@@ -183,6 +173,14 @@ export function NoticeView({ user }) {
           <p>確定要刪除 <span className="font-semibold text-stone-900">{deleteTarget?.title}</span> 嗎？</p>
           <Button type="button" onClick={handleConfirmDelete} className="w-full text-red-200">確認刪除</Button>
         </div>
+      </Modal>
+          <Modal open={formOpen} title="新增公告" onClose={() => { setFormOpen(false); setError("") }}>
+        <form onSubmit={handleAdd} className="space-y-2.5">
+          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="公告標題" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
+          <textarea rows={4} value={body} onChange={(e) => setBody(e.target.value)} placeholder="公告內容" className="w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] p-3 text-base text-[#1f2b40]" />
+          {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+          <Button type="submit" className="w-full">發布</Button>
+        </form>
       </Modal>
     </WindowPanel>
   )
