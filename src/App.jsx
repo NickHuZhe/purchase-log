@@ -45,9 +45,14 @@ export default function App() {
     return () => sub.subscription.unsubscribe()
   }, [])
 
-  function handleLogin({ account }) {
+  async function handleLogin({ account, password }) {
+    if (!supabase) return { ok: false, message: "尚未設定雲端連線" }
+    const email = account.includes("@") ? account : `${account}@store.local`
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) return { ok: false, message: "帳號或密碼錯誤" }
+    const u = data.user
     setShowNotice(true)
-    setUser({ name: account })
+    setUser({ id: u.id, name: u.user_metadata?.display_name || account })
     return { ok: true }
   }
 
