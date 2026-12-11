@@ -18,9 +18,6 @@ export function Modal({ open, title, onClose, hideClose = false, children }) {
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose?.()
-      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
     >
       <div className="w-full max-w-sm overflow-hidden rounded-[4px] border border-[#4c5d7a] bg-white shadow-lg">
