@@ -225,10 +225,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
               <span>總金額</span>
               <MoneyText amount={draftTotal} className="text-base font-semibold text-stone-900" />
             </div>
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <Button type="button" variant="secondary" onClick={() => setConfirmOpen(false)}>回去改</Button>
-              <Button type="button" onClick={handleConfirmSubmit}>確認送出</Button>
-            </div>
+            <Button type="button" onClick={handleConfirmSubmit} className="w-full">確認送出</Button>
           </div>
         </Modal>
       </form>

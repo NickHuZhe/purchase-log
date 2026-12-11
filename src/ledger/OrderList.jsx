@@ -170,20 +170,14 @@ export function OrderList({ rows, onUpdateEntry, onDeleteEntry, entryForm }) {
             <NumberInput decimal value={editPrice} onChange={(e) => setEditPrice(e.target.value)} placeholder={`NT$ / ${editTarget?.unit || ''}`} />
           </div>
           {editError ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{editError}</p> : null}
-          <div className="grid grid-cols-2 gap-2">
-            <Button type="button" variant="secondary" onClick={() => setEditTarget(null)}>取消</Button>
-            <Button type="button" onClick={saveEdit}>儲存修改</Button>
-          </div>
+          <Button type="button" onClick={saveEdit} className="w-full">儲存修改</Button>
         </div>
       </Modal>
 
       <Modal open={Boolean(deleteTarget)} title="確認刪除紀錄" onClose={() => setDeleteTarget(null)}>
         <div className="space-y-3 text-sm text-stone-700">
           <p>確定要刪除 <span className="font-semibold text-stone-900">{deleteTarget?.itemName}（{deleteTarget?.qty} {deleteTarget?.unit}）</span> 嗎？</p>
-          <div className="grid grid-cols-2 gap-2">
-            <Button type="button" variant="secondary" onClick={() => setDeleteTarget(null)}>取消</Button>
-            <Button type="button" onClick={confirmDelete} className="text-red-200">確認刪除</Button>
-          </div>
+          <Button type="button" onClick={confirmDelete} className="w-full text-red-200">確認刪除</Button>
         </div>
       </Modal>
       {entryOpen ? (

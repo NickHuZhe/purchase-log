@@ -109,7 +109,7 @@ export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpd
       }
     >
       {!formOpen && error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      <Modal open={formOpen} hideClose title={editingId ? '編輯品項' : '新增品項'} onClose={() => {}}>
+      <Modal open={formOpen} title={editingId ? '編輯品項' : '新增品項'} onClose={resetForm}>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="flex gap-2">
             <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="品項名稱（例如 豬五花）" className="min-h-11 min-w-0 flex-1 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
@@ -121,10 +121,7 @@ export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpd
           </div>
           <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={`預設單價（NT$ / ${unit}）`} />
           {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-          <div className="flex gap-2">
-            <Button type="submit" className="flex-1">{editingId ? '儲存修改' : '新增品項'}</Button>
-            <Button type="button" variant="secondary" onClick={resetForm}>取消</Button>
-          </div>
+          <Button type="submit" className="w-full">{editingId ? '儲存修改' : '新增品項'}</Button>
         </form>
       </Modal>
 
@@ -171,30 +168,21 @@ export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpd
             <span>預設單價</span>
             <MoneyText amount={pending?.lastUnitPrice} className="text-base font-semibold text-stone-900" />
           </div>
-          <div className="grid grid-cols-2 gap-2 pt-2">
-            <Button type="button" variant="secondary" onClick={() => setPending(null)}>回去改</Button>
-            <Button type="button" onClick={handleConfirmPending}>確認</Button>
-          </div>
+          <Button type="button" onClick={handleConfirmPending} className="w-full">確認</Button>
         </div>
       </Modal>
 
       <Modal open={Boolean(pauseTarget)} title={pauseTarget?.paused ? '確認恢復品項' : '確認暫停品項'} onClose={() => setPauseTarget(null)}>
         <div className="space-y-3 text-sm text-stone-700">
           <p>{pauseTarget?.name}：{pauseTarget?.paused ? '恢復後可再次進貨。' : '暫停後進貨選單將無法選擇。'}</p>
-          <div className="grid grid-cols-2 gap-2">
-            <Button type="button" variant="secondary" onClick={() => setPauseTarget(null)}>取消</Button>
-            <Button type="button" onClick={() => { onToggleItemPaused?.(pauseTarget.id); setPauseTarget(null) }}>確認</Button>
-          </div>
+          <Button type="button" onClick={() => { onToggleItemPaused?.(pauseTarget.id); setPauseTarget(null) }} className="w-full">確認</Button>
         </div>
       </Modal>
 
       <Modal open={Boolean(deleteTarget)} title="確認刪除品項" onClose={() => setDeleteTarget(null)}>
         <div className="space-y-3 text-sm text-stone-700">
           <p>確定要刪除 <span className="font-semibold text-stone-900">{deleteTarget?.name}（{deleteTarget?.unit}）</span> 嗎？</p>
-          <div className="grid grid-cols-2 gap-2">
-            <Button type="button" variant="secondary" onClick={() => setDeleteTarget(null)}>取消</Button>
-            <Button type="button" onClick={handleConfirmDelete} className="text-red-200">確認刪除</Button>
-          </div>
+          <Button type="button" onClick={handleConfirmDelete} className="w-full text-red-200">確認刪除</Button>
         </div>
       </Modal>
     </WindowPanel>

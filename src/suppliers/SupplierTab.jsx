@@ -89,16 +89,13 @@ export function SupplierTab({
       }
     >
       {!formOpen && error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      <Modal open={formOpen} hideClose title={editingId ? '編輯廠商' : '新增廠商'} onClose={() => {}}>
+      <Modal open={formOpen} title={editingId ? '編輯廠商' : '新增廠商'} onClose={resetForm}>
         <form onSubmit={handleSubmit} className="space-y-3">
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="廠商名稱（例如 大發肉品）" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
           <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="電話（例如 04-7221234）" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base tabular-nums text-[#1f2b40]" />
           <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="地址（選填）" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
           {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-          <div className="flex gap-2">
-            <Button type="submit" className="flex-1">{editingId ? '儲存修改' : '新增廠商'}</Button>
-            <Button type="button" variant="secondary" onClick={resetForm}>取消</Button>
-          </div>
+          <Button type="submit" className="w-full">{editingId ? '儲存修改' : '新增廠商'}</Button>
         </form>
       </Modal>
 
@@ -151,30 +148,21 @@ export function SupplierTab({
           <p>名稱：<span className="font-semibold text-stone-900">{pending?.name}</span></p>
           <p className="tabular-nums">電話：<span className="text-stone-900">{pending?.phone || '未填'}</span></p>
           <p>地址：<span className="text-stone-900">{pending?.address || '未填'}</span></p>
-          <div className="grid grid-cols-2 gap-2 pt-2">
-            <Button type="button" variant="secondary" onClick={() => setPending(null)}>回去改</Button>
-            <Button type="button" onClick={handleConfirmPending}>確認</Button>
-          </div>
+          <Button type="button" onClick={handleConfirmPending} className="w-full">確認</Button>
         </div>
       </Modal>
 
       <Modal open={Boolean(pauseTarget)} title={pauseTarget?.paused ? '確認恢復廠商' : '確認暫停廠商'} onClose={() => setPauseTarget(null)}>
         <div className="space-y-3 text-sm text-stone-700">
           <p>{pauseTarget?.name}：{pauseTarget?.paused ? '恢復後可再次進貨。' : '暫停後進貨選單將無法選擇。'}</p>
-          <div className="grid grid-cols-2 gap-2">
-            <Button type="button" variant="secondary" onClick={() => setPauseTarget(null)}>取消</Button>
-            <Button type="button" onClick={() => { onToggleSupplierPaused?.(pauseTarget.id); setPauseTarget(null) }}>確認</Button>
-          </div>
+          <Button type="button" onClick={() => { onToggleSupplierPaused?.(pauseTarget.id); setPauseTarget(null) }} className="w-full">確認</Button>
         </div>
       </Modal>
 
       <Modal open={Boolean(deleteTarget)} title="確認刪除廠商" onClose={() => setDeleteTarget(null)}>
         <div className="space-y-3 text-sm text-stone-700">
           <p>確定要刪除 <span className="font-semibold text-stone-900">{deleteTarget?.name}</span> 嗎？</p>
-          <div className="grid grid-cols-2 gap-2">
-            <Button type="button" variant="secondary" onClick={() => setDeleteTarget(null)}>取消</Button>
-            <Button type="button" onClick={handleConfirmDelete} className="text-red-200">確認刪除</Button>
-          </div>
+          <Button type="button" onClick={handleConfirmDelete} className="w-full text-red-200">確認刪除</Button>
         </div>
       </Modal>
     </WindowPanel>

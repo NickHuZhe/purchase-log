@@ -181,10 +181,7 @@ export function NoticeView({ user }) {
       <Modal open={Boolean(deleteTarget)} title="確認刪除公告" onClose={() => setDeleteTarget(null)}>
         <div className="space-y-3 text-sm text-stone-700">
           <p>確定要刪除 <span className="font-semibold text-stone-900">{deleteTarget?.title}</span> 嗎？</p>
-          <div className="grid grid-cols-2 gap-2">
-            <Button type="button" variant="secondary" onClick={() => setDeleteTarget(null)}>取消</Button>
-            <Button type="button" onClick={handleConfirmDelete} className="text-red-200">確認刪除</Button>
-          </div>
+          <Button type="button" onClick={handleConfirmDelete} className="w-full text-red-200">確認刪除</Button>
         </div>
       </Modal>
     </WindowPanel>

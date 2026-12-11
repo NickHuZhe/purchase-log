@@ -48,20 +48,16 @@ export function Button({
         <Modal open={askOpen} title={finalConfirmTitle} onClose={() => setAskOpen(false)}>
           <div className="space-y-3 text-sm text-stone-700">
             <p>{finalConfirmText}</p>
-            <div className="grid grid-cols-2 gap-2">
-              <Button type="button" variant="secondary" onClick={() => setAskOpen(false)}>
-                取消
-              </Button>
-              <Button
-                type="button"
-                onClick={(e) => {
-                  setAskOpen(false)
-                  onClick?.(e)
-                }}
-              >
-                確認
-              </Button>
-            </div>
+            <Button
+              type="button"
+              className="w-full"
+              onClick={(e) => {
+                setAskOpen(false)
+                onClick?.(e)
+              }}
+            >
+              確認
+            </Button>
           </div>
         </Modal>
       ) : null}
