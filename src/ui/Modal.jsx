@@ -25,7 +25,7 @@ export function Modal({ open, title, onClose, hideClose = false, children }) {
     >
       <div className="w-full max-w-sm overflow-hidden rounded-[4px] border border-[#4c5d7a] bg-white shadow-lg">
         <div className="flex items-center justify-between gap-2 border-b border-[#8d9cb8] bg-gradient-to-b from-[#eef3fc] to-[#d9e3f5] px-3 py-2">
-          <h3 className="text-sm font-semibold text-[#1f2b40]">{title}</h3>
+          <h3 className="text-sm font-semibold text-[#1f2b40] min-w-0 flex-1">{title}</h3>
           {hideClose ? null : <Button type="button" variant="secondary" onClick={onClose} className="px-2.5">關閉</Button>}
         </div>
         <div className="p-4">{children}</div>
