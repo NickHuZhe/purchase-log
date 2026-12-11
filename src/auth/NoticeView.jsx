@@ -116,24 +116,35 @@ export function NoticeView({ user }) {
       <Modal
         open={Boolean(activeNotice)}
         hideClose={editing}
-        title={editing ? '編輯公告' : (activeNotice?.title || '公告內容')}
+        title={activeNotice?.title || '公告內容'}
         onClose={() => { if (!editing) setActiveNotice(null) }}
       >
-        {editing ? (
-          <form onSubmit={handleSaveEdit} className="space-y-2.5">
-            <input type="text" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
-            <textarea rows={4} value={editBody} onChange={(e) => setEditBody(e.target.value)} className="w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] p-3 text-base text-[#1f2b40]" />
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <Button type="button" variant="secondary" onClick={() => setEditing(false)}>取消</Button>
-              <Button type="submit">儲存修改</Button>
+        <form onSubmit={handleSaveEdit} className="space-y-3">
+          {editing ? (
+            <div className="space-y-2 rounded-[2px] bg-stone-50 p-3">
+              <input
+                type="text"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                placeholder="公告標題"
+                className="min-h-10 w-full rounded-[2px] border border-[#6f82a3] bg-white px-2.5 text-sm font-semibold text-[#1f2b40]"
+              />
+              <textarea
+                rows={8}
+                value={editBody}
+                onChange={(e) => setEditBody(e.target.value)}
+                placeholder="公告內容"
+                className="w-full rounded-[2px] border border-[#6f82a3] bg-white p-2.5 text-sm text-stone-800"
+              />
             </div>
-          </form>
-        ) : (
-          <div className="space-y-3">
+          ) : (
             <div className="max-h-[45vh] overflow-y-auto rounded-[2px] bg-stone-50 p-3">
               <p className="whitespace-pre-wrap text-sm text-stone-700">{activeNotice?.body}</p>
               {activeNotice?.author_name ? <p className="mt-3 text-right text-xs text-stone-500">發布人：{activeNotice.author_name}</p> : null}
             </div>
+          )}
+
+          {!editing ? (
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-stone-600">已讀簽名（{sigs.length} 人）</span>
@@ -149,12 +160,22 @@ export function NoticeView({ user }) {
                 </div>
               ) : <p className="text-xs text-stone-400">尚未有同仁簽名</p>}
             </div>
-            <div className="flex items-center justify-end gap-2 border-t border-stone-100 pt-2.5">
-              <Button type="button" variant="secondary" onClick={() => setDeleteTarget(activeNotice)} className="px-2.5 text-red-700">刪除</Button>
-              <Button type="button" variant="secondary" onClick={() => setEditing(true)} className="px-2.5">編輯</Button>
-            </div>
+          ) : null}
+
+          <div className="flex items-center justify-end gap-2 border-t border-stone-100 pt-2.5">
+            {editing ? (
+              <>
+                <Button type="button" variant="secondary" onClick={() => setEditing(false)} className="px-3">取消</Button>
+                <Button type="submit" className="px-3">儲存修改</Button>
+              </>
+            ) : (
+              <>
+                <Button type="button" variant="secondary" onClick={() => setDeleteTarget(activeNotice)} className="px-2.5 text-red-700">刪除</Button>
+                <Button type="button" variant="secondary" onClick={() => setEditing(true)} className="px-2.5">編輯</Button>
+              </>
+            )}
           </div>
-        )}
+        </form>
       </Modal>
 
       <Modal open={Boolean(deleteTarget)} title="確認刪除公告" onClose={() => setDeleteTarget(null)}>
