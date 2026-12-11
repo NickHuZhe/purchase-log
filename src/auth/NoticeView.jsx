@@ -115,7 +115,7 @@ export function NoticeView({ user }) {
 
       <Modal
         open={Boolean(activeNotice)}
-        hideClose
+        hideClose={editing}
         title={
           editing ? '編輯公告' : (
             <div className="flex w-full items-center justify-between gap-3">
@@ -156,12 +156,9 @@ export function NoticeView({ user }) {
                 </div>
               ) : <p className="text-xs text-stone-400">尚未有同仁簽名</p>}
             </div>
-            <div className="flex items-center justify-between border-t border-stone-100 pt-2.5">
-              <div className="flex gap-2">
-                <Button type="button" variant="secondary" onClick={() => setDeleteTarget(activeNotice)} className="px-2.5 text-red-700">刪除</Button>
-                <Button type="button" variant="secondary" onClick={() => setEditing(true)} className="px-2.5">編輯</Button>
-              </div>
-              <Button type="button" onClick={() => setActiveNotice(null)} className="px-3">關閉</Button>
+            <div className="flex items-center justify-end gap-2 border-t border-stone-100 pt-2.5">
+              <Button type="button" variant="secondary" onClick={() => setDeleteTarget(activeNotice)} className="px-2.5 text-red-700">刪除</Button>
+              <Button type="button" variant="secondary" onClick={() => setEditing(true)} className="px-2.5">編輯</Button>
             </div>
           </div>
         )}
