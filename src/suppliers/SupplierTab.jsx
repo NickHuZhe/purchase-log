@@ -160,13 +160,13 @@ export function SupplierTab({
                   ) : null}
                   {s.address ? <p className="text-xs text-stone-500">地址：{s.address}</p> : null}
                   <div className="grid grid-cols-[1.85rem_1fr_1fr_1fr] gap-1.5">
-                    <div className="flex h-[34px] flex-col overflow-hidden rounded-[2px] border border-[#8d9cb8]">
+                    <div className="flex h-10 flex-col overflow-hidden rounded-[2px] border border-[#8d9cb8]">
                       <button type="button" disabled={idx === 0} onClick={() => onMoveSupplier?.(s.id, -1)} aria-label="上移" className="flex flex-1 items-center justify-center border-b border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 -rotate-90" /></button>
                       <button type="button" disabled={idx === suppliers.length - 1} onClick={() => onMoveSupplier?.(s.id, 1)} aria-label="下移" className="flex flex-1 items-center justify-center bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 rotate-90" /></button>
                     </div>
-                    <Button type="button" variant="secondary" onClick={() => startEdit(s)} className="min-h-0 h-[34px] px-0 text-xs">編輯</Button>
-                    <Button type="button" variant="secondary" onClick={() => setPauseTarget(s)} className="min-h-0 h-[34px] px-0 text-xs">{s.paused ? '恢復' : '暫停'}</Button>
-                    <Button type="button" variant="secondary" onClick={() => setDeleteTarget(s)} className="min-h-0 h-[34px] px-0 text-xs text-red-700">刪除</Button>
+                    <Button type="button" variant="secondary" onClick={() => startEdit(s)} className="!min-h-0 h-10 px-0 text-sm">編輯</Button>
+                    <Button type="button" variant="secondary" onClick={() => setPauseTarget(s)} className="!min-h-0 h-10 px-0 text-sm">{s.paused ? '恢復' : '暫停'}</Button>
+                    <Button type="button" variant="secondary" onClick={() => setDeleteTarget(s)} className="!min-h-0 h-10 px-0 text-sm text-red-700">刪除</Button>
                   </div>
                 </div>
               ) : null}
