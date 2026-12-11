@@ -104,7 +104,21 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
   }
 
   return (
-    <WindowPanel title="新增進貨">
+    <WindowPanel
+      title="新增進貨"
+      right={
+        onClose ? (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="關閉新增視窗"
+            className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-[#8f2424] bg-gradient-to-b from-[#f06565] to-[#c92a2a] text-xs font-bold text-white shadow-[inset_0_1px_0_#ffa8a8] active:from-[#c92a2a] active:to-[#a61e1e]"
+          >
+            ✕
+          </button>
+        ) : null
+      }
+    >
       <form onSubmit={handleAddDraft} className="space-y-3">
         <SelectBox value={supplierId} options={suppliers.map((s) => ({ value: s.id, label: s.name }))} onChange={handleSupplierChange} placeholder="請選擇廠商" />
         <SelectBox value={itemId} disabled={supplierItems.length === 0} placeholder="尚無品項" options={supplierItems.map((i) => ({ value: i.id, label: `${i.name} · ${i.unit}` }))} onChange={handleItemChange} />

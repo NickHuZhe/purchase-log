@@ -190,9 +190,6 @@ export function OrderList({ rows, onUpdateEntry, onDeleteEntry, entryForm }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3">
           <div className="max-h-[90vh] w-full max-w-md overflow-y-auto space-y-2">
             {isValidElement(entryForm) ? cloneElement(entryForm, { onClose: () => setEntryOpen(false) }) : entryForm}
-            <Button type="button" variant="secondary" onClick={() => setEntryOpen(false)} className="w-full bg-white">
-              關閉新增視窗
-            </Button>
           </div>
         </div>
       ) : null}
