@@ -36,6 +36,10 @@ export const cloud = {
   updateItem: async (id, p) => check(await supabase?.from('items').update({ name: p.name, unit: p.unit, last_unit_price: p.lastUnitPrice }).eq('id', id)),
   setItemPaused: async (id, paused) => check(await supabase?.from('items').update({ paused }).eq('id', id)),
   deleteItem: async (id) => check(await supabase?.from('items').delete().eq('id', id)),
+  async reorderItems(ids) {
+    if (!supabase) return
+    await Promise.all(ids.map((id, idx) => supabase.from('items').update({ sort_order: idx + 1 }).eq('id', id)))
+  },
   async addEntry(order, item) {
     if (!supabase) return
     const r1 = check(await supabase.from('purchase_orders').insert({

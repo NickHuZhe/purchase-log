@@ -13,6 +13,7 @@ export function SupplierManager({
   onAddItem,
   onUpdateItem,
   onToggleItemPaused,
+  onMoveItem,
   onDeleteItem,
 }) {
   const [selectedSupplierId, setSelectedSupplierId] = useState('')
@@ -28,6 +29,7 @@ export function SupplierManager({
         onAddItem={onAddItem}
         onUpdateItem={onUpdateItem}
         onToggleItemPaused={onToggleItemPaused}
+        onMoveItem={onMoveItem}
         onDeleteItem={onDeleteItem}
       />
     )

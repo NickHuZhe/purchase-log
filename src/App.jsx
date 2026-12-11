@@ -150,6 +150,20 @@ export default function App() {
     }))
   }
 
+  function handleMoveItem(itemId, dir) {
+    const target = store.items.find((i) => i.id === itemId)
+    if (!target) return
+    const supItems = store.items.filter((i) => i.supplierId === target.supplierId)
+    const idx = supItems.findIndex((i) => i.id === itemId)
+    const targetIdx = idx + dir
+    if (idx < 0 || targetIdx < 0 || targetIdx >= supItems.length) return
+    ;[supItems[idx], supItems[targetIdx]] = [supItems[targetIdx], supItems[idx]]
+    let ptr = 0
+    const next = store.items.map((i) => (i.supplierId === target.supplierId ? supItems[ptr++] : i))
+    setStore((prev) => ({ ...prev, items: next }))
+    cloud.reorderItems(supItems.map((i) => i.id))
+  }
+
   function handleDeleteItem(itemId) {
     const used = store.purchase_items.some((pi) => pi.itemId === itemId)
     if (used) return { ok: false, message: '這個品項已有進貨紀錄，改按暫停就好' }
@@ -269,6 +283,7 @@ export default function App() {
             onAddItem={handleAddItem}
             onUpdateItem={handleUpdateItem}
             onToggleItemPaused={handleToggleItemPaused}
+            onMoveItem={handleMoveItem}
             onDeleteItem={handleDeleteItem}
           />
         ) : (

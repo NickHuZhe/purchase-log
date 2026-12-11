@@ -5,7 +5,7 @@ import { getItemsForSupplier } from './catalog'
 const UNIT_OPTIONS = ['公斤', '台斤', '箱', '包', '罐', '片', '條']
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 
-export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpdateItem, onToggleItemPaused, onDeleteItem }) {
+export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpdateItem, onToggleItemPaused, onMoveItem, onDeleteItem }) {
   const [formOpen, setFormOpen] = useState(false)
   const [expandedId, setExpandedId] = useState('')
   const [editingId, setEditingId] = useState('')
@@ -132,7 +132,7 @@ export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpd
         <p className="text-sm text-stone-500">這家廠商還沒有品項</p>
       ) : (
         <ul className="divide-y divide-stone-100">
-          {list.map((item) => {
+          {list.map((item, idx) => {
             const expanded = expandedId === item.id
             return (
               <li key={item.id} className="py-1.5 first:pt-0">
@@ -148,7 +148,9 @@ export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpd
                   <MoneyText amount={item.lastUnitPrice} className="shrink-0 text-xs font-medium text-stone-600" />
                 </button>
                 {expanded ? (
-                  <div className="mt-1.5 grid grid-cols-3 gap-1.5 pb-1">
+                  <div className="mt-1.5 grid grid-cols-5 gap-1.5 pb-1">
+                    <Button type="button" variant="secondary" disabled={idx === 0} onClick={() => onMoveItem?.(item.id, -1)} aria-label="上移" className="px-0">↑</Button>
+                    <Button type="button" variant="secondary" disabled={idx === list.length - 1} onClick={() => onMoveItem?.(item.id, 1)} aria-label="下移" className="px-0">↓</Button>
                     <Button type="button" variant="secondary" onClick={() => startEdit(item)} className="px-0">編輯</Button>
                     <Button type="button" variant="secondary" onClick={() => setPauseTarget(item)} className="px-0">{item.paused ? '恢復' : '暫停'}</Button>
                     <Button type="button" variant="secondary" onClick={() => setDeleteTarget(item)} className="px-0 text-red-700">刪除</Button>
