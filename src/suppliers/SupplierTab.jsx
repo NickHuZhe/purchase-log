@@ -160,8 +160,8 @@ export function SupplierTab({
                   ) : null}
                   {s.address ? <p className="text-xs text-stone-500">地址：{s.address}</p> : null}
                   <div className="grid grid-cols-5 gap-1.5">
-                    <Button type="button" variant="secondary" disabled={idx === 0} onClick={() => onMoveSupplier?.(s.id, -1)} aria-label="上移" className="px-0">↑</Button>
-                    <Button type="button" variant="secondary" disabled={idx === suppliers.length - 1} onClick={() => onMoveSupplier?.(s.id, 1)} aria-label="下移" className="px-0">↓</Button>
+                    <Button type="button" variant="secondary" disabled={idx === 0} onClick={() => onMoveSupplier?.(s.id, -1)} aria-label="上移" className="flex items-center justify-center px-0"><RoArrow className="-rotate-90" /></Button>
+                    <Button type="button" variant="secondary" disabled={idx === suppliers.length - 1} onClick={() => onMoveSupplier?.(s.id, 1)} aria-label="下移" className="flex items-center justify-center px-0"><RoArrow className="rotate-90" /></Button>
                     <Button type="button" variant="secondary" onClick={() => startEdit(s)} className="px-0">編輯</Button>
                     <Button type="button" variant="secondary" onClick={() => setPauseTarget(s)} className="px-0">{s.paused ? '恢復' : '暫停'}</Button>
                     <Button type="button" variant="secondary" onClick={() => setDeleteTarget(s)} className="px-0 text-red-700">刪除</Button>

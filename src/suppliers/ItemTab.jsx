@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Modal, MoneyText, NumberInput, WindowPanel } from '../ui'
+import { Button, Modal, MoneyText, NumberInput, RoArrow, WindowPanel } from '../ui'
 import { getItemsForSupplier } from './catalog'
 
 const UNIT_OPTIONS = ['公斤', '台斤', '箱', '包', '罐', '片', '條']
@@ -146,8 +146,8 @@ export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpd
                 </button>
                 {expanded ? (
                   <div className="mt-1.5 grid grid-cols-5 gap-1.5 pb-1">
-                    <Button type="button" variant="secondary" disabled={idx === 0} onClick={() => onMoveItem?.(item.id, -1)} aria-label="上移" className="px-0">↑</Button>
-                    <Button type="button" variant="secondary" disabled={idx === list.length - 1} onClick={() => onMoveItem?.(item.id, 1)} aria-label="下移" className="px-0">↓</Button>
+                    <Button type="button" variant="secondary" disabled={idx === 0} onClick={() => onMoveItem?.(item.id, -1)} aria-label="上移" className="flex items-center justify-center px-0"><RoArrow className="-rotate-90" /></Button>
+                    <Button type="button" variant="secondary" disabled={idx === list.length - 1} onClick={() => onMoveItem?.(item.id, 1)} aria-label="下移" className="flex items-center justify-center px-0"><RoArrow className="rotate-90" /></Button>
                     <Button type="button" variant="secondary" onClick={() => startEdit(item)} className="px-0">編輯</Button>
                     <Button type="button" variant="secondary" onClick={() => setPauseTarget(item)} className="px-0">{item.paused ? '恢復' : '暫停'}</Button>
                     <Button type="button" variant="secondary" onClick={() => setDeleteTarget(item)} className="px-0 text-red-700">刪除</Button>
