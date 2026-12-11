@@ -159,9 +159,11 @@ export function SupplierTab({
                     </div>
                   ) : null}
                   {s.address ? <p className="text-xs text-stone-500">地址：{s.address}</p> : null}
-                  <div className="grid grid-cols-5 gap-1.5">
-                    <Button type="button" variant="secondary" disabled={idx === 0} onClick={() => onMoveSupplier?.(s.id, -1)} aria-label="上移" className="flex items-center justify-center px-0"><RoArrow className="-rotate-90" /></Button>
-                    <Button type="button" variant="secondary" disabled={idx === suppliers.length - 1} onClick={() => onMoveSupplier?.(s.id, 1)} aria-label="下移" className="flex items-center justify-center px-0"><RoArrow className="rotate-90" /></Button>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    <div className="flex min-h-11 flex-col overflow-hidden rounded-[2px] border border-[#8d9cb8]">
+                      <button type="button" disabled={idx === 0} onClick={() => onMoveSupplier?.(s.id, -1)} aria-label="上移" className="flex flex-1 items-center justify-center border-b border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 -rotate-90" /></button>
+                      <button type="button" disabled={idx === suppliers.length - 1} onClick={() => onMoveSupplier?.(s.id, 1)} aria-label="下移" className="flex flex-1 items-center justify-center bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 rotate-90" /></button>
+                    </div>
                     <Button type="button" variant="secondary" onClick={() => startEdit(s)} className="px-0">編輯</Button>
                     <Button type="button" variant="secondary" onClick={() => setPauseTarget(s)} className="px-0">{s.paused ? '恢復' : '暫停'}</Button>
                     <Button type="button" variant="secondary" onClick={() => setDeleteTarget(s)} className="px-0 text-red-700">刪除</Button>
