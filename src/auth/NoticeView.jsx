@@ -61,7 +61,7 @@ export function NoticeView({ onContinue }) {
     setFormOpen(false)
 
     if (supabase) {
-      await supabase.from('notices').insert(newItem)
+      const { error: err } = await supabase.from('notices').insert(newItem); if (err) alert('公告儲存失敗：' + err.message)
     }
   }
 
