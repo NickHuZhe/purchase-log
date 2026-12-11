@@ -151,7 +151,7 @@ export function SupplierTab({
               {expanded ? (
                 <div className="mt-1.5 space-y-2 pb-1">
                   {s.phone || (Array.isArray(s.deliveryDays) && s.deliveryDays.length > 0) ? (
-                    <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                       {s.phone ? <span className="tabular-nums text-stone-500">電話：{s.phone}</span> : <span />}
                       {Array.isArray(s.deliveryDays) && s.deliveryDays.length > 0 ? (
                         <span className="text-stone-600">配送日：{s.deliveryDays.join('、')}</span>
