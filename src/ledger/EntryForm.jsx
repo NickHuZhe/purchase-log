@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Modal, MoneyText, NumberInput, WindowPanel } from '../ui'
+import { Button, Modal, MoneyText, NumberInput, SelectBox, WindowPanel } from '../ui'
 
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 
@@ -105,14 +105,8 @@ export function EntryForm({ suppliers, items, onAddEntry }) {
   return (
     <WindowPanel title="新增進貨">
       <form onSubmit={handleAddDraft} className="space-y-3">
-        <select value={supplierId} onChange={(e) => handleSupplierChange(e.target.value)} className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]">
-          {suppliers.map((s) => (
-            <option key={s.id} value={s.id}>{s.name}</option>
-          ))}
-        </select>
-        <select value={itemId} onChange={(e) => handleItemChange(e.target.value)} disabled={supplierItems.length === 0} className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40] disabled:bg-stone-100 disabled:text-stone-400">
-          {supplierItems.length === 0 ? <option value="">尚無品項</option> : supplierItems.map((i) => <option key={i.id} value={i.id}>{i.name} · {i.unit}</option>)}
-        </select>
+        <SelectBox value={supplierId} options={suppliers.map((s) => ({ value: s.id, label: s.name }))} onChange={handleSupplierChange} placeholder="請選擇廠商" />
+        <SelectBox value={itemId} disabled={supplierItems.length === 0} placeholder="尚無品項" options={supplierItems.map((i) => ({ value: i.id, label: `${i.name} · ${i.unit}` }))} onChange={handleItemChange} />
         <div className="relative">
           <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="數量" className="pr-12" />
           <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-stone-500">{unitLabel}</span>
