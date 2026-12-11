@@ -123,7 +123,7 @@ export function NoticeView({ onContinue }) {
         </form>
       ) : null}
 
-      {loading ? (
+      {formOpen ? null : loading ? (
         <p className="text-sm text-stone-500">載入公告中...</p>
       ) : notices.length === 0 ? (
         <p className="text-sm text-stone-500">目前沒有公告</p>
