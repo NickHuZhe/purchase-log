@@ -107,26 +107,31 @@ export function SupplierTab({
           const expanded = expandedId === s.id
           return (
             <li key={s.id} className="py-1.5 first:pt-0">
-              <button
-                type="button"
-                aria-expanded={expanded}
-                onClick={() => setExpandedId(expanded ? '' : s.id)}
-                className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-[2px] px-1 text-left text-sm active:bg-[#eef3fc] ${s.paused ? 'opacity-50' : ''}`}
-              >
-                <span className="truncate font-medium text-stone-900">
-                  {s.name}{s.paused ? '（已暫停）' : ''}
-                </span>
-                <span className="shrink-0 text-xs tabular-nums text-stone-500">
-                  {count} 樣 {expanded ? '▴' : '▾'}
-                </span>
-              </button>
+              <div className="flex min-h-11 items-center justify-between gap-2">
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  onClick={() => setExpandedId(expanded ? "" : s.id)}
+                  className={`flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-[2px] px-1 text-left text-sm active:bg-[#eef3fc] ${s.paused ? "opacity-50" : ""}`}
+                >
+                  <span className="truncate font-medium text-stone-900">
+                    {s.name}{s.paused ? "（已暫停）" : ""}
+                  </span>
+                  <span className="shrink-0 text-xs text-stone-400">{expanded ? "▴" : "▾"}</span>
+                </button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => onOpenItems?.(s.id)}
+                  className="shrink-0 px-2.5"
+                >
+                  品項（{count}）
+                </Button>
+              </div>
               {expanded ? (
                 <div className="mt-1.5 space-y-2 pb-1">
                   {s.phone ? <p className="text-xs tabular-nums text-stone-500">電話：{s.phone}</p> : null}
                   {s.address ? <p className="text-xs text-stone-500">地址：{s.address}</p> : null}
-                  <Button type="button" variant="secondary" onClick={() => onOpenItems?.(s.id)} className="w-full">
-                    品項（{count}）
-                  </Button>
                   <div className="grid grid-cols-3 gap-1.5">
                     <Button type="button" variant="secondary" onClick={() => startEdit(s)} className="px-0">編輯</Button>
                     <Button type="button" variant="secondary" onClick={() => setPauseTarget(s)} className="px-0">{s.paused ? '恢復' : '暫停'}</Button>
