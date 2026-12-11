@@ -145,14 +145,14 @@ export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpd
                   <MoneyText amount={item.lastUnitPrice} className="shrink-0 text-xs font-medium text-stone-600" />
                 </button>
                 {expanded ? (
-                  <div className="mt-1.5 grid grid-cols-[2.5rem_1fr_1fr_1fr] gap-1.5 pb-1">
-                    <div className="flex min-h-11 flex-col overflow-hidden rounded-[2px] border border-[#8d9cb8]">
+                  <div className="mt-1.5 grid grid-cols-[1.85rem_1fr_1fr_1fr] gap-1.5 pb-1">
+                    <div className="flex h-[34px] flex-col overflow-hidden rounded-[2px] border border-[#8d9cb8]">
                       <button type="button" disabled={idx === 0} onClick={() => onMoveItem?.(item.id, -1)} aria-label="上移" className="flex flex-1 items-center justify-center border-b border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 -rotate-90" /></button>
                       <button type="button" disabled={idx === list.length - 1} onClick={() => onMoveItem?.(item.id, 1)} aria-label="下移" className="flex flex-1 items-center justify-center bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 rotate-90" /></button>
                     </div>
-                    <Button type="button" variant="secondary" onClick={() => startEdit(item)} className="px-0">編輯</Button>
-                    <Button type="button" variant="secondary" onClick={() => setPauseTarget(item)} className="px-0">{item.paused ? '恢復' : '暫停'}</Button>
-                    <Button type="button" variant="secondary" onClick={() => setDeleteTarget(item)} className="px-0 text-red-700">刪除</Button>
+                    <Button type="button" variant="secondary" onClick={() => startEdit(item)} className="min-h-0 h-[34px] px-0 text-xs">編輯</Button>
+                    <Button type="button" variant="secondary" onClick={() => setPauseTarget(item)} className="min-h-0 h-[34px] px-0 text-xs">{item.paused ? '恢復' : '暫停'}</Button>
+                    <Button type="button" variant="secondary" onClick={() => setDeleteTarget(item)} className="min-h-0 h-[34px] px-0 text-xs text-red-700">刪除</Button>
                   </div>
                 ) : null}
               </li>
