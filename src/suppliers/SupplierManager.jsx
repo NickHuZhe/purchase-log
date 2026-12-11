@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Button } from '../ui'
 import { ItemTab } from './ItemTab'
 import { SupplierTab } from './SupplierTab'
 

@@ -5,7 +5,7 @@ import { getItemsForSupplier } from './catalog'
 const UNIT_OPTIONS = ['公斤', '台斤', '箱', '包', '罐', '片', '條']
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 
-export function ItemTab({ suppliers, items, supplierId, onAddItem, onUpdateItem, onToggleItemPaused, onDeleteItem }) {
+export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpdateItem, onToggleItemPaused, onDeleteItem }) {
   const [formOpen, setFormOpen] = useState(false)
   const [expandedId, setExpandedId] = useState('')
   const [editingId, setEditingId] = useState('')
@@ -87,7 +87,21 @@ export function ItemTab({ suppliers, items, supplierId, onAddItem, onUpdateItem,
 
   return (
     <WindowPanel
-      title={`${activeSupplier?.name || '未指定廠商'}（${list.length}）`}
+      title={
+        <div className="flex min-w-0 items-center gap-2">
+          {onBack ? (
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="回廠商列表"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-[#8d9cb8] bg-white text-sm font-bold text-[#24324d] active:bg-[#eef3fc]"
+            >
+              ←
+            </button>
+          ) : null}
+          <span className="truncate">{`${activeSupplier?.name || '未指定廠商'}（${list.length}）`}</span>
+        </div>
+      }
       right={
         <Button type="button" variant={formOpen && !editingId ? 'primary' : 'secondary'} onClick={startAdd} className="px-2.5">
           新增品項
