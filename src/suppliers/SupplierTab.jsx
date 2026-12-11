@@ -87,9 +87,9 @@ export function SupplierTab({
         </Button>
       }
     >
-      {formOpen ? (
-        <form onSubmit={handleSubmit} className="space-y-3 border-b border-stone-200 pb-3">
-          <p className="text-sm font-semibold text-[#1f2b40]">{editingId ? '編輯廠商' : '新增廠商'}</p>
+      {!formOpen && error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      <Modal open={formOpen} hideClose title={editingId ? '編輯廠商' : '新增廠商'} onClose={() => {}}>
+        <form onSubmit={handleSubmit} className="space-y-3">
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="廠商名稱（例如 大發肉品）" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
           <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="電話（例如 04-7221234）" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base tabular-nums text-[#1f2b40]" />
           <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="地址（選填）" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
@@ -99,9 +99,7 @@ export function SupplierTab({
             <Button type="button" variant="secondary" onClick={resetForm}>取消</Button>
           </div>
         </form>
-      ) : error ? (
-        <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
-      ) : null}
+      </Modal>
 
       <ul className="divide-y divide-stone-100">
         {suppliers.map((s) => {

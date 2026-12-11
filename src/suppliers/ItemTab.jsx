@@ -108,9 +108,9 @@ export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpd
         </Button>
       }
     >
-      {formOpen ? (
-        <form onSubmit={handleSubmit} className="space-y-3 border-b border-stone-200 pb-3">
-          <p className="text-sm font-semibold text-[#1f2b40]">{editingId ? '編輯品項' : '新增品項'}</p>
+      {!formOpen && error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      <Modal open={formOpen} hideClose title={editingId ? '編輯品項' : '新增品項'} onClose={() => {}}>
+        <form onSubmit={handleSubmit} className="space-y-3">
           <div className="flex gap-2">
             <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="品項名稱（例如 豬五花）" className="min-h-11 min-w-0 flex-1 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
             <select value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="單位" className="min-h-11 w-24 shrink-0 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2.5 text-base text-[#1f2b40]">
@@ -126,9 +126,7 @@ export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpd
             <Button type="button" variant="secondary" onClick={resetForm}>取消</Button>
           </div>
         </form>
-      ) : error ? (
-        <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
-      ) : null}
+      </Modal>
 
       {list.length === 0 ? (
         <p className="text-sm text-stone-500">這家廠商還沒有品項</p>
