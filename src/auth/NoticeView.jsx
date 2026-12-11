@@ -124,7 +124,7 @@ export function NoticeView({ user }) {
             </div>
           )
         }
-        onClose={() => setActiveNotice(null)}
+        onClose={() => { if (!editing) setActiveNotice(null) }}
       >
         {editing ? (
           <form onSubmit={handleSaveEdit} className="space-y-2.5">
