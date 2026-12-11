@@ -118,7 +118,6 @@ export function SupplierTab({
                   <span className="truncate font-medium text-stone-900">
                     {s.name}{s.paused ? "（已暫停）" : ""}
                   </span>
-                  <span className="shrink-0 text-xs text-stone-400">{expanded ? "▴" : "▾"}</span>
                 </button>
                 <Button
                   type="button"
