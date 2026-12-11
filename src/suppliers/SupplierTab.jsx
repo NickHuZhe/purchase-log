@@ -1,6 +1,6 @@
 import { useState } from 'react'
 const WEEK_DAYS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日']
-import { Button, Modal, WindowPanel } from '../ui'
+import { Button, Modal, RoArrow, WindowPanel } from '../ui'
 import { getItemsForSupplier } from './catalog'
 
 export function SupplierTab({
