@@ -44,7 +44,8 @@ function groupRows(rows) {
   return Array.from(map.values())
 }
 
-export function OrderList({ rows, onUpdateEntry, onDeleteEntry }) {
+export function OrderList({ rows, onUpdateEntry, onDeleteEntry, entryForm }) {
+  const [entryOpen, setEntryOpen] = useState(false)
   const today = getLocalToday()
   const [dateFrom, setDateFrom] = useState(today)
   const [dateTo, setDateTo] = useState(today)
@@ -99,7 +100,7 @@ export function OrderList({ rows, onUpdateEntry, onDeleteEntry }) {
   }
 
   return (
-    <WindowPanel title="進貨紀錄" right={<MoneyText amount={total} className="text-sm font-semibold text-[#1f2b40]" />}>
+    <WindowPanel title="進貨紀錄" right={<Button type="button" onClick={() => setEntryOpen(true)} className="px-2.5">新增進貨</Button>}>
       <DateRangePicker from={dateFrom} to={dateTo} today={today} onChange={(a, b) => { setDateFrom(a); setDateTo(b) }} />
       <select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)} aria-label="篩選廠商" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2.5 text-sm text-[#1f2b40]">
           <option value="">全部廠商</option>
@@ -185,6 +186,16 @@ export function OrderList({ rows, onUpdateEntry, onDeleteEntry }) {
           </div>
         </div>
       </Modal>
+      {entryOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto space-y-2">
+            {entryForm}
+            <Button type="button" variant="secondary" onClick={() => setEntryOpen(false)} className="w-full bg-white">
+              關閉新增視窗
+            </Button>
+          </div>
+        </div>
+      ) : null}
     </WindowPanel>
   )
 }

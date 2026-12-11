@@ -262,36 +262,18 @@ export default function App() {
           />
         ) : (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                type="button"
-                variant={ledgerView === 'entry' ? 'primary' : 'secondary'}
-                onClick={() => setLedgerView('entry')}
-              >
-                新增進貨
-              </Button>
-              <Button
-                type="button"
-                variant={ledgerView === 'list' ? 'primary' : 'secondary'}
-                onClick={() => setLedgerView('list')}
-              >
-                進貨紀錄
-              </Button>
-            </div>
-
-            {ledgerView === 'entry' ? (
-              <EntryForm
-                suppliers={activeSuppliers}
-                items={activeItems}
-                onAddEntry={handleAddEntry}
-              />
-            ) : (
-              <OrderList
-                rows={rows}
-                onUpdateEntry={handleUpdateEntry}
-                onDeleteEntry={handleDeleteEntry}
-              />
-            )}
+            <OrderList
+              rows={rows}
+              onUpdateEntry={handleUpdateEntry}
+              onDeleteEntry={handleDeleteEntry}
+              entryForm={
+                <EntryForm
+                  suppliers={activeSuppliers}
+                  items={activeItems}
+                  onAddEntry={handleAddEntry}
+                />
+              }
+            />
           </div>
         )}
       </div>
