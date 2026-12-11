@@ -147,13 +147,18 @@ export function NoticeView() {
 
       <Modal
         open={Boolean(activeNotice)}
-        title={activeNotice?.title || '公告內容'}
+        hideClose
+        title={
+          <div className="flex w-full items-center justify-between gap-3">
+            <span className="truncate">{activeNotice?.title || '公告內容'}</span>
+            <span className="shrink-0 text-xs font-normal tabular-nums text-stone-500">
+              {toRocDate(activeNotice?.notice_date)}
+            </span>
+          </div>
+        }
         onClose={() => setActiveNotice(null)}
       >
         <div className="space-y-3">
-          <p className="text-xs tabular-nums text-stone-500">
-            發布日期：{toRocDate(activeNotice?.notice_date)}
-          </p>
           <div className="rounded-[2px] bg-stone-50 p-3">
             <p className="whitespace-pre-wrap text-sm text-stone-700">{activeNotice?.body}</p>
           </div>
