@@ -121,10 +121,14 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
     >
       <form onSubmit={handleAddDraft} className="space-y-3">
         <SelectBox value={supplierId} options={suppliers.map((s) => ({ value: s.id, label: s.name }))} onChange={handleSupplierChange} placeholder="請選擇廠商" />
-        <SelectBox value={itemId} disabled={supplierItems.length === 0} placeholder="尚無品項" options={supplierItems.map((i) => ({ value: i.id, label: `${i.name} · ${i.unit}` }))} onChange={handleItemChange} />
-        <div className="relative">
-          <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="數量" className="pr-12" />
-          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-stone-500">{unitLabel}</span>
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <SelectBox value={itemId} disabled={supplierItems.length === 0} placeholder="尚無品項" options={supplierItems.map((i) => ({ value: i.id, label: `${i.name} · ${i.unit}` }))} onChange={handleItemChange} />
+          </div>
+          <div className="relative w-28 shrink-0">
+            <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="數量" className="pr-10" />
+            <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-xs font-medium text-stone-500">{unitLabel}</span>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           {priceUnlocked ? (
