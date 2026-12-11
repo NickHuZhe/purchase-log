@@ -16,10 +16,11 @@ function toRocDate(iso) {
   return `${Number(y) - 1911}/${m}/${d}`
 }
 
-export function NoticeView({ onContinue }) {
+export function NoticeView() {
   const [notices, setNotices] = useState([])
   const [loading, setLoading] = useState(true)
   const [formOpen, setFormOpen] = useState(false)
+  const [expandedId, setExpandedId] = useState(null)
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [error, setError] = useState('')
@@ -61,7 +62,8 @@ export function NoticeView({ onContinue }) {
     setFormOpen(false)
 
     if (supabase) {
-      const { error: err } = await supabase.from('notices').insert(newItem); if (err) alert('公告儲存失敗：' + err.message)
+      const { error: err } = await supabase.from('notices').insert(newItem)
+      if (err) alert('公告儲存失敗：' + err.message)
     }
   }
 
@@ -69,6 +71,7 @@ export function NoticeView({ onContinue }) {
     if (!deleteTarget) return
     const targetId = deleteTarget.id
     setNotices((prev) => prev.filter((n) => n.id !== targetId))
+    if (expandedId === targetId) setExpandedId(null)
     setDeleteTarget(null)
 
     if (supabase) {
@@ -94,7 +97,7 @@ export function NoticeView({ onContinue }) {
       }
     >
       {formOpen ? (
-        <form onSubmit={handleAdd} className="space-y-2.5 border-b border-stone-200 pb-3">
+        <form onSubmit={handleAdd} className="space-y-2.5 pb-1">
           <input
             type="text"
             value={title}
@@ -121,33 +124,42 @@ export function NoticeView({ onContinue }) {
             <Button type="submit">發布</Button>
           </div>
         </form>
-      ) : null}
-
-      {formOpen ? null : loading ? (
+      ) : loading ? (
         <p className="text-sm text-stone-500">載入公告中...</p>
       ) : notices.length === 0 ? (
         <p className="text-sm text-stone-500">目前沒有公告</p>
       ) : (
         <ul className="divide-y divide-stone-100">
-          {notices.map((item) => (
-            <li key={item.id} className="space-y-1.5 py-2.5 first:pt-0 last:pb-0">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#1f2b40]">{item.title}</p>
-                  <span className="text-xs tabular-nums text-stone-500">{toRocDate(item.notice_date)}</span>
-                </div>
-                <Button
+          {notices.map((item) => {
+            const isOpen = expandedId === item.id
+            return (
+              <li key={item.id} className="py-2.5 first:pt-0 last:pb-0">
+                <button
                   type="button"
-                  variant="secondary"
-                  onClick={() => setDeleteTarget(item)}
-                  className="shrink-0 px-2.5 text-red-700"
+                  onClick={() => setExpandedId(isOpen ? null : item.id)}
+                  className="flex w-full items-center justify-between gap-3 text-left"
                 >
-                  刪除
-                </Button>
-              </div>
-              <p className="text-sm text-stone-700">{item.body}</p>
-            </li>
-          ))}
+                  <span className="truncate text-sm font-semibold text-[#1f2b40]">{item.title}</span>
+                  <span className="shrink-0 text-xs tabular-nums text-stone-500">{toRocDate(item.notice_date)}</span>
+                </button>
+                {isOpen ? (
+                  <div className="mt-2.5 space-y-2.5 rounded-[2px] bg-stone-50 p-3">
+                    <p className="whitespace-pre-wrap text-sm text-stone-700">{item.body}</p>
+                    <div className="flex justify-end">
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => setDeleteTarget(item)}
+                        className="px-2.5 text-red-700"
+                      >
+                        刪除
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
+              </li>
+            )
+          })}
         </ul>
       )}
 
