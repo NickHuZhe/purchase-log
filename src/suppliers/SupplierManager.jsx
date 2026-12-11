@@ -19,21 +19,16 @@ export function SupplierManager({
 
   if (selectedSupplier) {
     return (
-      <div className="space-y-3">
-        <Button type="button" variant="secondary" onClick={() => setSelectedSupplierId('')}>
-          ← 回廠商列表
-        </Button>
-        <ItemTab
-          suppliers={suppliers}
-          items={items}
-          supplierId={selectedSupplier.id}
-          onChangeSupplier={setSelectedSupplierId}
-          onAddItem={onAddItem}
-          onUpdateItem={onUpdateItem}
-          onToggleItemPaused={onToggleItemPaused}
-          onDeleteItem={onDeleteItem}
-        />
-      </div>
+      <ItemTab
+        suppliers={suppliers}
+        items={items}
+        supplierId={selectedSupplier.id}
+        onBack={() => setSelectedSupplierId('')}
+        onAddItem={onAddItem}
+        onUpdateItem={onUpdateItem}
+        onToggleItemPaused={onToggleItemPaused}
+        onDeleteItem={onDeleteItem}
+      />
     )
   }
 
