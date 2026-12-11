@@ -171,7 +171,7 @@ export function NoticeView({ user }) {
             ) : (
               <>
                 <Button type="button" variant="secondary" onClick={() => setDeleteTarget(activeNotice)} className="px-2.5 text-red-700">刪除</Button>
-                <Button type="button" variant="secondary" onClick={() => setEditing(true)} className="px-2.5">編輯</Button>
+                <Button type="button" variant="secondary" confirmTitle="確認編輯公告" confirmText="確定要編輯這則公告嗎？" onClick={() => setEditing(true)} className="px-2.5">編輯</Button>
               </>
             )}
           </div>
