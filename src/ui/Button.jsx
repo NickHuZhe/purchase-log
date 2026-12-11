@@ -11,6 +11,11 @@ export function Button({
   ...props
 }) {
   const [askOpen, setAskOpen] = useState(false)
+  const label = typeof children === 'string' ? children.trim() : ''
+  const isAutoEdit = !confirmText && (label === '編輯' || label === '編輯資料')
+  const finalConfirmText = confirmText || (isAutoEdit ? '確定要編輯這筆資料嗎？' : '')
+  const finalConfirmTitle = confirmText ? confirmTitle : (isAutoEdit ? '確認編輯' : confirmTitle)
+
   const base =
     'min-h-11 rounded-[2px] border px-3.5 text-sm font-medium transition-colors disabled:opacity-45'
   const styles = {
@@ -21,7 +26,7 @@ export function Button({
   }
 
   function handleClick(e) {
-    if (confirmText) {
+    if (finalConfirmText) {
       e.preventDefault()
       setAskOpen(true)
       return
@@ -39,10 +44,10 @@ export function Button({
         {children}
       </button>
 
-      {confirmText ? (
-        <Modal open={askOpen} title={confirmTitle} onClose={() => setAskOpen(false)}>
+      {finalConfirmText ? (
+        <Modal open={askOpen} title={finalConfirmTitle} onClose={() => setAskOpen(false)}>
           <div className="space-y-3 text-sm text-stone-700">
-            <p>{confirmText}</p>
+            <p>{finalConfirmText}</p>
             <div className="grid grid-cols-2 gap-2">
               <Button type="button" variant="secondary" onClick={() => setAskOpen(false)}>
                 取消
