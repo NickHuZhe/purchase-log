@@ -40,9 +40,6 @@ export function AccountMenu({ userName, onOpenNotice, onOpenEntry, onOpenList, o
           <button type="button" role="menuitem" onClick={() => { setOpen(false); onOpenNotice?.() }} className="flex min-h-11 w-full items-center rounded-[2px] px-3 text-left text-sm text-[#1f2b40] active:bg-[#eef3fc]">
             店內公告
           </button>
-          <button type="button" role="menuitem" onClick={() => { setOpen(false); onOpenEntry?.() }} className="flex min-h-11 w-full items-center rounded-[2px] px-3 text-left text-sm text-[#1f2b40] active:bg-[#eef3fc]">
-            新增進貨
-          </button>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); onOpenList?.() }} className="flex min-h-11 w-full items-center rounded-[2px] px-3 text-left text-sm text-[#1f2b40] active:bg-[#eef3fc]">
             進貨紀錄
           </button>
