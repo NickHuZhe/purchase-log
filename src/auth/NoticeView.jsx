@@ -137,7 +137,7 @@ export function NoticeView({ user }) {
           </form>
         ) : (
           <div className="space-y-3">
-            <div className="rounded-[2px] bg-stone-50 p-3">
+            <div className="max-h-[45vh] overflow-y-auto rounded-[2px] bg-stone-50 p-3">
               <p className="whitespace-pre-wrap text-sm text-stone-700">{activeNotice?.body}</p>
               {activeNotice?.author_name ? <p className="mt-3 text-right text-xs text-stone-500">發布人：{activeNotice.author_name}</p> : null}
             </div>
