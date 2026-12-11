@@ -6,3 +6,5 @@ export { WindowPanel } from './WindowPanel'
 export { DateRangePicker } from './DateRangePicker'
 
 export { SelectBox } from './SelectBox'
+
+export { RoArrow } from './RoArrow'
