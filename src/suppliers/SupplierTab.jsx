@@ -1,4 +1,5 @@
 import { useState } from 'react'
+const WEEK_DAYS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日']
 import { Button, Modal, WindowPanel } from '../ui'
 import { getItemsForSupplier } from './catalog'
 
@@ -18,6 +19,7 @@ export function SupplierTab({
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
+  const [deliveryDays, setDeliveryDays] = useState([])
   const [pending, setPending] = useState(null)
   const [pauseTarget, setPauseTarget] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
@@ -29,6 +31,7 @@ export function SupplierTab({
     setName('')
     setPhone('')
     setAddress('')
+    setDeliveryDays([])
     setPending(null)
     setError('')
   }
@@ -38,6 +41,7 @@ export function SupplierTab({
     setName('')
     setPhone('')
     setAddress('')
+    setDeliveryDays([])
     setError('')
     setFormOpen(true)
   }
@@ -47,6 +51,7 @@ export function SupplierTab({
     setName(s.name || '')
     setPhone(s.phone || '')
     setAddress(s.address || '')
+    setDeliveryDays(Array.isArray(s.deliveryDays) ? s.deliveryDays : [])
     setError('')
     setFormOpen(true)
   }
@@ -57,12 +62,12 @@ export function SupplierTab({
     if (!clean) return setError('請輸入廠商名稱')
     if (suppliers.some((s) => s.name === clean && s.id !== editingId)) return setError('這家廠商已經有了')
     setError('')
-    setPending({ mode: editingId ? 'edit' : 'add', id: editingId, name: clean, phone: phone.trim(), address: address.trim() })
+    setPending({ mode: editingId ? 'edit' : 'add', id: editingId, name: clean, phone: phone.trim(), address: address.trim(), deliveryDays })
   }
 
   function handleConfirmPending() {
     if (!pending) return
-    const payload = { name: pending.name, phone: pending.phone, address: pending.address }
+    const payload = { name: pending.name, phone: pending.phone, address: pending.address, deliveryDays: pending.deliveryDays }
     if (pending.mode === 'edit') onUpdateSupplier?.(pending.id, payload)
     else onAddSupplier(payload)
     resetForm()
@@ -94,6 +99,24 @@ export function SupplierTab({
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="廠商名稱（例如 大發肉品）" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
           <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="電話（例如 04-7221234）" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base tabular-nums text-[#1f2b40]" />
           <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="地址（選填）" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
+          <div className="space-y-1.5">
+            <p className="text-xs font-medium text-stone-600">固定配送日（可複選）</p>
+            <div className="grid grid-cols-7 gap-1">
+              {WEEK_DAYS.map((d) => {
+                const active = deliveryDays.includes(d)
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setDeliveryDays((prev) => active ? prev.filter((x) => x !== d) : WEEK_DAYS.filter((w) => w === d || prev.includes(w)))}
+                    className={`min-h-9 rounded-[2px] border text-xs font-medium ${active ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-[#8d9cb8] bg-[#f8faff] text-[#24324d]"}`}
+                  >
+                    {d.slice(1)}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
           {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
           <Button type="submit" className="w-full">{editingId ? '儲存修改' : '新增廠商'}</Button>
         </form>
@@ -129,6 +152,7 @@ export function SupplierTab({
                 <div className="mt-1.5 space-y-2 pb-1">
                   {s.phone ? <p className="text-xs tabular-nums text-stone-500">電話：{s.phone}</p> : null}
                   {s.address ? <p className="text-xs text-stone-500">地址：{s.address}</p> : null}
+                  {Array.isArray(s.deliveryDays) && s.deliveryDays.length > 0 ? <p className="text-xs text-stone-600">配送日：{s.deliveryDays.join('、')}</p> : null}
                   <div className="grid grid-cols-5 gap-1.5">
                     <Button type="button" variant="secondary" disabled={idx === 0} onClick={() => onMoveSupplier?.(s.id, -1)} aria-label="上移" className="px-0">↑</Button>
                     <Button type="button" variant="secondary" disabled={idx === suppliers.length - 1} onClick={() => onMoveSupplier?.(s.id, 1)} aria-label="下移" className="px-0">↓</Button>
@@ -148,6 +172,7 @@ export function SupplierTab({
           <p>名稱：<span className="font-semibold text-stone-900">{pending?.name}</span></p>
           <p className="tabular-nums">電話：<span className="text-stone-900">{pending?.phone || '未填'}</span></p>
           <p>地址：<span className="text-stone-900">{pending?.address || '未填'}</span></p>
+          <p>配送日：<span className="text-stone-900">{pending?.deliveryDays?.length ? pending.deliveryDays.join('、') : '未指定'}</span></p>
           <Button type="button" onClick={handleConfirmPending} className="w-full">確認</Button>
         </div>
       </Modal>

@@ -16,7 +16,7 @@ export async function fetchCloudStore() {
   const err = sup.error || itm.error || ord.error || pi.error
   if (err) throw err
   return {
-    suppliers: sup.data.map((r) => ({ id: r.id, name: r.name, phone: r.phone, address: r.address, paused: r.paused })),
+    suppliers: sup.data.map((r) => ({ id: r.id, name: r.name, phone: r.phone, address: r.address, deliveryDays: r.delivery_days || [], paused: r.paused })),
     items: itm.data.map((r) => ({ id: r.id, supplierId: r.supplier_id, name: r.name, unit: r.unit, lastUnitPrice: Number(r.last_unit_price), paused: r.paused })),
     purchase_orders: ord.data.map((r) => ({ id: r.id, date: r.order_date, supplierId: r.supplier_id, recorderId: r.recorder_id, recorderName: r.recorder_name, note: r.note })),
     purchase_items: pi.data.map((r) => ({ id: r.id, orderId: r.order_id, itemId: r.item_id, qty: Number(r.qty), baseUnitPrice: Number(r.base_unit_price), unitPrice: Number(r.unit_price) })),
@@ -24,8 +24,8 @@ export async function fetchCloudStore() {
 }
 
 export const cloud = {
-  addSupplier: async (s) => check(await supabase?.from('suppliers').insert({ id: s.id, name: s.name, phone: s.phone, address: s.address, paused: false })),
-  updateSupplier: async (id, p) => check(await supabase?.from('suppliers').update({ name: p.name, phone: p.phone, address: p.address }).eq('id', id)),
+  addSupplier: async (s) => check(await supabase?.from('suppliers').insert({ id: s.id, name: s.name, phone: s.phone, address: s.address, delivery_days: s.deliveryDays || [], paused: false })),
+  updateSupplier: async (id, p) => check(await supabase?.from('suppliers').update({ name: p.name, phone: p.phone, address: p.address, delivery_days: p.deliveryDays || [] }).eq('id', id)),
   setSupplierPaused: async (id, paused) => check(await supabase?.from('suppliers').update({ paused }).eq('id', id)),
   deleteSupplier: async (id) => check(await supabase?.from('suppliers').delete().eq('id', id)),
   async reorderSuppliers(ids) {

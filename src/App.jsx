@@ -64,22 +64,22 @@ export default function App() {
     setUser(null)
   }
 
-  function handleAddSupplier({ name, phone, address }) {
+  function handleAddSupplier({ name, phone, address, deliveryDays = [] }) {
     const id = `sup-${Date.now()}`
     setStore((prev) => ({
       ...prev,
-      suppliers: [...prev.suppliers, { id, name, phone, address, paused: false }],
+      suppliers: [...prev.suppliers, { id, name, phone, address, deliveryDays, paused: false }],
     }))
-    cloud.addSupplier({ id, name, phone, address })
+    cloud.addSupplier({ id, name, phone, address, deliveryDays })
     return id
   }
 
-  function handleUpdateSupplier(supplierId, { name, phone, address }) {
-    cloud.updateSupplier(supplierId, { name, phone, address })
+  function handleUpdateSupplier(supplierId, { name, phone, address, deliveryDays = [] }) {
+    cloud.updateSupplier(supplierId, { name, phone, address, deliveryDays })
     setStore((prev) => ({
       ...prev,
       suppliers: prev.suppliers.map((s) =>
-        s.id === supplierId ? { ...s, name, phone, address } : s,
+        s.id === supplierId ? { ...s, name, phone, address, deliveryDays } : s,
       ),
     }))
   }
