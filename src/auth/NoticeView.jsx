@@ -143,9 +143,11 @@ export function NoticeView() {
                   <span className="shrink-0 text-xs tabular-nums text-stone-500">{toRocDate(item.notice_date)}</span>
                 </button>
                 {isOpen ? (
-                  <div className="mt-2.5 space-y-2.5 rounded-[2px] bg-stone-50 p-3">
-                    <p className="whitespace-pre-wrap text-sm text-stone-700">{item.body}</p>
-                    <div className="flex justify-end">
+                  <div className="mt-2.5 space-y-3">
+                    <div className="rounded-[2px] bg-stone-50 p-3">
+                      <p className="whitespace-pre-wrap text-sm text-stone-700">{item.body}</p>
+                    </div>
+                    <div className="flex items-center justify-end gap-2 border-t border-stone-100 pt-2">
                       <Button
                         type="button"
                         variant="secondary"
