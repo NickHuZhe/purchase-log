@@ -150,9 +150,15 @@ export function SupplierTab({
               </div>
               {expanded ? (
                 <div className="mt-1.5 space-y-2 pb-1">
-                  {s.phone ? <p className="text-xs tabular-nums text-stone-500">電話：{s.phone}</p> : null}
+                  {s.phone || (Array.isArray(s.deliveryDays) && s.deliveryDays.length > 0) ? (
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      {s.phone ? <span className="tabular-nums text-stone-500">電話：{s.phone}</span> : <span />}
+                      {Array.isArray(s.deliveryDays) && s.deliveryDays.length > 0 ? (
+                        <span className="text-stone-600">配送日：{s.deliveryDays.join('、')}</span>
+                      ) : null}
+                    </div>
+                  ) : null}
                   {s.address ? <p className="text-xs text-stone-500">地址：{s.address}</p> : null}
-                  {Array.isArray(s.deliveryDays) && s.deliveryDays.length > 0 ? <p className="text-xs text-stone-600">配送日：{s.deliveryDays.join('、')}</p> : null}
                   <div className="grid grid-cols-5 gap-1.5">
                     <Button type="button" variant="secondary" disabled={idx === 0} onClick={() => onMoveSupplier?.(s.id, -1)} aria-label="上移" className="px-0">↑</Button>
                     <Button type="button" variant="secondary" disabled={idx === suppliers.length - 1} onClick={() => onMoveSupplier?.(s.id, 1)} aria-label="下移" className="px-0">↓</Button>
