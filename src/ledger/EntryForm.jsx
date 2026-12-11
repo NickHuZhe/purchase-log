@@ -112,7 +112,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="關閉新增視窗"
-            className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-[#8f2424] bg-gradient-to-b from-[#f06565] to-[#c92a2a] text-xs font-bold text-white shadow-[inset_0_1px_0_#ffa8a8] active:from-[#c92a2a] active:to-[#a61e1e]"
+            className="flex h-5 w-5 items-center justify-center rounded-[2px] border border-[#7b8eb0] bg-gradient-to-b from-[#f7faff] to-[#cfdcf2] text-[11px] font-black leading-none text-[#c92a2a] shadow-[inset_0_1px_0_#ffffff] active:from-[#cfdcf2] active:to-[#b8c9e6]"
           >
             ✕
           </button>
