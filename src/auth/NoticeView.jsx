@@ -20,7 +20,7 @@ export function NoticeView() {
   const [notices, setNotices] = useState([])
   const [loading, setLoading] = useState(true)
   const [formOpen, setFormOpen] = useState(false)
-  const [expandedId, setExpandedId] = useState(null)
+  const [activeNotice, setActiveNotice] = useState(null)
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [error, setError] = useState('')
@@ -71,7 +71,7 @@ export function NoticeView() {
     if (!deleteTarget) return
     const targetId = deleteTarget.id
     setNotices((prev) => prev.filter((n) => n.id !== targetId))
-    if (expandedId === targetId) setExpandedId(null)
+    if (activeNotice?.id === targetId) setActiveNotice(null)
     setDeleteTarget(null)
 
     if (supabase) {
@@ -130,40 +130,48 @@ export function NoticeView() {
         <p className="text-sm text-stone-500">目前沒有公告</p>
       ) : (
         <ul className="divide-y divide-stone-100">
-          {notices.map((item) => {
-            const isOpen = expandedId === item.id
-            return (
-              <li key={item.id} className="py-2.5 first:pt-0 last:pb-0">
-                <button
-                  type="button"
-                  onClick={() => setExpandedId(isOpen ? null : item.id)}
-                  className="flex w-full items-center justify-between gap-3 text-left"
-                >
-                  <span className="truncate text-sm font-semibold text-[#1f2b40]">{item.title}</span>
-                  <span className="shrink-0 text-xs tabular-nums text-stone-500">{toRocDate(item.notice_date)}</span>
-                </button>
-                {isOpen ? (
-                  <div className="mt-2.5 space-y-3">
-                    <div className="rounded-[2px] bg-stone-50 p-3">
-                      <p className="whitespace-pre-wrap text-sm text-stone-700">{item.body}</p>
-                    </div>
-                    <div className="flex items-center justify-end gap-2 border-t border-stone-100 pt-2">
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={() => setDeleteTarget(item)}
-                        className="px-2.5 text-red-700"
-                      >
-                        刪除
-                      </Button>
-                    </div>
-                  </div>
-                ) : null}
-              </li>
-            )
-          })}
+          {notices.map((item) => (
+            <li key={item.id} className="py-2.5 first:pt-0 last:pb-0">
+              <button
+                type="button"
+                onClick={() => setActiveNotice(item)}
+                className="flex w-full items-center justify-between gap-3 text-left"
+              >
+                <span className="truncate text-sm font-semibold text-[#1f2b40]">{item.title}</span>
+                <span className="shrink-0 text-xs tabular-nums text-stone-500">{toRocDate(item.notice_date)}</span>
+              </button>
+            </li>
+          ))}
         </ul>
       )}
+
+      <Modal
+        open={Boolean(activeNotice)}
+        title={activeNotice?.title || '公告內容'}
+        onClose={() => setActiveNotice(null)}
+      >
+        <div className="space-y-3">
+          <p className="text-xs tabular-nums text-stone-500">
+            發布日期：{toRocDate(activeNotice?.notice_date)}
+          </p>
+          <div className="rounded-[2px] bg-stone-50 p-3">
+            <p className="whitespace-pre-wrap text-sm text-stone-700">{activeNotice?.body}</p>
+          </div>
+          <div className="flex items-center justify-end gap-2 border-t border-stone-100 pt-2.5">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setDeleteTarget(activeNotice)}
+              className="px-2.5 text-red-700"
+            >
+              刪除
+            </Button>
+            <Button type="button" onClick={() => setActiveNotice(null)} className="px-3">
+              關閉
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       <Modal open={Boolean(deleteTarget)} title="確認刪除公告" onClose={() => setDeleteTarget(null)}>
         <div className="space-y-3 text-sm text-stone-700">
