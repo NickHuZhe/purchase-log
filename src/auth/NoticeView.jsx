@@ -151,10 +151,6 @@ export function NoticeView({ onContinue }) {
         </ul>
       )}
 
-      <Button type="button" onClick={onContinue} className="w-full">
-        開始記帳
-      </Button>
-
       <Modal open={Boolean(deleteTarget)} title="確認刪除公告" onClose={() => setDeleteTarget(null)}>
         <div className="space-y-3 text-sm text-stone-700">
           <p>
