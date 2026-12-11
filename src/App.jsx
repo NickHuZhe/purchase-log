@@ -95,6 +95,16 @@ export default function App() {
     }))
   }
 
+  function handleMoveSupplier(supplierId, dir) {
+    const idx = store.suppliers.findIndex((s) => s.id === supplierId)
+    const targetIdx = idx + dir
+    if (idx < 0 || targetIdx < 0 || targetIdx >= store.suppliers.length) return
+    const next = [...store.suppliers]
+    ;[next[idx], next[targetIdx]] = [next[targetIdx], next[idx]]
+    setStore((prev) => ({ ...prev, suppliers: next }))
+    cloud.reorderSuppliers(next.map((s) => s.id))
+  }
+
   function handleDeleteSupplier(supplierId) {
     const used = store.purchase_orders.some((o) => o.supplierId === supplierId)
     if (used) return { ok: false, message: '這家廠商已有進貨紀錄，改按暫停就好' }
@@ -254,6 +264,7 @@ export default function App() {
             onAddSupplier={handleAddSupplier}
             onUpdateSupplier={handleUpdateSupplier}
             onToggleSupplierPaused={handleToggleSupplierPaused}
+            onMoveSupplier={handleMoveSupplier}
             onDeleteSupplier={handleDeleteSupplier}
             onAddItem={handleAddItem}
             onUpdateItem={handleUpdateItem}

@@ -8,8 +8,8 @@ function check(res) {
 export async function fetchCloudStore() {
   if (!supabase) return null
   const [sup, itm, ord, pi] = await Promise.all([
-    supabase.from('suppliers').select('*').order('created_at'),
-    supabase.from('items').select('*').order('created_at'),
+    supabase.from('suppliers').select('*').order('sort_order').order('created_at'),
+    supabase.from('items').select('*').order('sort_order').order('created_at'),
     supabase.from('purchase_orders').select('*').order('order_date', { ascending: false }).order('created_at', { ascending: false }),
     supabase.from('purchase_items').select('*').order('created_at', { ascending: false }),
   ])
@@ -28,6 +28,10 @@ export const cloud = {
   updateSupplier: async (id, p) => check(await supabase?.from('suppliers').update({ name: p.name, phone: p.phone, address: p.address }).eq('id', id)),
   setSupplierPaused: async (id, paused) => check(await supabase?.from('suppliers').update({ paused }).eq('id', id)),
   deleteSupplier: async (id) => check(await supabase?.from('suppliers').delete().eq('id', id)),
+  async reorderSuppliers(ids) {
+    if (!supabase) return
+    await Promise.all(ids.map((id, idx) => supabase.from('suppliers').update({ sort_order: idx + 1 }).eq('id', id)))
+  },
   addItem: async (i) => check(await supabase?.from('items').insert({ id: i.id, supplier_id: i.supplierId, name: i.name, unit: i.unit, last_unit_price: i.lastUnitPrice, paused: false })),
   updateItem: async (id, p) => check(await supabase?.from('items').update({ name: p.name, unit: p.unit, last_unit_price: p.lastUnitPrice }).eq('id', id)),
   setItemPaused: async (id, paused) => check(await supabase?.from('items').update({ paused }).eq('id', id)),

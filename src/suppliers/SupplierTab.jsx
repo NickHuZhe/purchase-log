@@ -8,6 +8,7 @@ export function SupplierTab({
   onAddSupplier,
   onUpdateSupplier,
   onToggleSupplierPaused,
+  onMoveSupplier,
   onDeleteSupplier,
   onOpenItems,
 }) {
@@ -102,7 +103,7 @@ export function SupplierTab({
       </Modal>
 
       <ul className="divide-y divide-stone-100">
-        {suppliers.map((s) => {
+        {suppliers.map((s, idx) => {
           const count = getItemsForSupplier(items, s.id).length
           const expanded = expandedId === s.id
           return (
@@ -132,7 +133,9 @@ export function SupplierTab({
                 <div className="mt-1.5 space-y-2 pb-1">
                   {s.phone ? <p className="text-xs tabular-nums text-stone-500">電話：{s.phone}</p> : null}
                   {s.address ? <p className="text-xs text-stone-500">地址：{s.address}</p> : null}
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="grid grid-cols-5 gap-1.5">
+                    <Button type="button" variant="secondary" disabled={idx === 0} onClick={() => onMoveSupplier?.(s.id, -1)} aria-label="上移" className="px-0">↑</Button>
+                    <Button type="button" variant="secondary" disabled={idx === suppliers.length - 1} onClick={() => onMoveSupplier?.(s.id, 1)} aria-label="下移" className="px-0">↓</Button>
                     <Button type="button" variant="secondary" onClick={() => startEdit(s)} className="px-0">編輯</Button>
                     <Button type="button" variant="secondary" onClick={() => setPauseTarget(s)} className="px-0">{s.paused ? '恢復' : '暫停'}</Button>
                     <Button type="button" variant="secondary" onClick={() => setDeleteTarget(s)} className="px-0 text-red-700">刪除</Button>

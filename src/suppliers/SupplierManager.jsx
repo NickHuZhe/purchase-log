@@ -8,6 +8,7 @@ export function SupplierManager({
   onAddSupplier,
   onUpdateSupplier,
   onToggleSupplierPaused,
+  onMoveSupplier,
   onDeleteSupplier,
   onAddItem,
   onUpdateItem,
@@ -39,6 +40,7 @@ export function SupplierManager({
       onAddSupplier={onAddSupplier}
       onUpdateSupplier={onUpdateSupplier}
       onToggleSupplierPaused={onToggleSupplierPaused}
+      onMoveSupplier={onMoveSupplier}
       onDeleteSupplier={onDeleteSupplier}
       onOpenItems={setSelectedSupplierId}
     />
