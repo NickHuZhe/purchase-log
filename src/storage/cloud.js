@@ -1,5 +1,10 @@
 import { supabase } from './supabase'
 
+function check(res) {
+  if (res?.error) alert('雲端同步失敗：' + res.error.message)
+  return res
+}
+
 export async function fetchCloudStore() {
   if (!supabase) return null
   const [sup, itm, ord, pi] = await Promise.all([
@@ -19,37 +24,38 @@ export async function fetchCloudStore() {
 }
 
 export const cloud = {
-  addSupplier: (s) => supabase?.from('suppliers').insert({ id: s.id, name: s.name, phone: s.phone, address: s.address, paused: false }),
-  updateSupplier: (id, p) => supabase?.from('suppliers').update({ name: p.name, phone: p.phone, address: p.address }).eq('id', id),
-  setSupplierPaused: (id, paused) => supabase?.from('suppliers').update({ paused }).eq('id', id),
-  deleteSupplier: (id) => supabase?.from('suppliers').delete().eq('id', id),
-  addItem: (i) => supabase?.from('items').insert({ id: i.id, supplier_id: i.supplierId, name: i.name, unit: i.unit, last_unit_price: i.lastUnitPrice, paused: false }),
-  updateItem: (id, p) => supabase?.from('items').update({ name: p.name, unit: p.unit, last_unit_price: p.lastUnitPrice }).eq('id', id),
-  setItemPaused: (id, paused) => supabase?.from('items').update({ paused }).eq('id', id),
-  deleteItem: (id) => supabase?.from('items').delete().eq('id', id),
+  addSupplier: async (s) => check(await supabase?.from('suppliers').insert({ id: s.id, name: s.name, phone: s.phone, address: s.address, paused: false })),
+  updateSupplier: async (id, p) => check(await supabase?.from('suppliers').update({ name: p.name, phone: p.phone, address: p.address }).eq('id', id)),
+  setSupplierPaused: async (id, paused) => check(await supabase?.from('suppliers').update({ paused }).eq('id', id)),
+  deleteSupplier: async (id) => check(await supabase?.from('suppliers').delete().eq('id', id)),
+  addItem: async (i) => check(await supabase?.from('items').insert({ id: i.id, supplier_id: i.supplierId, name: i.name, unit: i.unit, last_unit_price: i.lastUnitPrice, paused: false })),
+  updateItem: async (id, p) => check(await supabase?.from('items').update({ name: p.name, unit: p.unit, last_unit_price: p.lastUnitPrice }).eq('id', id)),
+  setItemPaused: async (id, paused) => check(await supabase?.from('items').update({ paused }).eq('id', id)),
+  deleteItem: async (id) => check(await supabase?.from('items').delete().eq('id', id)),
   async addEntry(order, item) {
     if (!supabase) return
-    await supabase.from('purchase_orders').insert({
+    const r1 = check(await supabase.from('purchase_orders').insert({
       id: order.id,
       order_date: order.date,
       supplier_id: order.supplierId,
       recorder_id: order.recorderId || null,
       recorder_name: order.recorderName,
       note: order.note || '',
-    })
-    await supabase.from('purchase_items').insert({
+    }))
+    if (r1?.error) return
+    check(await supabase.from('purchase_items').insert({
       id: item.id,
       order_id: item.orderId,
       item_id: item.itemId,
       qty: item.qty,
       base_unit_price: item.baseUnitPrice,
       unit_price: item.unitPrice,
-    })
+    }))
   },
-  updateEntry: (id, p) => supabase?.from('purchase_items').update({ qty: p.qty, unit_price: p.unitPrice }).eq('id', id),
+  updateEntry: async (id, p) => check(await supabase?.from('purchase_items').update({ qty: p.qty, unit_price: p.unitPrice }).eq('id', id)),
   async deleteEntry(id, dropOrderId) {
     if (!supabase) return
-    await supabase.from('purchase_items').delete().eq('id', id)
-    if (dropOrderId) await supabase.from('purchase_orders').delete().eq('id', dropOrderId)
+    const r1 = check(await supabase.from('purchase_items').delete().eq('id', id))
+    if (!r1?.error && dropOrderId) check(await supabase.from('purchase_orders').delete().eq('id', dropOrderId))
   },
 }
