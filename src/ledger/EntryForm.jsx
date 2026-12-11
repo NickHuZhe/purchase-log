@@ -3,7 +3,7 @@ import { Button, Modal, MoneyText, NumberInput, SelectBox, WindowPanel } from '.
 
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 
-export function EntryForm({ suppliers, items, onAddEntry }) {
+export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
   const firstSup = suppliers[0]?.id || ''
   const firstItems = items.filter((i) => i.supplierId === firstSup)
 
@@ -100,6 +100,7 @@ export function EntryForm({ suppliers, items, onAddEntry }) {
     setConfirmOpen(false)
     setError('')
     setNotice(`已送出 ${count} 樣`)
+    onClose?.()
   }
 
   return (
