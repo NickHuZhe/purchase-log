@@ -116,14 +116,7 @@ export function NoticeView({ user }) {
       <Modal
         open={Boolean(activeNotice)}
         hideClose={editing}
-        title={
-          editing ? '編輯公告' : (
-            <div className="flex w-full items-center justify-between gap-3">
-              <span className="truncate">{activeNotice?.title || '公告內容'}</span>
-              <span className="shrink-0 text-xs font-normal tabular-nums text-stone-500">{toRocDate(activeNotice?.notice_date)}</span>
-            </div>
-          )
-        }
+        title={editing ? '編輯公告' : (activeNotice?.title || '公告內容')}
         onClose={() => { if (!editing) setActiveNotice(null) }}
       >
         {editing ? (
