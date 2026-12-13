@@ -9,7 +9,7 @@ import {
   getItemById,
   getSupplierById,
 } from './suppliers'
-import { Button } from './ui'
+import { Button, Modal } from './ui'
 
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 
@@ -24,6 +24,7 @@ function getLocalToday() {
 export default function App() {
   const [user, setUser] = useState(null)
   const [showNotice, setShowNotice] = useState(true)
+  const [profileOpen, setProfileOpen] = useState(false)
   const [showSuppliers, setShowSuppliers] = useState(false)
   const [ledgerView, setLedgerView] = useState('entry')
   const [store, setStore] = useState(() => loadStore())
@@ -260,7 +261,7 @@ export default function App() {
       <div className="mx-auto max-w-sm space-y-4">
         <header className="flex items-center justify-start gap-2">
           <AccountMenu
-            userName={user.name}
+            onOpenProfile={() => setProfileOpen(true)}
             onOpenNotice={() => { setShowSuppliers(false); setShowNotice(true) }}
             onOpenEntry={() => { setShowNotice(false); setShowSuppliers(false); setLedgerView("entry") }}
             onOpenList={() => { setShowNotice(false); setShowSuppliers(false); setLedgerView("list") }}
@@ -302,6 +303,15 @@ export default function App() {
             />
           </div>
         )}
+        <Modal open={profileOpen} title="人事資料" onClose={() => setProfileOpen(false)}>
+          <div className="space-y-2.5 text-sm text-stone-700">
+            <div className="rounded-[2px] bg-stone-50 p-3 space-y-1.5">
+              <p>姓名：<span className="font-semibold text-stone-900">{user.name}</span></p>
+              <p className="tabular-nums">帳號：<span className="text-stone-900">{user.email || user.id}</span></p>
+              <p>職級：<span className="text-stone-900">{user.role === "owner" ? "店長 / 管理員" : "店內同仁"}</span></p>
+            </div>
+          </div>
+        </Modal>
       </div>
     </main>
   )
