@@ -12,12 +12,20 @@ export function NoticeView({ user }) {
   const [activeNotice, setActiveNotice] = useState(null)
   const [editing, setEditing] = useState(false)
   const [signing, setSigning] = useState(false)
+  const [staffMap, setStaffMap] = useState({})
   const [editTitle, setEditTitle] = useState('')
   const [editBody, setEditBody] = useState('')
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [error, setError] = useState('')
   const [deleteTarget, setDeleteTarget] = useState(null)
+
+  useEffect(() => {
+    if (!supabase) return
+    supabase.from('staff_profiles').select('id, name').then(({ data }) => {
+      if (data) setStaffMap(Object.fromEntries(data.map((r) => [r.id, r.name])))
+    })
+  }, [user?.name])
 
   useEffect(() => {
     if (!supabase) return setLoading(false)
@@ -148,7 +156,7 @@ export function NoticeView({ user }) {
               {sigs.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5 rounded-[2px] border border-stone-100 p-2">
                   {sigs.map((s, idx) => (
-                    <span key={s.userId || `${s.name}-${idx}`} className="rounded-[2px] bg-stone-100 px-2 py-0.5 text-xs text-stone-700">{s.name} ({toRocDate(s.date).slice(4)})</span>
+                    <span key={s.userId || `${s.name}-${idx}`} className="rounded-[2px] bg-stone-100 px-2 py-0.5 text-xs text-stone-700">{(s.userId && staffMap[s.userId]) || s.name} ({toRocDate(s.date).slice(4)})</span>
                   ))}
                 </div>
               ) : <p className="text-xs text-stone-400">尚未有同仁簽名</p>}
