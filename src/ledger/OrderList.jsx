@@ -2,6 +2,12 @@ import { cloneElement, isValidElement, useState } from 'react'
 import { Button, DateRangePicker, Modal, MoneyText, NumberInput, WindowPanel } from '../ui'
 
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
+function isOver7Days(dateStr) {
+  if (!dateStr) return false
+  const t = new Date(`${dateStr}T00:00:00`).getTime()
+  if (Number.isNaN(t)) return false
+  return (Date.now() - t) > 7 * 24 * 60 * 60 * 1000
+}
 const DAY_MS = 86400000
 
 function daysAgo(n) {
@@ -146,10 +152,20 @@ export function OrderList({ rows, onUpdateEntry, onDeleteEntry, entryForm }) {
                             <MoneyText amount={row.subtotal} className="shrink-0 text-sm font-medium text-stone-900" />
                           </button>
                           {rowOpen ? (
-                            <div className="mt-1.5 grid grid-cols-2 gap-1.5 pb-1">
-                              <Button type="button" variant="secondary" onClick={() => openEdit(row)} className="px-0">編輯</Button>
-                              <Button type="button" variant="secondary" onClick={() => setDeleteTarget(row)} className="px-0 text-red-700">刪除</Button>
-                            </div>
+                            isOwner ? (
+                              <div className="mt-1.5 grid grid-cols-2 gap-1.5 pb-1">
+                                <Button type="button" variant="secondary" onClick={() => openEdit(row)} className="px-0">編輯</Button>
+                                <Button type="button" variant="secondary" onClick={() => setDeleteTarget(row)} className="px-0 text-red-700">刪除</Button>
+                              </div>
+                            ) : isOver7Days(row.date) ? (
+                              <p className="mt-1.5 rounded-[2px] bg-stone-100 px-2.5 py-1.5 text-center text-xs text-stone-500">
+                                超過 7 日的進貨紀錄已鎖定，需店長權限才能編輯
+                              </p>
+                            ) : (
+                              <div className="mt-1.5 pb-1">
+                                <Button type="button" variant="secondary" onClick={() => openEdit(row)} className="w-full px-0">編輯</Button>
+                              </div>
+                            )
                           ) : null}
                         </li>
                       )

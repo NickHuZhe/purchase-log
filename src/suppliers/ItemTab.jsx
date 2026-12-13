@@ -103,9 +103,7 @@ export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpd
         </div>
       }
       right={
-        <Button type="button" variant={formOpen && !editingId ? 'primary' : 'secondary'} onClick={startAdd} className="px-2.5">
-          新增品項
-        </Button>
+        isOwner ? <Button type="button" variant={formOpen && !editingId ? 'primary' : 'secondary'} onClick={startAdd} className="px-2.5">新增品項</Button> : null
       }
     >
       {!formOpen && error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
