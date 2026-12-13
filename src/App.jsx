@@ -67,7 +67,7 @@ export default function App() {
   }
 
   function handleAddSupplier({ name, phone, address, deliveryDays = [] }) {
-    const id = `sup-${Date.now()}`
+    const id = crypto.randomUUID()
     setStore((prev) => ({
       ...prev,
       suppliers: [...prev.suppliers, { id, name, phone, address, deliveryDays, paused: false }],
@@ -178,7 +178,7 @@ export default function App() {
   }
 
   function handleAddEntry({ supplierId, itemId, qty, baseUnitPrice, unitPrice }) {
-    const orderId = `ord-${Date.now()}`
+    const orderId = crypto.randomUUID()
     const newOrder = {
       id: orderId,
       date: getLocalToday(),
@@ -188,7 +188,7 @@ export default function App() {
       note: '',
     }
     const newItem = {
-      id: `pi-${Date.now()}`,
+      id: crypto.randomUUID(),
       orderId,
       itemId,
       qty,
