@@ -55,7 +55,7 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
   const isOwner = user?.role === 'owner'
-  const staffCode = (user?.email || '').replace('@store.local', '') || user?.id || ''
+  const staffCode = (user?.email || '').replace('@store.local', '')
 
   useEffect(() => {
     if (!open || !user) return
