@@ -50,7 +50,7 @@ function groupRows(rows) {
   return Array.from(map.values())
 }
 
-export function OrderList({ rows, onUpdateEntry, onDeleteEntry, entryForm }) {
+export function OrderList({ isOwner = false, rows, onUpdateEntry, onDeleteEntry, entryForm }) {
   const [entryOpen, setEntryOpen] = useState(false)
   const today = getLocalToday()
   const [dateFrom, setDateFrom] = useState(today)
@@ -81,6 +81,7 @@ export function OrderList({ rows, onUpdateEntry, onDeleteEntry, entryForm }) {
   const filtered = rows.filter((r) => r.date >= dateFrom && r.date <= dateTo && (!supplierFilter || r.supplierName === supplierFilter))
   const total = round1(filtered.reduce((sum, r) => sum + r.subtotal, 0))
   const groups = groupRows(filtered)
+  const activeGroup = groups.find((g) => g.key === openKey) || null
 
   function openEdit(row) {
     setEditTarget(row)
@@ -117,66 +118,79 @@ export function OrderList({ rows, onUpdateEntry, onDeleteEntry, entryForm }) {
         <p className="text-sm text-stone-500">這個條件下沒有紀錄</p>
       ) : (
         <div className="space-y-2">
-          {groups.map((g) => {
-            const expanded = openKey === g.key
-            return (
-              <div key={g.key} className="rounded-[2px] border border-[#8d9cb8]">
-                <button type="button" aria-expanded={expanded} onClick={() => { setOpenKey(expanded ? '' : g.key); setExpandedRowId('') }} className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left active:bg-[#eef3fc]">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-stone-900">{g.supplierName}</p>
-                    <p className="text-xs text-stone-500">{g.date} · {g.items.length} 樣</p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <MoneyText amount={g.subtotal} className="text-sm font-semibold text-stone-900" />
-                    <span aria-hidden="true" className="text-xs text-stone-400">{expanded ? '▴' : '▾'}</span>
-                  </div>
-                </button>
-                {expanded ? (
-                  <ul className="divide-y divide-stone-100 border-t border-stone-200 px-3">
-                    {g.items.map((row) => {
-                      const base = Number(row.baseUnitPrice ?? row.unitPrice) || 0
-                      const actual = Number(row.unitPrice) || 0
-                      const rowOpen = expandedRowId === row.id
-                      return (
-                        <li key={row.id} className="py-1.5">
-                          <button type="button" aria-expanded={rowOpen} onClick={() => setExpandedRowId(rowOpen ? '' : row.id)} className="flex min-h-11 w-full items-start justify-between gap-2 rounded-[2px] px-1 py-1 text-left active:bg-[#eef3fc]">
-                            <div className="min-w-0 space-y-0.5">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-sm font-medium text-stone-900">{row.itemName}</span>
-                                {row.unit ? <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${unitBadge(row.unit)}`}>{row.unit}</span> : null}
-                              </div>
-                              <p className="text-xs text-stone-500">
-                                {row.recorderName} · <span className="tabular-nums">{row.qty} {row.unit} × {base !== actual ? <span className="text-amber-700">原 {base.toFixed(1)} → {actual.toFixed(1)}</span> : <span>NT$ {actual.toFixed(1)}</span>}/{row.unit}</span>
-                              </p>
-                            </div>
-                            <MoneyText amount={row.subtotal} className="shrink-0 text-sm font-medium text-stone-900" />
-                          </button>
-                          {rowOpen ? (
-                            isOwner ? (
-                              <div className="mt-1.5 grid grid-cols-2 gap-1.5 pb-1">
-                                <Button type="button" variant="secondary" onClick={() => openEdit(row)} className="px-0">編輯</Button>
-                                <Button type="button" variant="secondary" onClick={() => setDeleteTarget(row)} className="px-0 text-red-700">刪除</Button>
-                              </div>
-                            ) : isOver7Days(row.date) ? (
-                              <p className="mt-1.5 rounded-[2px] bg-stone-100 px-2.5 py-1.5 text-center text-xs text-stone-500">
-                                超過 7 日的進貨紀錄已鎖定，需店長權限才能編輯
-                              </p>
-                            ) : (
-                              <div className="mt-1.5 pb-1">
-                                <Button type="button" variant="secondary" onClick={() => openEdit(row)} className="w-full px-0">編輯</Button>
-                              </div>
-                            )
-                          ) : null}
-                        </li>
-                      )
-                    })}
-                  </ul>
-                ) : null}
+          {groups.map((g) => (
+            <button
+              key={g.key}
+              type="button"
+              onClick={() => { setOpenKey(g.key); setExpandedRowId('') }}
+              className="flex min-h-11 w-full items-center justify-between gap-2 rounded-[2px] border border-[#8d9cb8] px-3 py-2 text-left active:bg-[#eef3fc]"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-stone-900">{g.supplierName}</p>
+                <p className="text-xs text-stone-500">{g.date} · {g.items.length} 樣</p>
               </div>
-            )
-          })}
+              <MoneyText amount={g.subtotal} className="shrink-0 text-sm font-semibold text-stone-900" />
+            </button>
+          ))}
         </div>
       )}
+
+      <Modal
+        open={Boolean(activeGroup)}
+        title={activeGroup ? `${activeGroup.supplierName}（${activeGroup.date}）` : '進貨明細'}
+        onClose={() => { setOpenKey(''); setExpandedRowId('') }}
+      >
+        <div className="max-h-[65vh] space-y-2.5 overflow-y-auto pr-0.5">
+          <ul className="divide-y divide-stone-100">
+            {(activeGroup?.items || []).map((row) => {
+              const base = Number(row.baseUnitPrice ?? row.unitPrice) || 0
+              const actual = Number(row.unitPrice) || 0
+              const rowOpen = expandedRowId === row.id
+              return (
+                <li key={row.id} className="py-2 first:pt-0">
+                  <button
+                    type="button"
+                    aria-expanded={rowOpen}
+                    onClick={() => setExpandedRowId(rowOpen ? '' : row.id)}
+                    className="flex min-h-11 w-full items-start justify-between gap-2 rounded-[2px] px-1 py-1 text-left active:bg-[#eef3fc]"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-sm font-medium text-stone-900">{row.itemName}</span>
+                        {row.unit ? <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${unitBadge(row.unit)}`}>{row.unit}</span> : null}
+                      </div>
+                      <p className="text-xs text-stone-500">
+                        {row.recorderName} · <span className="tabular-nums">{row.qty} {row.unit} × {base !== actual ? <span className="text-amber-700">原 {base.toFixed(1)} → {actual.toFixed(1)}</span> : <span>NT$ {actual.toFixed(1)}</span>}/{row.unit}</span>
+                      </p>
+                    </div>
+                    <MoneyText amount={row.subtotal} className="shrink-0 text-sm font-medium text-stone-900" />
+                  </button>
+                  {rowOpen ? (
+                    isOwner ? (
+                      <div className="mt-1.5 grid grid-cols-2 gap-1.5 pb-1">
+                        <Button type="button" variant="secondary" onClick={() => openEdit(row)} className="px-0">編輯</Button>
+                        <Button type="button" variant="secondary" onClick={() => setDeleteTarget(row)} className="px-0 text-red-700">刪除</Button>
+                      </div>
+                    ) : isOver7Days(row.date) ? (
+                      <p className="mt-1.5 rounded-[2px] bg-stone-100 px-2.5 py-1.5 text-center text-xs text-stone-500">
+                        超過 7 日的進貨紀錄已鎖定，需店長權限才能編輯
+                      </p>
+                    ) : (
+                      <div className="mt-1.5 pb-1">
+                        <Button type="button" variant="secondary" onClick={() => openEdit(row)} className="w-full px-0">編輯</Button>
+                      </div>
+                    )
+                  ) : null}
+                </li>
+              )
+            })}
+          </ul>
+          <div className="flex items-baseline justify-between border-t border-stone-200 pt-2">
+            <span className="text-xs font-medium text-stone-500">本單合計（{activeGroup?.items.length || 0} 樣）</span>
+            <MoneyText amount={activeGroup?.subtotal || 0} className="text-base font-semibold text-stone-900" />
+          </div>
+        </div>
+      </Modal>
 
       <Modal open={Boolean(editTarget)} title="編輯進貨明細" onClose={() => setEditTarget(null)}>
         <div className="space-y-3 text-sm text-stone-700">
