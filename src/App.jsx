@@ -262,18 +262,16 @@ export default function App() {
       <div className="mx-auto max-w-sm space-y-4">
         <header className="flex items-center justify-start gap-2">
           <AccountMenu
-            onOpenProfile={() => { setShowProfile(true); setShowNotice(false); setShowSuppliers(false) }}
+            onOpenProfile={() => setShowProfile(true)}
             onOpenNotice={() => { setShowSuppliers(false); setShowNotice(true) }}
             onOpenEntry={() => { setShowNotice(false); setShowSuppliers(false); setLedgerView("entry") }}
             onOpenList={() => { setShowNotice(false); setShowSuppliers(false); setLedgerView("list") }}
-            onOpenSuppliers={() => { setShowProfile(false); setShowNotice(false); setShowSuppliers(true) }}
+            onOpenSuppliers={() => { setShowNotice(false); setShowSuppliers(true) }}
             onLogout={handleLogout}
           />
         </header>
 
-        {showProfile ? (
-          <ProfileView user={user} />
-        ) : showNotice ? (
+        {showNotice ? (
           <NoticeView user={user} />
         ) : showSuppliers ? (
           <SupplierManager
@@ -306,6 +304,7 @@ export default function App() {
             />
           </div>
         )}
+        <ProfileView open={showProfile} user={user} onUpdateUser={(patch) => setUser((prev) => ({ ...prev, ...patch }))} onClose={() => setShowProfile(false)} />
       </div>
     </main>
   )
