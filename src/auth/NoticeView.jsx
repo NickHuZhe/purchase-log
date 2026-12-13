@@ -11,6 +11,7 @@ export function NoticeView({ user }) {
   const [formOpen, setFormOpen] = useState(false)
   const [activeNotice, setActiveNotice] = useState(null)
   const [editing, setEditing] = useState(false)
+  const [signing, setSigning] = useState(false)
   const [editTitle, setEditTitle] = useState('')
   const [editBody, setEditBody] = useState('')
   const [title, setTitle] = useState('')
@@ -48,14 +49,16 @@ export function NoticeView({ user }) {
   }
 
   async function handleSign() {
-    if (!activeNotice || !user?.name) return
+    if (signing || !activeNotice || !user?.id) return
     const list = Array.isArray(activeNotice.signatures) ? activeNotice.signatures : []
-    if (list.some((s) => s.name === user.name)) return
-    const nextSigs = [...list, { name: user.name, date: todayIso() }]
+    if (list.some((s) => (s.userId ? s.userId === user.id : s.name === user.name))) return
+    setSigning(true)
+    const nextSigs = [...list, { userId: user.id, name: user.name || "同仁", date: todayIso() }]
     const updated = { ...activeNotice, signatures: nextSigs }
     setNotices((prev) => prev.map((n) => (n.id === updated.id ? updated : n)))
     setActiveNotice(updated)
     const { error: err } = await supabase.from('notices').update({ signatures: nextSigs }).eq('id', updated.id)
+    setSigning(false)
     if (err) alert('簽名失敗：' + err.message)
   }
 
@@ -69,7 +72,7 @@ export function NoticeView({ user }) {
   }
 
   const sigs = Array.isArray(activeNotice?.signatures) ? activeNotice.signatures : []
-  const hasSigned = Boolean(user?.name && sigs.some((s) => s.name === user.name))
+  const hasSigned = Boolean(user?.id && sigs.some((s) => (s.userId ? s.userId === user.id : s.name === user.name)))
 
   return (
     <WindowPanel
@@ -138,14 +141,14 @@ export function NoticeView({ user }) {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-stone-600">已讀簽名（{sigs.length} 人）</span>
-                <Button type="button" variant={hasSigned ? 'secondary' : 'primary'} disabled={hasSigned} onClick={handleSign} className="px-2.5 py-1 text-xs">
+                <Button type="button" variant={hasSigned ? 'secondary' : 'primary'} disabled={hasSigned || signing} onClick={handleSign} className="px-2.5 py-1 text-xs">
                   {hasSigned ? '已簽名' : '已讀簽名'}
                 </Button>
               </div>
               {sigs.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5 rounded-[2px] border border-stone-100 p-2">
-                  {sigs.map((s) => (
-                    <span key={s.name} className="rounded-[2px] bg-stone-100 px-2 py-0.5 text-xs text-stone-700">{s.name} ({toRocDate(s.date).slice(4)})</span>
+                  {sigs.map((s, idx) => (
+                    <span key={s.userId || `${s.name}-${idx}`} className="rounded-[2px] bg-stone-100 px-2 py-0.5 text-xs text-stone-700">{s.name} ({toRocDate(s.date).slice(4)})</span>
                   ))}
                 </div>
               ) : <p className="text-xs text-stone-400">尚未有同仁簽名</p>}
