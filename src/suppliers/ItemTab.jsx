@@ -5,7 +5,7 @@ import { getItemsForSupplier } from './catalog'
 const UNIT_OPTIONS = ['公斤', '台斤', '箱', '包', '罐', '片', '條']
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 
-export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpdateItem, onToggleItemPaused, onMoveItem, onDeleteItem }) {
+export function ItemTab({ isOwner = false, suppliers, items, supplierId, onBack, onAddItem, onUpdateItem, onToggleItemPaused, onMoveItem, onDeleteItem }) {
   const [formOpen, setFormOpen] = useState(false)
   const [expandedId, setExpandedId] = useState('')
   const [editingId, setEditingId] = useState('')
@@ -142,7 +142,7 @@ export function ItemTab({ suppliers, items, supplierId, onBack, onAddItem, onUpd
                   </span>
                   <MoneyText amount={item.lastUnitPrice} className="shrink-0 text-xs font-medium text-stone-600" />
                 </button>
-                {expanded ? (
+                {expanded && isOwner ? (
                   <div className="mt-1.5 grid grid-cols-[1.85rem_1fr_1fr_1fr] gap-1.5 pb-1">
                     <div className="flex h-10 flex-col overflow-hidden rounded-[2px] border border-[#8d9cb8]">
                       <button type="button" disabled={idx === 0} onClick={() => onMoveItem?.(item.id, -1)} aria-label="上移" className="flex flex-1 items-center justify-center border-b border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 -rotate-90" /></button>

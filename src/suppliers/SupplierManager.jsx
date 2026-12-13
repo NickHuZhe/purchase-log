@@ -3,6 +3,7 @@ import { ItemTab } from './ItemTab'
 import { SupplierTab } from './SupplierTab'
 
 export function SupplierManager({
+  isOwner = false,
   suppliers,
   items,
   onAddSupplier,
@@ -22,6 +23,7 @@ export function SupplierManager({
   if (selectedSupplier) {
     return (
       <ItemTab
+        isOwner={isOwner}
         suppliers={suppliers}
         items={items}
         supplierId={selectedSupplier.id}
@@ -37,6 +39,7 @@ export function SupplierManager({
 
   return (
     <SupplierTab
+      isOwner={isOwner}
       suppliers={suppliers}
       items={items}
       onAddSupplier={onAddSupplier}
