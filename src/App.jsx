@@ -38,11 +38,32 @@ export default function App() {
     fetchCloudStore().then((data) => { if (data) setStore(data) }).catch((err) => console.error("fetchCloudStore failed:", err))
   }, [user?.id])
 
+  async function syncUserProfile(u) {
+    if (!u) return setUser(null)
+    const fallbackName = u.user_metadata?.display_name || u.email?.split("@")[0] || "同仁"
+    const { data: prof } = await supabase.from("staff_profiles").select("*").eq("id", u.id).maybeSingle()
+    setUser({
+      id: u.id,
+      email: prof?.email || u.email || "",
+      name: prof?.name || fallbackName,
+      role: prof?.role || "staff",
+      birthDate: prof?.birth_date || "",
+      jobTitle: prof?.job_title || "",
+      nationalId: prof?.national_id || "",
+      phone: prof?.phone || "",
+      bankCode: prof?.bank_code || "",
+      bankBranch: prof?.bank_branch || "",
+      bankAccount: prof?.bank_account || "",
+      emergencyName: prof?.emergency_name || "",
+      emergencyPhone: prof?.emergency_phone || "",
+      emergencyRelation: prof?.emergency_relation || "",
+    })
+  }
+
   useEffect(() => {
     if (!supabase) return
-    const toUser = (u) => (u ? { id: u.id, name: u.user_metadata?.display_name || u.email?.split("@")[0] || "同仁" } : null)
-    supabase.auth.getSession().then(({ data }) => setUser(toUser(data.session?.user)))
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setUser(toUser(session?.user)))
+    supabase.auth.getSession().then(({ data }) => syncUserProfile(data.session?.user))
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => syncUserProfile(session?.user))
     return () => sub.subscription.unsubscribe()
   }, [])
 
@@ -53,7 +74,7 @@ export default function App() {
     if (error) return { ok: false, message: "帳號或密碼輸入錯誤，請重新確認" }
     const u = data.user
     setShowNotice(true)
-    setUser({ id: u.id, name: u.user_metadata?.display_name || account })
+    await syncUserProfile(u)
     return { ok: true }
   }
 
