@@ -212,13 +212,22 @@ export function CashCheckView({ user, isOwner = false }) {
 
             {showForm ? (
               <form onSubmit={handleSaveShift} className="space-y-2.5">
-                <div className="grid grid-cols-2 gap-2">
-                  <NumberInput decimal value={vals.cash} onChange={setV('cash')} placeholder="收銀機現金" />
-                  <NumberInput decimal value={vals.line} onChange={setV('line')} placeholder="Line Pay" />
-                  <NumberInput decimal value={vals.uber} onChange={setV('uber')} placeholder="Uber Eats" />
-                  <NumberInput decimal value={vals.panda} onChange={setV('panda')} placeholder="Foodpanda" />
+                <div className="space-y-2">
+                  {[
+                    ["cash", "收銀機現金"],
+                    ["line", "Line Pay"],
+                    ["uber", "Uber Eats"],
+                    ["panda", "Foodpanda"],
+                    ["bank", "匯款金額"],
+                  ].map(([k, label]) => (
+                    <div key={k} className="flex items-center justify-between gap-3">
+                      <span className="shrink-0 text-sm font-medium text-[#1f2b40]">{label}</span>
+                      <div className="w-40">
+                        <NumberInput decimal value={vals[k]} onChange={setV(k)} placeholder="0" className="text-right" />
+                      </div>
+                    </div>
+                  ))}
                 </div>
-                <NumberInput decimal value={vals.bank} onChange={setV('bank')} placeholder="匯款金額" />
                 <input type="text" value={vals.note} onChange={setV('note')} placeholder="備註（選填）" className="h-10 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2.5 text-sm text-[#1f2b40]" />
                 {err ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-xs text-red-700">{err}</p> : null}
                 <div className={editingShift ? 'grid grid-cols-2 gap-2' : ''}>
