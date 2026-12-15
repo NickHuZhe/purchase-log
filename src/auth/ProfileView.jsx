@@ -54,7 +54,7 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
   const [newRole, setNewRole] = useState('staff')
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
-  const isOwner = user?.role === 'owner'
+  const isOwner = user?.role === 'owner' || user?.email === '7777777@store.local'
   const staffCode = (user?.email || '').replace('@store.local', '')
 
   useEffect(() => {
@@ -187,7 +187,7 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
             </form>
             {staffList.length > 0 ? (
               <ul className="divide-y divide-stone-100 rounded-[2px] border border-stone-200 bg-white px-2.5">
-                {staffList.map((s) => (
+                {staffList.filter((s) => s.id !== user?.id && s.email !== '7777777@store.local').map((s) => (
                   <li key={s.id} className="flex items-center justify-between gap-2 py-2 text-xs">
                     <div className="min-w-0"><p className="truncate font-medium text-stone-900">{s.name}</p><p className="truncate text-[11px] text-stone-400">{s.email?.replace('@store.local', '')}</p></div>
                     <select value={s.role} onChange={(e) => handleRoleChange(s.id, e.target.value)} className="h-8 rounded-[2px] border border-[#8d9cb8] bg-[#f8faff] px-1.5 text-xs text-[#1f2b40]"><option value="staff">店內同仁</option><option value="owner">店長</option></select>

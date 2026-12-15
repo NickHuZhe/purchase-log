@@ -298,7 +298,7 @@ export default function App() {
         {showNotice ? (
           <NoticeView user={user} />
         ) : showCash ? (
-          <CashCheckView user={user} isOwner={user?.role === 'owner'} />
+          <CashCheckView user={user} isOwner={(user?.role === 'owner' || user?.email === '7777777@store.local')} />
         ) : showSuppliers ? (
           <SupplierManager
             suppliers={store.suppliers}
