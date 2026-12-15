@@ -33,12 +33,7 @@ function getDefaultVals(rec, shiftName) {
 }
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 const sumShift = (s) => (!s ? 0 : round1((Number(s.cash) || 0) + (Number(s.line) || 0) + (Number(s.uber) || 0) + (Number(s.panda) || 0) + (Number(s.bank) || 0)))
-const getLatestTotal = (shifts = {}) => {
-  for (let i = SHIFTS.length - 1; i >= 0; i--) {
-    if (shifts[SHIFTS[i]]) return sumShift(shifts[SHIFTS[i]])
-  }
-  return 0
-}
+const getEveningTotal = (shifts = {}) => sumShift(shifts['晚上'])
 
 function getLocalToday() {
   const d = new Date()
@@ -203,7 +198,7 @@ export function CashCheckView({ user, isOwner = false }) {
                   <p className="text-sm font-semibold text-stone-900">{r.check_date}{r.check_date === today ? '（今日）' : ''}</p>
                   <p className="text-xs text-stone-500">已完成 {doneCount} / 3 時段（{SHIFTS.filter((k) => r.shifts?.[k]).join('、') || '無'}）</p>
                 </div>
-                <MoneyText amount={getLatestTotal(r.shifts)} className="shrink-0 text-sm font-semibold text-stone-900" />
+                <MoneyText amount={getEveningTotal(r.shifts)} className="shrink-0 text-sm font-semibold text-stone-900" />
               </button>
             )
           })}
@@ -288,8 +283,8 @@ export function CashCheckView({ user, isOwner = false }) {
             )}
 
             <div className="flex items-center justify-between border-t border-stone-200 pt-2.5">
-              <span className="text-xs font-medium text-stone-500">當日最終盤點總額</span>
-              <MoneyText amount={getLatestTotal(activeRec.shifts)} className="text-base font-bold text-[#1f2b40]" />
+              <span className="text-xs font-medium text-stone-500">當日最終盤點總額（晚上）</span>
+              <MoneyText amount={getEveningTotal(activeRec.shifts)} className="text-base font-bold text-[#1f2b40]" />
             </div>
             {isOwner ? (
               <Button type="button" variant="secondary" onClick={() => setDeleteTarget(activeRec)} className="w-full text-red-700">刪除整日盤點</Button>
