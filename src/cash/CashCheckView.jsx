@@ -3,6 +3,34 @@ import { supabase } from '../storage/supabase'
 import { Button, Modal, MoneyText, NumberInput, WindowPanel } from '../ui'
 
 const SHIFTS = ['早上', '中午', '晚上']
+function getDefaultVals(rec, shiftName) {
+  const existing = rec?.shifts?.[shiftName]
+  if (existing) {
+    return {
+      cash: String(existing.cash ?? 0),
+      line: String(existing.line ?? 0),
+      uber: String(existing.uber ?? 0),
+      panda: String(existing.panda ?? 0),
+      bank: String(existing.bank ?? 0),
+      note: existing.note || "",
+    }
+  }
+  const idx = SHIFTS.indexOf(shiftName)
+  for (let i = idx - 1; i >= 0; i--) {
+    const prev = rec?.shifts?.[SHIFTS[i]]
+    if (prev) {
+      return {
+        cash: String(prev.cash ?? 0),
+        line: String(prev.line ?? 0),
+        uber: String(prev.uber ?? 0),
+        panda: String(prev.panda ?? 0),
+        bank: String(prev.bank ?? 0),
+        note: "",
+      }
+    }
+  }
+  return { cash: "10000", line: "0", uber: "0", panda: "0", bank: "0", note: "" }
+}
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 const sumShift = (s) => (!s ? 0 : round1((Number(s.cash) || 0) + (Number(s.line) || 0) + (Number(s.uber) || 0) + (Number(s.panda) || 0) + (Number(s.bank) || 0)))
 const getLatestTotal = (shifts = {}) => {
@@ -39,27 +67,20 @@ export function CashCheckView({ user, isOwner = false }) {
   const todayRec = records.find((r) => r.check_date === today) || null
 
   function openDayModal(rec, preferredShift) {
-    const s = preferredShift || SHIFTS.find((k) => !rec?.shifts?.[k]) || '早上'
-    const existing = rec?.shifts?.[s]
-    setActiveRec(rec || { id: "", check_date: today, shifts: {} })
+    const targetRec = rec || { id: "", check_date: today, shifts: {} }
+    const s = preferredShift || SHIFTS.find((k) => !targetRec?.shifts?.[k]) || '早上'
+    setActiveRec(targetRec)
     setActiveShift(s)
     setEditingShift(false)
     setErr('')
-    setVals(existing
-      ? { cash: String(existing.cash || 0), line: String(existing.line || 0), uber: String(existing.uber || 0), panda: String(existing.panda || 0), bank: String(existing.bank || 0), note: existing.note || '' }
-      : { cash: '', line: '', uber: '', panda: '', bank: '', note: '' }
-    )
+    setVals(getDefaultVals(targetRec, s))
   }
 
   function switchShift(s) {
-    const existing = activeRec?.shifts?.[s]
     setActiveShift(s)
     setEditingShift(false)
     setErr('')
-    setVals(existing
-      ? { cash: String(existing.cash || 0), line: String(existing.line || 0), uber: String(existing.uber || 0), panda: String(existing.panda || 0), bank: String(existing.bank || 0), note: existing.note || '' }
-      : { cash: '', line: '', uber: '', panda: '', bank: '', note: '' }
-    )
+    setVals(getDefaultVals(activeRec, s))
   }
 
   async function handleSaveShift(e) {
