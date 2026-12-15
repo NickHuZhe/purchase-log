@@ -1,5 +1,5 @@
 import { cloneElement, isValidElement, useState } from 'react'
-import { Button, DateRangePicker, Modal, MoneyText, NumberInput, WindowPanel } from '../ui'
+import { Button, DateRangePicker, Modal, MoneyText, NumberInput, RoAddButton, WindowPanel } from '../ui'
 
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 function isOver7Days(dateStr) {
@@ -107,7 +107,7 @@ export function OrderList({ isOwner = false, rows, onUpdateEntry, onDeleteEntry,
   }
 
   return (
-    <WindowPanel title="進貨紀錄" right={<Button type="button" onClick={() => setEntryOpen(true)} className="px-2.5">新增進貨</Button>}>
+    <WindowPanel title="進貨紀錄" right={<RoAddButton label="新增進貨" onClick={() => setEntryOpen(true)} />}>
       <DateRangePicker from={dateFrom} to={dateTo} today={today} onChange={(a, b) => { setDateFrom(a); setDateTo(b) }} />
       <select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)} aria-label="篩選廠商" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2.5 text-sm text-[#1f2b40]">
           <option value="">全部廠商</option>

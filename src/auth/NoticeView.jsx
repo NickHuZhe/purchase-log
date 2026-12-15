@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, WindowPanel } from '../ui'
+import { Button, Modal, RoAddButton, WindowPanel } from '../ui'
 
 const todayIso = () => new Date().toLocaleDateString('en-CA')
 const toRocDate = (iso) => (iso?.includes('-') ? `${Number(iso.split('-')[0]) - 1911}/${iso.slice(5).replace('-', '/')}` : iso || '')

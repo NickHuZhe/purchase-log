@@ -10,3 +10,5 @@ export { SelectBox } from './SelectBox'
 export { RoArrow } from './RoArrow'
 
 export { NumPad } from './NumPad'
+
+export { RoAddButton } from './RoAddButton'

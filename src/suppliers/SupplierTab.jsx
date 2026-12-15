@@ -1,6 +1,6 @@
 import { useState } from 'react'
 const WEEK_DAYS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日']
-import { Button, Modal, RoArrow, WindowPanel } from '../ui'
+import { Button, Modal, RoAddButton, RoArrow, WindowPanel } from '../ui'
 import { getItemsForSupplier } from './catalog'
 
 export function SupplierTab({
@@ -89,7 +89,7 @@ export function SupplierTab({
     <WindowPanel
       title="現有廠商"
       right={
-        isOwner ? <Button type="button" variant={formOpen && !editingId ? 'primary' : 'secondary'} onClick={startAdd} className="px-2.5">新增廠商</Button> : null
+        isOwner ? <RoAddButton label="新增廠商" active={formOpen && !editingId} onClick={startAdd} /> : null
       }
     >
       {!formOpen && error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}

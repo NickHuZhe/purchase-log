@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Modal, MoneyText, NumberInput, RoArrow, WindowPanel } from '../ui'
+import { Button, Modal, MoneyText, NumberInput, RoAddButton, RoArrow, WindowPanel } from '../ui'
 import { getItemsForSupplier } from './catalog'
 
 const UNIT_OPTIONS = ['公斤', '台斤', '箱', '包', '罐', '片', '條']
@@ -103,7 +103,7 @@ export function ItemTab({ isOwner = false, suppliers, items, supplierId, onBack,
         </div>
       }
       right={
-        isOwner ? <Button type="button" variant={formOpen && !editingId ? 'primary' : 'secondary'} onClick={startAdd} className="px-2.5">新增品項</Button> : null
+        isOwner ? <RoAddButton label="新增品項" active={formOpen && !editingId} onClick={startAdd} /> : null
       }
     >
       {!formOpen && error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}

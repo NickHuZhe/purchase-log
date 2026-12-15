@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, MoneyText, NumPad, WindowPanel } from '../ui'
+import { Button, Modal, MoneyText, NumPad, RoAddButton, WindowPanel } from '../ui'
 
 const SHIFTS = ['早上', '中午', '晚上']
 const FIELDS = [['cash', '收銀機現金'], ['line', 'Line Pay'], ['uber', 'Uber Eats'], ['panda', 'Foodpanda'], ['bank', '匯款金額']]
@@ -124,7 +124,7 @@ export function CashCheckView({ user, isOwner = false }) {
   const showForm = Boolean(activeRec) && (!currentShiftData || editingShift)
 
   return (
-    <WindowPanel title="現金盤點" right={<Button type="button" onClick={() => openDayModal(todayRec)} className="px-2.5">{todayRec ? '今日盤點' : '新增今日盤點'}</Button>}>
+    <WindowPanel title="現金盤點" right={<RoAddButton label={todayRec ? '今日盤點' : '新增今日盤點'} onClick={() => openDayModal(todayRec)} />}>
       {loading ? <p className="text-sm text-stone-500">載入盤點紀錄中...</p> : records.length === 0 ? <p className="text-sm text-stone-500">尚無盤點紀錄，請點擊右上角新增今日盤點</p> : (
         <div className="space-y-2">
           {records.map((r) => {
