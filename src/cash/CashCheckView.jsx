@@ -36,7 +36,7 @@ export function CashCheckView({ user, isOwner = false }) {
   function openDayModal(rec, preferredShift) {
     const s = preferredShift || SHIFTS.find((k) => !rec?.shifts?.[k]) || '早上'
     const existing = rec?.shifts?.[s]
-    setActiveRec(rec)
+    setActiveRec(rec || { id: "", check_date: today, shifts: {} })
     setActiveShift(s)
     setEditingShift(false)
     setErr('')
@@ -62,7 +62,7 @@ export function CashCheckView({ user, isOwner = false }) {
     setErr('')
     const isNewEntry = !activeRec?.shifts?.[activeShift]
     if (!isNewEntry && !isOwner) return setErr('此時段已驗證完成，需店長權限才能修改')
-    if (!activeRec && today !== getLocalToday()) return setErr('僅限新增當日盤點')
+    if (!activeRec?.id && today !== getLocalToday()) return setErr('僅限新增當日盤點')
 
     const shiftData = {
       cash: round1(vals.cash),
@@ -75,7 +75,7 @@ export function CashCheckView({ user, isOwner = false }) {
     }
     const nextShifts = { ...(activeRec?.shifts || {}), [activeShift]: shiftData }
 
-    if (!activeRec) {
+    if (!activeRec?.id) {
       const row = { id: crypto.randomUUID(), check_date: today, shifts: nextShifts }
       const { error } = await supabase.from('cash_checks').insert(row)
       if (error) return setErr('儲存失敗：' + error.message)
