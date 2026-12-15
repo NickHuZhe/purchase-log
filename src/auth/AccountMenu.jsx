@@ -23,9 +23,9 @@ export function AccountMenu({ onOpenProfile, onOpenNotice, onOpenList, onOpenCas
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-11 w-11 items-center justify-center rounded-[2px] border border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] text-[#24324d] shadow-[inset_0_1px_0_#ffffff] active:from-[#dde5f4] active:to-[#d3ddf0]"
+        className="flex h-[34px] w-[34px] items-center justify-center rounded-[2px] border border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] text-[#24324d] shadow-[inset_0_1px_0_#ffffff] active:from-[#dde5f4] active:to-[#d3ddf0]"
       >
-        <svg viewBox="0 0 20 16" aria-hidden="true" className="h-4 w-5">
+        <svg viewBox="0 0 20 16" aria-hidden="true" className="h-3.5 w-4">
           <line x1="2" y1="3" x2="18" y2="3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
           <line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
           <line x1="2" y1="13" x2="10" y2="13" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
