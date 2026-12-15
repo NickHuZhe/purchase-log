@@ -286,9 +286,9 @@ export default function App() {
         <header className="flex items-center justify-start gap-2">
           <AccountMenu
             onOpenProfile={() => setShowProfile(true)}
-            onOpenNotice={() => { setShowSuppliers(false); setShowNotice(true) }}
+            onOpenNotice={() => { setShowNotice(true); setShowSuppliers(false); setShowCash(false) }}
             onOpenEntry={() => { setShowNotice(false); setShowSuppliers(false); setLedgerView("entry") }}
-            onOpenList={() => { setShowNotice(false); setShowSuppliers(false); setLedgerView("list") }}
+            onOpenList={() => { setShowNotice(false); setShowSuppliers(false); setShowCash(false) }}
             onOpenSuppliers={() => { setShowNotice(false); setShowSuppliers(true); setShowCash(false) }}
             onOpenCash={() => { setShowNotice(false); setShowSuppliers(false); setShowCash(true) }}
             onLogout={handleLogout}
