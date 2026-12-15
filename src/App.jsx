@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AccountMenu, LoginView, NoticeView, ProfileView } from './auth'
+import { CashCheckView } from './cash/CashCheckView'
 import { EntryForm, OrderList } from './ledger'
 import { loadStore, saveStore } from './storage'
 import { cloud, fetchCloudStore } from './storage/cloud'
@@ -26,6 +27,7 @@ export default function App() {
   const [showNotice, setShowNotice] = useState(true)
   const [showProfile, setShowProfile] = useState(false)
   const [showSuppliers, setShowSuppliers] = useState(false)
+  const [showCash, setShowCash] = useState(false)
   const [ledgerView, setLedgerView] = useState('entry')
   const [store, setStore] = useState(() => loadStore())
 
@@ -287,13 +289,16 @@ export default function App() {
             onOpenNotice={() => { setShowSuppliers(false); setShowNotice(true) }}
             onOpenEntry={() => { setShowNotice(false); setShowSuppliers(false); setLedgerView("entry") }}
             onOpenList={() => { setShowNotice(false); setShowSuppliers(false); setLedgerView("list") }}
-            onOpenSuppliers={() => { setShowNotice(false); setShowSuppliers(true) }}
+            onOpenSuppliers={() => { setShowNotice(false); setShowSuppliers(true); setShowCash(false) }}
+            onOpenCash={() => { setShowNotice(false); setShowSuppliers(false); setShowCash(true) }}
             onLogout={handleLogout}
           />
         </header>
 
         {showNotice ? (
           <NoticeView user={user} />
+        ) : showCash ? (
+          <CashCheckView user={user} isOwner={user?.role === 'owner'} />
         ) : showSuppliers ? (
           <SupplierManager
             suppliers={store.suppliers}
