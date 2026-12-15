@@ -46,7 +46,8 @@ const formatRoc7 = (raw) => {
 
 export function ProfileView({ open, user, onUpdateUser, onClose }) {
   const [editing, setEditing] = useState(false)
-  const [manageOpen, setManageOpen] = useState(false)
+  const [addStaffOpen, setAddStaffOpen] = useState(false)
+  const [roleOpen, setRoleOpen] = useState(false)
   const [form, setForm] = useState({})
   const [staffList, setStaffList] = useState([])
   const [newAcc, setNewAcc] = useState('')
@@ -60,7 +61,7 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
 
   useEffect(() => {
     if (!open || !user) return
-    setEditing(false); setManageOpen(false); setMsg(''); setErr('')
+    setEditing(false); setAddStaffOpen(false); setRoleOpen(false); setMsg(''); setErr('')
     setForm({
       name: user.name || '', birthDate: user.birthDate || '', jobTitle: user.jobTitle || '',
       nationalId: user.nationalId || '', phone: user.phone || '',
@@ -114,13 +115,15 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
     setNewAcc(''); setNewPwd(''); setNewName(''); setNewRole('staff'); setMsg(`已新增同仁「${cleanName}」`)
   }
 
-  async function handleRoleChange(targetId, nextRole) {
+  async function handleStaffUpdate(targetId, patch) {
     if (!supabase) return
-    const { error } = await supabase.from('staff_profiles').update({ role: nextRole }).eq('id', targetId)
-    if (error) return setErr('更新權限失敗：' + error.message)
-    setStaffList((prev) => prev.map((s) => (s.id === targetId ? { ...s, role: nextRole } : s)))
-    if (targetId === user?.id) onUpdateUser?.({ role: nextRole })
-    setMsg('已更新人員權限')
+    const { error } = await supabase.from('staff_profiles').update(patch).eq('id', targetId)
+    if (error) return setErr('更新失敗：' + error.message)
+    setStaffList((prev) => prev.map((s) => (s.id === targetId ? { ...s, ...patch } : s)))
+    if (targetId === user?.id) {
+      onUpdateUser?.({ ...(patch.role ? { role: patch.role } : {}), ...(patch.job_title !== undefined ? { jobTitle: patch.job_title } : {}) })
+    }
+    setMsg('已儲存職稱與權限')
   }
 
   const setF = (k) => (v) => setForm((p) => ({ ...p, [k]: v }))
@@ -134,9 +137,9 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
         isOwner && !editing ? (
           <button
             type="button"
-            onClick={() => { setManageOpen(true); setMsg(''); setErr('') }}
-            aria-label="新增同仁與分配權限"
-            title="新增同仁與分配權限"
+            onClick={() => { setAddStaffOpen(true); setMsg(''); setErr('') }}
+            aria-label="新增同仁"
+            title="新增同仁"
             className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#5c7299] bg-gradient-to-b from-[#f8fbff] to-[#c4d5f0] text-[12px] font-black leading-none text-[#1f2b40] shadow-[inset_0_1px_0_#ffffff] active:from-[#c4d5f0] active:to-[#aebfdf]"
           >
             +
@@ -191,46 +194,73 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
               <p className="text-xs font-semibold text-[#1f2b40]">緊急聯絡人資訊</p>
               <div className="grid grid-cols-3 gap-2"><FieldBox label="姓名" value={user?.emergencyName} /><FieldBox label="聯絡電話" value={user?.emergencyPhone} /><FieldBox label="關係" value={user?.emergencyRelation} /></div>
             </div>
-            <Button type="button" variant="secondary" onClick={() => { setEditing(true); setMsg(''); setErr('') }} className="w-full">編輯</Button>
+            <div className={isOwner ? "grid grid-cols-2 gap-2" : ""}>
+              <Button type="button" variant="secondary" onClick={() => { setEditing(true); setMsg(''); setErr('') }} className="w-full">編輯</Button>
+              {isOwner ? (
+                <Button type="button" variant="secondary" onClick={() => { setRoleOpen(true); setMsg(''); setErr('') }} className="w-full">職稱與權限</Button>
+              ) : null}
+            </div>
           </div>
         )}
         {msg && !editing ? <p className="rounded-[2px] bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{msg}</p> : null}
         {err && !editing ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-xs text-red-700">{err}</p> : null}
         </div>
-      <Modal open={manageOpen} title="新增同仁與分配權限" onClose={() => { setManageOpen(false); setErr('') }}>
-        <div className="max-h-[70vh] space-y-3 overflow-y-auto pr-0.5">
-          <form onSubmit={handleCreateStaff} className="space-y-2 rounded-[2px] bg-stone-50 p-2.5">
-            <div className="grid grid-cols-2 gap-2">
-              <input type="text" maxLength={4} value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="王小明" className="h-9 rounded-[2px] border border-[#6f82a3] bg-white px-2 text-sm text-[#1f2b40]" />
-              <select value={newRole} onChange={(e) => setNewRole(e.target.value)} className="h-9 rounded-[2px] border border-[#6f82a3] bg-white px-2 text-sm text-[#1f2b40]">
-                <option value="staff">店內同仁</option>
-                <option value="owner">店長 / 管理員</option>
-              </select>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <input type="text" value={newAcc} onChange={(e) => setNewAcc(e.target.value)} placeholder="員工編號（登入帳號）" className="h-9 rounded-[2px] border border-[#6f82a3] bg-white px-2 text-sm text-[#1f2b40]" />
-              <input type="password" value={newPwd} onChange={(e) => setNewPwd(e.target.value)} placeholder="密碼（至少 6 碼）" className="h-9 rounded-[2px] border border-[#6f82a3] bg-white px-2 text-sm text-[#1f2b40]" />
-            </div>
-            <Button type="submit" className="w-full">建立同仁帳號</Button>
-          </form>
+      <Modal open={addStaffOpen} title="新增同仁" onClose={() => { setAddStaffOpen(false); setErr('') }}>
+        <form onSubmit={handleCreateStaff} className="space-y-2.5">
+          <div className="grid grid-cols-2 gap-2">
+            <input type="text" maxLength={4} value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="王小明" className="h-9 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-sm text-[#1f2b40]" />
+            <select value={newRole} onChange={(e) => setNewRole(e.target.value)} className="h-9 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-sm text-[#1f2b40]">
+              <option value="staff">店內同仁</option>
+              <option value="owner">店長 / 管理員</option>
+            </select>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <input type="text" value={newAcc} onChange={(e) => setNewAcc(e.target.value)} placeholder="員工編號（登入帳號）" className="h-9 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-sm text-[#1f2b40]" />
+            <input type="password" value={newPwd} onChange={(e) => setNewPwd(e.target.value)} placeholder="密碼（至少 6 碼）" className="h-9 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-sm text-[#1f2b40]" />
+          </div>
           {err ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-1.5 text-xs text-red-700">{err}</p> : null}
           {msg ? <p className="rounded-[2px] bg-emerald-50 px-3 py-1.5 text-xs text-emerald-800">{msg}</p> : null}
-          {staffList.filter((s) => s.id !== user?.id && s.email !== '7777777@store.local').length > 0 ? (
+          <Button type="submit" className="w-full">建立同仁帳號</Button>
+        </form>
+      </Modal>
+
+      <Modal open={roleOpen} title="職稱與權限" onClose={() => { setRoleOpen(false); setErr('') }}>
+        <div className="max-h-[65vh] space-y-2.5 overflow-y-auto pr-0.5">
+          {err ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-1.5 text-xs text-red-700">{err}</p> : null}
+          {msg ? <p className="rounded-[2px] bg-emerald-50 px-3 py-1.5 text-xs text-emerald-800">{msg}</p> : null}
+          {staffList.filter((s) => s.id !== user?.id && s.email !== '7777777@store.local').length === 0 ? (
+            <p className="text-sm text-stone-500">目前尚無其他同仁帳號，請點擊右上角 ＋ 新增</p>
+          ) : (
             <ul className="divide-y divide-stone-100 rounded-[2px] border border-stone-200 bg-white px-2.5">
               {staffList.filter((s) => s.id !== user?.id && s.email !== '7777777@store.local').map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-2 py-2 text-xs">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-stone-900">{s.name}</p>
-                    <p className="truncate text-[11px] text-stone-400">{s.email?.replace('@store.local', '')}</p>
+                <li key={s.id} className="space-y-1.5 py-2.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-stone-900">{s.name}</p>
+                      <p className="truncate text-[11px] text-stone-400">員工編號：{s.email?.replace('@store.local', '')}</p>
+                    </div>
+                    <select value={s.role} onChange={(e) => handleStaffUpdate(s.id, { role: e.target.value })} className="h-8 rounded-[2px] border border-[#8d9cb8] bg-[#f8faff] px-1.5 text-xs text-[#1f2b40]">
+                      <option value="staff">店內同仁</option>
+                      <option value="owner">店長</option>
+                    </select>
                   </div>
-                  <select value={s.role} onChange={(e) => handleRoleChange(s.id, e.target.value)} className="h-8 rounded-[2px] border border-[#8d9cb8] bg-[#f8faff] px-1.5 text-xs text-[#1f2b40]">
-                    <option value="staff">店內同仁</option>
-                    <option value="owner">店長</option>
-                  </select>
+                  <div className="flex items-center gap-2">
+                    <span className="shrink-0 text-stone-500">職務稱號</span>
+                    <input
+                      type="text"
+                      defaultValue={s.job_title || ""}
+                      onBlur={(e) => {
+                        const val = e.target.value.trim()
+                        if (val !== (s.job_title || "")) handleStaffUpdate(s.id, { job_title: val })
+                      }}
+                      placeholder="輸入職稱（例 正職夥伴）"
+                      className="h-8 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-xs text-[#1f2b40]"
+                    />
+                  </div>
                 </li>
               ))}
             </ul>
-          ) : null}
+          )}
         </div>
       </Modal>
     </Modal>
