@@ -5,7 +5,12 @@ import { Button, Modal, MoneyText, NumberInput, WindowPanel } from '../ui'
 const SHIFTS = ['早上', '中午', '晚上']
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 const sumShift = (s) => (!s ? 0 : round1((Number(s.cash) || 0) + (Number(s.line) || 0) + (Number(s.uber) || 0) + (Number(s.panda) || 0) + (Number(s.bank) || 0)))
-const sumDay = (shifts = {}) => round1(SHIFTS.reduce((acc, k) => acc + sumShift(shifts[k]), 0))
+const getLatestTotal = (shifts = {}) => {
+  for (let i = SHIFTS.length - 1; i >= 0; i--) {
+    if (shifts[SHIFTS[i]]) return sumShift(shifts[SHIFTS[i]])
+  }
+  return 0
+}
 
 function getLocalToday() {
   const d = new Date()
@@ -63,6 +68,27 @@ export function CashCheckView({ user, isOwner = false }) {
     const isNewEntry = !activeRec?.shifts?.[activeShift]
     if (!isNewEntry && !isOwner) return setErr('此時段已驗證完成，需店長權限才能修改')
     if (!activeRec?.id && today !== getLocalToday()) return setErr('僅限新增當日盤點')
+
+    const currentTotal = round1(round1(vals.cash) + round1(vals.line) + round1(vals.uber) + round1(vals.panda) + round1(vals.bank))
+    const idx = SHIFTS.indexOf(activeShift)
+    for (let i = 0; i < idx; i++) {
+      const prevShift = SHIFTS[i]
+      if (activeRec?.shifts?.[prevShift]) {
+        const prevTotal = sumShift(activeRec.shifts[prevShift])
+        if (currentTotal < prevTotal) {
+          return setErr(`${activeShift}盤點總額（${currentTotal}）不可低於${prevShift}盤點（${prevTotal}）`)
+        }
+      }
+    }
+    for (let i = idx + 1; i < SHIFTS.length; i++) {
+      const nextShift = SHIFTS[i]
+      if (activeRec?.shifts?.[nextShift]) {
+        const nextTotal = sumShift(activeRec.shifts[nextShift])
+        if (currentTotal > nextTotal) {
+          return setErr(`${activeShift}盤點總額（${currentTotal}）不可高於${nextShift}盤點（${nextTotal}）`)
+        }
+      }
+    }
 
     const shiftData = {
       cash: round1(vals.cash),
@@ -131,7 +157,7 @@ export function CashCheckView({ user, isOwner = false }) {
                   <p className="text-sm font-semibold text-stone-900">{r.check_date}{r.check_date === today ? '（今日）' : ''}</p>
                   <p className="text-xs text-stone-500">已完成 {doneCount} / 3 時段（{SHIFTS.filter((k) => r.shifts?.[k]).join('、') || '無'}）</p>
                 </div>
-                <MoneyText amount={sumDay(r.shifts)} className="shrink-0 text-sm font-semibold text-stone-900" />
+                <MoneyText amount={getLatestTotal(r.shifts)} className="shrink-0 text-sm font-semibold text-stone-900" />
               </button>
             )
           })}
@@ -200,8 +226,8 @@ export function CashCheckView({ user, isOwner = false }) {
             )}
 
             <div className="flex items-center justify-between border-t border-stone-200 pt-2.5">
-              <span className="text-xs font-medium text-stone-500">當日三時段累計</span>
-              <MoneyText amount={sumDay(activeRec.shifts)} className="text-base font-bold text-[#1f2b40]" />
+              <span className="text-xs font-medium text-stone-500">當日最終盤點總額</span>
+              <MoneyText amount={getLatestTotal(activeRec.shifts)} className="text-base font-bold text-[#1f2b40]" />
             </div>
             {isOwner ? (
               <Button type="button" variant="secondary" onClick={() => setDeleteTarget(activeRec)} className="w-full text-red-700">刪除整日盤點</Button>
