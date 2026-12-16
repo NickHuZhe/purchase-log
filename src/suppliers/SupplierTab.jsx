@@ -147,15 +147,15 @@ export function SupplierTab({
               </div>
               {expanded ? (
                 <div className="mt-1.5 space-y-2 pb-1">
-                  {s.phone || (Array.isArray(s.deliveryDays) && s.deliveryDays.length > 0) ? (
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                      {s.phone ? <span className="tabular-nums text-stone-500">電話：{s.phone}</span> : <span />}
-                      {Array.isArray(s.deliveryDays) && s.deliveryDays.length > 0 ? (
-                        <span className="text-stone-600">配送日：{s.deliveryDays.join('、')}</span>
-                      ) : null}
+                  {s.phone || s.address ? (
+                    <div className="flex items-center gap-x-3 text-xs text-stone-500">
+                      {s.phone ? <span className="shrink-0 tabular-nums">電話：{s.phone}</span> : null}
+                      {s.address ? <span className="min-w-0 truncate">地址：{s.address}</span> : null}
                     </div>
                   ) : null}
-                  {s.address ? <p className="text-xs text-stone-500">地址：{s.address}</p> : null}
+                  {Array.isArray(s.deliveryDays) && s.deliveryDays.length > 0 ? (
+                    <p className="text-xs text-stone-600">配送日：{s.deliveryDays.join('、')}</p>
+                  ) : null}
                   {isOwner ? (<div className="grid grid-cols-[1.85rem_1fr_1fr_1fr] gap-1.5">
                     <div className="flex h-10 flex-col overflow-hidden rounded-[2px] border border-[#8d9cb8]">
                       <button type="button" disabled={idx === 0} onClick={() => onMoveSupplier?.(s.id, -1)} aria-label="上移" className="flex flex-1 items-center justify-center border-b border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 -rotate-90" /></button>
