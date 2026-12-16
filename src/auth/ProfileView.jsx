@@ -26,9 +26,9 @@ const SlimeAvatar = () => (
 )
 
 const FieldBox = ({ label, value }) => (
-  <div className="min-w-0 rounded-[2px] border border-stone-200 bg-stone-50/80 px-2 py-1.5">
+  <div className="min-w-0 rounded-[2px] border border-stone-200 bg-stone-50/80 px-1.5 sm:px-2 py-1.5">
     <p className="whitespace-nowrap text-[11px] text-stone-500">{label}</p>
-    <p className="truncate text-xs font-semibold tabular-nums tracking-tight text-[#1f2b40]">{value || '未填寫'}</p>
+    <p className="truncate text-[11.5px] sm:text-xs font-semibold tabular-nums tracking-tight text-[#1f2b40]">{value || '未填寫'}</p>
   </div>
 )
 
@@ -192,7 +192,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
       <div className="max-h-[75vh] space-y-3 overflow-y-auto pr-0.5">
         {editing ? (
           <form onSubmit={handleSaveProfile} className="space-y-2.5">
-            <div className="grid grid-cols-[1fr_6.5rem] gap-2.5">
+            <div className="grid grid-cols-[1fr_5.25rem] sm:grid-cols-[1fr_6.5rem] gap-2">
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2"><EditInput label="中文姓名" value={form.name} onChange={setF('name')} maxLength={4} placeholder="王小明" /><EditInput label="員工編號" value={staffCode} readOnly /></div>
                 <div className="grid grid-cols-2 gap-2"><EditInput label="出生日期" value={form.birthDate} onChange={(v) => setF('birthDate')(formatRoc7(v))} maxLength={9} placeholder="xxx/xx/xx" /><EditInput label="職務稱號" value={getRoleMeta(user?.jobTitle, user?.role).label} readOnly /></div>
@@ -210,7 +210,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             </div>
             <div className="border-t border-stone-200 pt-1" />
             <p className="text-xs font-semibold text-[#1f2b40]">緊急聯絡人資訊</p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-[4.5rem_1fr_3.75rem] gap-1.5">
               <EditInput label="姓名" value={form.emergencyName} onChange={setF('emergencyName')} maxLength={4} placeholder="王小明" />
               <EditInput label="聯絡電話" value={form.emergencyPhone} onChange={(v) => setF('emergencyPhone')(formatPhone(v))} maxLength={12} placeholder="0912-345-678" />
               <div className="min-w-0"><label className="mb-0.5 block text-[11px] text-stone-500">關係</label><select value={form.emergencyRelation} onChange={(e) => setF('emergencyRelation')(e.target.value)} className="h-9 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-1.5 text-xs tabular-nums tracking-tight text-[#1f2b40]"><option value="">請選擇</option><option value="父親">父親</option><option value="母親">母親</option><option value="配偶">配偶</option><option value="兄弟">兄弟</option><option value="姐妹">姐妹</option><option value="子女">子女</option><option value="親友">親友</option></select></div>
@@ -220,7 +220,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
           </form>
         ) : (
           <div className="space-y-3">
-            <div className="grid grid-cols-[1fr_6.5rem] gap-2.5">
+            <div className="grid grid-cols-[1fr_5.25rem] sm:grid-cols-[1fr_6.5rem] gap-2">
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2"><FieldBox label="中文姓名" value={user?.name} /><FieldBox label="員工編號" value={staffCode} /></div>
                 <div className="grid grid-cols-2 gap-2"><FieldBox label="出生日期" value={user?.birthDate} />{(() => {
@@ -248,7 +248,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             <div className="border-t border-stone-200 pt-1" />
             <div className="space-y-2">
               <p className="text-xs font-semibold text-[#1f2b40]">緊急聯絡人資訊</p>
-              <div className="grid grid-cols-3 gap-2"><FieldBox label="姓名" value={user?.emergencyName} /><FieldBox label="聯絡電話" value={formatPhone(user?.emergencyPhone)} /><FieldBox label="關係" value={user?.emergencyRelation} /></div>
+              <div className="grid grid-cols-[4.5rem_1fr_3.75rem] gap-1.5"><FieldBox label="姓名" value={user?.emergencyName} /><FieldBox label="聯絡電話" value={formatPhone(user?.emergencyPhone)} /><FieldBox label="關係" value={user?.emergencyRelation} /></div>
             </div>
             <div className="space-y-2">
               {profileLocked ? (
@@ -326,7 +326,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
       </Modal>
       <Modal open={controlOpen} title="總控室 · 職位權限設定" onClose={() => { setControlOpen(false); setErr('') }}>
         <div className="max-h-[72vh] space-y-3 overflow-y-auto pr-0.5 text-xs">
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-[4.5rem_1fr_3.75rem] gap-1.5">
             {ROLES.filter((r) => r.label !== 'GM').map((r) => (
               <button
                 key={r.label}
