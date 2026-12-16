@@ -1,5 +1,6 @@
 import { cloneElement, isValidElement, useState } from 'react'
 import { Button, DateRangePicker, Modal, MoneyText, NumberInput, RoAddButton, WindowPanel } from '../ui'
+import { getInvalidTael } from './calc'
 
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 function isOverDays(dateStr, maxDays) {
@@ -95,6 +96,7 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
     const qty = Number(editQty)
     const unitPrice = round1(editPrice)
     if (!(qty > 0) || unitPrice <= 0) return setEditError('數量與單價都要大於 0')
+    if (getInvalidTael(editQty, editTarget?.unit)) return setEditError('台斤兩數僅限 00～15 兩（例如 3 斤 8 兩請輸入 3.08）')
     onUpdateEntry?.(editTarget.id, { qty, unitPrice })
     setEditTarget(null)
     setEditError('')
