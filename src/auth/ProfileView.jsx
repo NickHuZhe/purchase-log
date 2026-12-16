@@ -39,6 +39,13 @@ const EditInput = ({ label, value, onChange, placeholder = '', maxLength, readOn
   </div>
 )
 
+const formatPhone = (raw) => {
+  const d = String(raw || '').replace(/\D/g, '').slice(0, 10)
+  if (d.length <= 4) return d
+  if (d.length <= 7) return `${d.slice(0, 4)}-${d.slice(4)}`
+  return `${d.slice(0, 4)}-${d.slice(4, 7)}-${d.slice(7)}`
+}
+
 const formatRoc7 = (raw) => {
   const d = raw.replace(/\D/g, '').slice(0, 7)
   if (d.length <= 3) return d
@@ -78,9 +85,9 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
     setEditing(false); setAddStaffOpen(false); setRoleOpen(false); setControlOpen(false); setSelectedStaffId(''); setViewTarget(null); setRoleTarget(null); setReturnConfirmTarget(null); setPendingRoleChange(null); setMsg(''); setErr('')
     setForm({
       name: user.name || '', birthDate: user.birthDate || '', jobTitle: user.jobTitle || '',
-      nationalId: user.nationalId || '', phone: user.phone || '',
+      nationalId: user.nationalId || '', phone: formatPhone(user.phone),
       bankCode: user.bankCode || '', bankBranch: user.bankBranch || '', bankAccount: user.bankAccount || '',
-      emergencyName: user.emergencyName || '', emergencyPhone: user.emergencyPhone || '', emergencyRelation: user.emergencyRelation || '',
+      emergencyName: user.emergencyName || '', emergencyPhone: formatPhone(user.emergencyPhone), emergencyRelation: user.emergencyRelation || '',
     })
     if ((canAddStaff || canManageRole) && supabase) {
       supabase.from('staff_profiles').select('*').order('created_at').then(({ data }) => { if (data) setStaffList(data) })
@@ -181,7 +188,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2"><EditInput label="中文姓名" value={form.name} onChange={setF('name')} maxLength={4} placeholder="王小明" /><EditInput label="員工編號" value={staffCode} readOnly /></div>
                 <div className="grid grid-cols-2 gap-2"><EditInput label="出生日期" value={form.birthDate} onChange={(v) => setF('birthDate')(formatRoc7(v))} maxLength={9} placeholder="xxx/xx/xx" /><EditInput label="職務稱號" value={getRoleMeta(user?.jobTitle, user?.role).label} readOnly /></div>
-                <div className="grid grid-cols-2 gap-2"><EditInput label="身分證號" value={form.nationalId} onChange={(v) => setF('nationalId')(v.toUpperCase())} maxLength={10} placeholder="A123456789" /><EditInput label="聯絡電話" value={form.phone} onChange={(v) => setF('phone')(v.replace(/\D/g, '').slice(0, 10))} maxLength={10} placeholder="0912345678" /></div>
+                <div className="grid grid-cols-2 gap-2"><EditInput label="身分證號" value={form.nationalId} onChange={(v) => setF('nationalId')(v.toUpperCase())} maxLength={12} placeholder="A123456789" /><EditInput label="聯絡電話" value={form.phone} onChange={(v) => setF('phone')(v.replace(/\D/g, '').slice(0, 10))} maxLength={12} placeholder="0912-345-678" /></div>
               </div>
               <SlimeAvatar />
             </div>
@@ -194,7 +201,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             <p className="text-xs font-semibold text-[#1f2b40]">緊急聯絡人資訊</p>
             <div className="grid grid-cols-3 gap-2">
               <EditInput label="姓名" value={form.emergencyName} onChange={setF('emergencyName')} maxLength={4} placeholder="王小明" />
-              <EditInput label="聯絡電話" value={form.emergencyPhone} onChange={(v) => setF('emergencyPhone')(v.replace(/\D/g, '').slice(0, 10))} maxLength={10} placeholder="0912345678" />
+              <EditInput label="聯絡電話" value={form.emergencyPhone} onChange={(v) => setF('emergencyPhone')(v.replace(/\D/g, '').slice(0, 10))} maxLength={12} placeholder="0912-345-678" />
               <div className="min-w-0"><label className="mb-0.5 block text-[11px] text-stone-500">關係</label><select value={form.emergencyRelation} onChange={(e) => setF('emergencyRelation')(e.target.value)} className="h-9 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-1.5 text-sm text-[#1f2b40]"><option value="">請選擇</option><option value="父親">父親</option><option value="母親">母親</option><option value="配偶">配偶</option><option value="兄弟">兄弟</option><option value="姐妹">姐妹</option><option value="子女">子女</option><option value="親友">親友</option></select></div>
             </div>
             {err ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-xs text-red-700">{err}</p> : null}
@@ -215,7 +222,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
       </div>
     )
   })()}</div>
-                <div className="grid grid-cols-2 gap-2"><FieldBox label="身分證號" value={user?.nationalId} /><FieldBox label="聯絡電話" value={user?.phone} /></div>
+                <div className="grid grid-cols-2 gap-2"><FieldBox label="身分證號" value={user?.nationalId} /><FieldBox label="聯絡電話" value={formatPhone(user?.phone)} /></div>
               </div>
               <SlimeAvatar />
             </div>
@@ -227,7 +234,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             <div className="border-t border-stone-200 pt-1" />
             <div className="space-y-2">
               <p className="text-xs font-semibold text-[#1f2b40]">緊急聯絡人資訊</p>
-              <div className="grid grid-cols-3 gap-2"><FieldBox label="姓名" value={user?.emergencyName} /><FieldBox label="聯絡電話" value={user?.emergencyPhone} /><FieldBox label="關係" value={user?.emergencyRelation} /></div>
+              <div className="grid grid-cols-3 gap-2"><FieldBox label="姓名" value={user?.emergencyName} /><FieldBox label="聯絡電話" value={formatPhone(user?.emergencyPhone)} /><FieldBox label="關係" value={user?.emergencyRelation} /></div>
             </div>
             <div className="space-y-2">
               {profileLocked ? (
@@ -411,7 +418,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
               <FieldBox label="出生日期" value={viewTarget.birth_date} />
               <FieldBox label="職務稱號" value={getRoleMeta(viewTarget.job_title, viewTarget.role).label} />
               <FieldBox label="身分證號" value={viewTarget.national_id} />
-              <FieldBox label="聯絡電話" value={viewTarget.phone} />
+              <FieldBox label="聯絡電話" value={formatPhone(viewTarget.phone)} />
             </div>
             <div className="grid grid-cols-[4.5rem_5.5rem_1fr] gap-1.5">
               <FieldBox label="銀行代碼" value={viewTarget.bank_code} />
@@ -420,7 +427,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               <FieldBox label="緊急聯絡人" value={viewTarget.emergency_name} />
-              <FieldBox label="聯絡電話" value={viewTarget.emergency_phone} />
+              <FieldBox label="聯絡電話" value={formatPhone(viewTarget.emergency_phone)} />
               <FieldBox label="關係" value={viewTarget.emergency_relation} />
             </div>
           </div>
