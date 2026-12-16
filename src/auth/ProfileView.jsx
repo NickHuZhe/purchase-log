@@ -61,6 +61,8 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
   const [selectedStaffId, setSelectedStaffId] = useState('')
   const [viewTarget, setViewTarget] = useState(null)
   const [roleTarget, setRoleTarget] = useState(null)
+  const [returnConfirmTarget, setReturnConfirmTarget] = useState(null)
+  const [pendingRoleChange, setPendingRoleChange] = useState(null)
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
   const canAddStaff = Boolean(perms.staffAdd)
@@ -73,7 +75,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
 
   useEffect(() => {
     if (!open || !user) return
-    setEditing(false); setAddStaffOpen(false); setRoleOpen(false); setControlOpen(false); setSelectedStaffId(''); setViewTarget(null); setRoleTarget(null); setMsg(''); setErr('')
+    setEditing(false); setAddStaffOpen(false); setRoleOpen(false); setControlOpen(false); setSelectedStaffId(''); setViewTarget(null); setRoleTarget(null); setReturnConfirmTarget(null); setPendingRoleChange(null); setMsg(''); setErr('')
     setForm({
       name: user.name || '', birthDate: user.birthDate || '', jobTitle: user.jobTitle || '',
       nationalId: user.nationalId || '', phone: user.phone || '',
@@ -290,7 +292,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
         {showActions ? (
           <div className={`mt-2 grid ${[canViewStaff, canUnlockStaff, gmMode].filter(Boolean).length === 3 ? "grid-cols-3" : [canViewStaff, canUnlockStaff, gmMode].filter(Boolean).length === 2 ? "grid-cols-2" : "grid-cols-1"} gap-1.5`}>
             {canViewStaff ? <Button type="button" variant="secondary" onClick={() => setViewTarget(s)} className="!min-h-0 h-8 px-0 text-xs">查看</Button> : null}
-            {canUnlockStaff ? <Button type="button" variant="secondary" onClick={() => handleReturnEdit(s)} className="!min-h-0 h-8 px-0 text-xs">退回</Button> : null}
+            {canUnlockStaff ? <Button type="button" variant="secondary" onClick={() => setReturnConfirmTarget(s)} className="!min-h-0 h-8 px-0 text-xs">退回</Button> : null}
             {gmMode ? <Button type="button" variant="secondary" onClick={() => setRoleTarget(s)} className="!min-h-0 h-8 px-0 text-xs">職位調整</Button> : null}
           </div>
         ) : null}
@@ -429,10 +431,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                 <button
                   key={r.label}
                   type="button"
-                  onClick={() => {
-                    handleStaffUpdate(roleTarget.id, { job_title: r.label, role: r.sys })
-                    setRoleTarget(null)
-                  }}
+                  onClick={() => setPendingRoleChange({ staff: roleTarget, nextRole: r })}
                   className={`flex w-full items-center justify-between rounded-[2px] border px-3 py-2 text-left text-sm ${active ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-[#8d9cb8] bg-[#f8faff] text-[#1f2b40]"}`}
                 >
                   <span className="font-semibold">{r.label}</span>
@@ -440,6 +439,47 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                 </button>
               )
             })}
+          </div>
+        ) : null}
+      </Modal>
+      <Modal open={Boolean(returnConfirmTarget)} title="確認退回編輯" onClose={() => setReturnConfirmTarget(null)}>
+        {returnConfirmTarget ? (
+          <div className="space-y-3 text-sm text-stone-700">
+            <p>確定要退回 <span className="font-semibold text-stone-900">{returnConfirmTarget.name}</span> 的人事資料並重新開放 <span className="font-semibold text-stone-900">7 日</span> 編輯權限嗎？</p>
+            <Button
+              type="button"
+              onClick={() => {
+                const target = returnConfirmTarget
+                setReturnConfirmTarget(null)
+                handleReturnEdit(target)
+              }}
+              className="w-full"
+            >
+              確認退回
+            </Button>
+          </div>
+        ) : null}
+      </Modal>
+
+      <Modal open={Boolean(pendingRoleChange)} title="確認職位調整" onClose={() => setPendingRoleChange(null)}>
+        {pendingRoleChange ? (
+          <div className="space-y-3 text-sm text-stone-700">
+            <p>
+              確定要將 <span className="font-semibold text-stone-900">{pendingRoleChange.staff.name}</span> 的職位調整為{' '}
+              <span className="font-semibold text-[#1f2b40]">{pendingRoleChange.nextRole.label}</span> 嗎？
+            </p>
+            <Button
+              type="button"
+              onClick={() => {
+                const { staff, nextRole } = pendingRoleChange
+                setPendingRoleChange(null)
+                setRoleTarget(null)
+                handleStaffUpdate(staff.id, { job_title: nextRole.label, role: nextRole.sys })
+              }}
+              className="w-full"
+            >
+              確認調整
+            </Button>
           </div>
         ) : null}
       </Modal>
