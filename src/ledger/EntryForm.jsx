@@ -127,36 +127,41 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
     >
       <form onSubmit={handleAddDraft} className="space-y-3">
         <SelectBox value={supplierId} options={suppliers.map((s) => ({ value: s.id, label: s.name }))} onChange={handleSupplierChange} placeholder="請選擇廠商" />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <div className="min-w-0 flex-1">
-            <SelectBox value={itemId} disabled={supplierItems.length === 0} placeholder="尚無品項" options={supplierItems.map((i) => ({ value: i.id, label: `${i.name} · ${i.unit}` }))} onChange={handleItemChange} />
+            <SelectBox value={itemId} disabled={supplierItems.length === 0} placeholder="尚無品項" options={supplierItems.map((i) => ({ value: i.id, label: i.name }))} onChange={handleItemChange} />
           </div>
-          <div className="relative w-28 shrink-0">
-            <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="數量" className="pr-10" />
-            <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-xs font-medium text-stone-500">{unitLabel}</span>
+          <div className="relative w-24 shrink-0">
+            <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="數量" className="pr-9 text-right" />
+            <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[11px] font-medium text-stone-500">{unitLabel}</span>
           </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {priceUnlocked ? (
-            <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={`NT$ / ${unitLabel}`} className="flex-1" />
-          ) : (
-            <div className="flex min-h-11 flex-1 items-center justify-between rounded-[2px] border border-stone-300 bg-stone-100 px-3 text-sm text-stone-700">
-              <span>單價 / {unitLabel}</span>
-              <MoneyText amount={selectedItem?.lastUnitPrice || 0} className="font-semibold text-stone-900" />
-            </div>
-          )}
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={!selectedItem}
-            onClick={() => {
-              setUnitPrice(String(selectedItem?.lastUnitPrice || ''))
-              setPriceUnlocked((v) => !v)
-            }}
-            className="shrink-0 px-3"
-          >
-            {priceUnlocked ? '鎖定' : '調價'}
-          </Button>
+          <div className="relative w-24 shrink-0">
+            {priceUnlocked ? (
+              <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={isMarketItem ? "市價" : "單價"} className={isMarketItem ? "text-right" : "pr-6 text-right"} />
+            ) : (
+              <button
+                type="button"
+                disabled={!selectedItem}
+                onClick={() => { setUnitPrice(String(selectedItem?.lastUnitPrice || '')); setPriceUnlocked(true) }}
+                title="點擊微調單價"
+                className="flex min-h-11 w-full items-center justify-end gap-1 rounded-[2px] border border-stone-300 bg-stone-100 px-2 text-sm font-semibold tabular-nums text-stone-900 active:bg-stone-200"
+              >
+                <span>{Number(selectedItem?.lastUnitPrice || 0).toFixed(0)}</span>
+                <span className="text-[10px] text-stone-400">✎</span>
+              </button>
+            )}
+            {!isMarketItem && priceUnlocked ? (
+              <button
+                type="button"
+                onClick={() => { setUnitPrice(String(selectedItem?.lastUnitPrice || '')); setPriceUnlocked(false) }}
+                aria-label="恢復預設單價"
+                title="恢復預設單價"
+                className="absolute inset-y-0 right-1.5 flex items-center text-xs text-stone-400 hover:text-stone-700"
+              >
+                ↺
+              </button>
+            ) : null}
+          </div>
         </div>
         {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
         {notice ? <p role="status" className="rounded-[2px] bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p> : null}
