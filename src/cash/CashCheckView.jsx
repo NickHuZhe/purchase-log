@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../storage/supabase'
 import { Button, Modal, MoneyText, NumPad, RoAddButton, WindowPanel } from '../ui'
 
@@ -46,6 +46,7 @@ export function CashCheckView({ user, perms = {} }) {
   const [activeField, setActiveField] = useState('cash')
   const [freshField, setFreshField] = useState(true)
   const [err, setErr] = useState('')
+  const noteRef = useRef(null)
 
   useEffect(() => {
     if (!supabase) return setLoading(false)
@@ -70,9 +71,19 @@ export function CashCheckView({ user, perms = {} }) {
   }
 
   function handlePadKey(k) {
+    if (k === 'Enter') {
+      const order = ['cash', 'line', 'uber', 'panda', 'bank']
+      const idx = order.indexOf(activeField)
+      if (idx >= 0 && idx < order.length - 1) {
+        setActiveField(order[idx + 1])
+        setFreshField(true)
+      } else {
+        noteRef.current?.focus()
+      }
+      return
+    }
     setVals((prev) => {
       const cur = String(prev[activeField] ?? '')
-      if (k === 'C') { setFreshField(true); return { ...prev, [activeField]: '0' } }
       if (k === '⌫') { setFreshField(false); return { ...prev, [activeField]: cur.length > 1 ? cur.slice(0, -1) : '0' } }
       if (freshField) { setFreshField(false); return { ...prev, [activeField]: k } }
       return { ...prev, [activeField]: cur === '0' ? k : (cur + k).slice(0, 8) }
@@ -174,8 +185,15 @@ export function CashCheckView({ user, perms = {} }) {
                     </button>
                   ))}
                 </div>
+                <textarea
+                  ref={noteRef}
+                  rows={2}
+                  value={vals.note}
+                  onChange={(e) => setVals((p) => ({ ...p, note: e.target.value }))}
+                  placeholder="備註：請輸入詳細資料（姓名 / 電話 / 地址）"
+                  className="w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2.5 py-1.5 text-sm text-[#1f2b40]"
+                />
                 <NumPad onKey={handlePadKey} />
-                <input type="text" value={vals.note} onChange={(e) => setVals((p) => ({ ...p, note: e.target.value }))} placeholder="備註（選填）" className="h-9 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2.5 text-sm text-[#1f2b40]" />
                 {err ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-1.5 text-xs text-red-700">{err}</p> : null}
                 <div className={editingShift ? 'grid grid-cols-2 gap-2' : ''}>
                   {editingShift ? <Button type="button" variant="secondary" onClick={() => setEditingShift(false)}>取消</Button> : null}
@@ -189,7 +207,8 @@ export function CashCheckView({ user, perms = {} }) {
                     <div key={k} className="flex justify-between py-1.5"><span>{label}</span><MoneyText amount={currentShiftData[k]} className="font-semibold text-stone-900" /></div>
                   ))}
                 </div>
-                {currentShiftData.note ? <p className="text-xs text-stone-500">備註：{currentShiftData.note}</p> : null}
+                {currentShiftData.note ? <p className="whitespace-pre-line rounded-[2px] bg-stone-50 px-2.5 py-1.5 text-xs text-stone-600">備註：
+{currentShiftData.note}</p> : null}
                 <div className="flex items-baseline justify-between border-t border-stone-200 pt-1.5">
                   <span className="text-xs text-stone-500">{activeShift}盤點人：{currentShiftData.recorderName}</span>
                   <MoneyText amount={sumShift(currentShiftData)} className="text-base font-semibold text-stone-900" />
