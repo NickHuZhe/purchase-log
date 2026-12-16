@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-export function AccountMenu({ onOpenProfile, onOpenNotice, onOpenList, onOpenCash, onOpenSuppliers, onLogout }) {
+export function AccountMenu({ onOpenProfile, onOpenNotice, onOpenSuppliers, onOpenList, onOpenCash, onLogout }) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef(null)
 
@@ -37,12 +37,7 @@ export function AccountMenu({ onOpenProfile, onOpenNotice, onOpenList, onOpenCas
           role="menu"
           className="absolute left-0 z-10 mt-1.5 w-44 rounded-[4px] border border-[#4c5d7a] bg-white p-1.5 shadow-md"
         >
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => { setOpen(false); onOpenProfile?.() }}
-            className="flex min-h-11 w-full items-center rounded-[2px] px-3 text-left text-sm font-semibold text-[#1f2b40] active:bg-[#eef3fc]"
-          >
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); onOpenProfile?.() }} className="flex min-h-11 w-full items-center rounded-[2px] px-3 text-left text-sm font-semibold text-[#1f2b40] active:bg-[#eef3fc]">
             人事資料
           </button>
 
@@ -51,12 +46,14 @@ export function AccountMenu({ onOpenProfile, onOpenNotice, onOpenList, onOpenCas
           <button type="button" role="menuitem" onClick={() => { setOpen(false); onOpenNotice?.() }} className="flex min-h-11 w-full items-center rounded-[2px] px-3 text-left text-sm text-[#1f2b40] active:bg-[#eef3fc]">
             店內公告
           </button>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); onOpenSuppliers?.() }} className="flex min-h-11 w-full items-center rounded-[2px] px-3 text-left text-sm text-[#1f2b40] active:bg-[#eef3fc]">
+            廠商資訊
+          </button>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); onOpenList?.() }} className="flex min-h-11 w-full items-center rounded-[2px] px-3 text-left text-sm text-[#1f2b40] active:bg-[#eef3fc]">
             進貨紀錄
           </button>
-          <button type="button" role="menuitem" onClick={() => { setOpen(false); onOpenCash?.() }} className="flex min-h-11 w-full items-center rounded-[2px] px-3 text-left text-sm text-[#1f2b40] active:bg-[#eef3fc]">現金盤點</button>
-          <button type="button" role="menuitem" onClick={() => { setOpen(false); onOpenSuppliers?.() }} className="flex min-h-11 w-full items-center rounded-[2px] px-3 text-left text-sm text-[#1f2b40] active:bg-[#eef3fc]">
-            廠商資訊
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); onOpenCash?.() }} className="flex min-h-11 w-full items-center rounded-[2px] px-3 text-left text-sm text-[#1f2b40] active:bg-[#eef3fc]">
+            現金盤點
           </button>
 
           <div className="my-1 border-t border-stone-100" />
