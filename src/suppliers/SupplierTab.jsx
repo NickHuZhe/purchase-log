@@ -88,9 +88,7 @@ export function SupplierTab({
   return (
     <WindowPanel
       title="現有廠商"
-      right={
-        isOwner ? <RoAddButton label="新增廠商" active={formOpen && !editingId} onClick={startAdd} /> : null
-      }
+      right={isOwner ? <RoAddButton label="新增廠商" active={formOpen && !editingId} onClick={startAdd} /> : null}
     >
       {!formOpen && error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
       <Modal open={formOpen} title={editingId ? '編輯廠商' : '新增廠商'} onClose={resetForm}>

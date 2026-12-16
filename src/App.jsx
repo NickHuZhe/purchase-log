@@ -301,6 +301,7 @@ export default function App() {
           <CashCheckView user={user} isOwner={(user?.role === 'owner' || user?.email === '7777777@store.local')} />
         ) : showSuppliers ? (
           <SupplierManager
+            isOwner={user?.role === 'owner' || user?.email === '7777777@store.local'}
             suppliers={store.suppliers}
             items={store.items}
             onAddSupplier={handleAddSupplier}
