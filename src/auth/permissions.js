@@ -17,15 +17,16 @@ export const ALL_PERMS = {
   orderDel: true,
   cashEdit: true,
   cashDel: true,
-  staffManage: true,
+  staffAdd: true,
+  staffRole: true,
 }
 
 export const DEFAULT_ROLE_PERMS = {
-  '兼職 PT': { noticeWrite: false, noticeDel: false, supplierWrite: false, supplierDel: false, orderEditDays: 3, orderDel: false, cashEdit: false, cashDel: false, staffManage: false },
-  '正職 CS': { noticeWrite: false, noticeDel: false, supplierWrite: false, supplierDel: false, orderEditDays: 7, orderDel: false, cashEdit: false, cashDel: false, staffManage: false },
-  '資深人員 SCS': { noticeWrite: false, noticeDel: false, supplierWrite: true, supplierDel: false, orderEditDays: 7, orderDel: false, cashEdit: false, cashDel: false, staffManage: false },
-  '儲備幹部 MT': { noticeWrite: true, noticeDel: false, supplierWrite: true, supplierDel: false, orderEditDays: 14, orderDel: false, cashEdit: true, cashDel: false, staffManage: false },
-  '副店長 AM': { ...ALL_PERMS },
+  '兼職 PT': { noticeWrite: false, noticeDel: false, supplierWrite: false, supplierDel: false, orderEditDays: 3, orderDel: false, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false },
+  '正職 CS': { noticeWrite: false, noticeDel: false, supplierWrite: false, supplierDel: false, orderEditDays: 7, orderDel: false, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false },
+  '資深人員 SCS': { noticeWrite: false, noticeDel: false, supplierWrite: true, supplierDel: false, orderEditDays: 7, orderDel: false, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false },
+  '儲備幹部 MT': { noticeWrite: true, noticeDel: false, supplierWrite: true, supplierDel: false, orderEditDays: 14, orderDel: false, cashEdit: true, cashDel: false, staffAdd: false, staffRole: false },
+  '副店長 AM': { ...ALL_PERMS, staffRole: false },
   '店長 SM': { ...ALL_PERMS },
   'GM': { ...ALL_PERMS },
 }
@@ -42,5 +43,9 @@ export function resolveUserPerms(user, permMap = {}) {
   if (!user) return DEFAULT_ROLE_PERMS['兼職 PT']
   if (isSuperGM(user)) return ALL_PERMS
   const meta = getRoleMeta(user.jobTitle, user.role)
-  return { ...DEFAULT_ROLE_PERMS['兼職 PT'], ...(DEFAULT_ROLE_PERMS[meta.label] || {}), ...(permMap[meta.label] || {}) }
+  const saved = permMap[meta.label] || {}
+  const base = { ...DEFAULT_ROLE_PERMS['兼職 PT'], ...(DEFAULT_ROLE_PERMS[meta.label] || {}), ...saved }
+  if (saved.staffAdd === undefined && saved.staffManage !== undefined) base.staffAdd = Boolean(saved.staffManage)
+  if (saved.staffRole === undefined && saved.staffManage !== undefined) base.staffRole = Boolean(saved.staffManage)
+  return base
 }

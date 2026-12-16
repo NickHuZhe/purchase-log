@@ -61,8 +61,9 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
   const [editingStaffId, setEditingStaffId] = useState('')
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
-  const canManageStaff = Boolean(perms.staffManage)
-  const profileLocked = !canManageStaff && !gmMode && Boolean(user?.createdAt && (Date.now() - new Date(user.createdAt).getTime()) > 7 * 24 * 60 * 60 * 1000)
+  const canAddStaff = Boolean(perms.staffAdd)
+  const canManageRole = Boolean(perms.staffRole)
+  const profileLocked = !canManageRole && !gmMode && Boolean(user?.createdAt && (Date.now() - new Date(user.createdAt).getTime()) > 7 * 24 * 60 * 60 * 1000)
   const gmMode = isSuperGM(user)
   const staffCode = (user?.email || '').replace(/@store\.(local|app)$/, '')
 
@@ -142,7 +143,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
       hideClose={editing}
       title="人事資料"
       headerRight={
-        canManageStaff && !editing ? (
+        canAddStaff && !editing ? (
           <button
             type="button"
             onClick={() => { setAddStaffOpen(true); setMsg(''); setErr('') }}
@@ -217,9 +218,9 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                   人事資料建檔已滿 7 日並鎖定，如需異動請洽主管
                 </p>
               ) : null}
-              <div className={`grid ${gmMode ? (profileLocked ? "grid-cols-2" : "grid-cols-3") : canManageStaff ? (profileLocked ? "grid-cols-1" : "grid-cols-2") : "grid-cols-1"} gap-2`}>
+              <div className={`grid ${gmMode ? (profileLocked ? "grid-cols-2" : "grid-cols-3") : canManageRole ? (profileLocked ? "grid-cols-1" : "grid-cols-2") : "grid-cols-1"} gap-2`}>
                 {!profileLocked ? <Button type="button" variant="secondary" onClick={() => { setEditing(true); setMsg(''); setErr('') }} className="w-full">編輯</Button> : null}
-                {canManageStaff ? <Button type="button" variant="secondary" onClick={() => { setRoleOpen(true); setMsg(''); setErr('') }} className="w-full">職稱與權限</Button> : null}
+                {canManageRole ? <Button type="button" variant="secondary" onClick={() => { setRoleOpen(true); setMsg(''); setErr('') }} className="w-full">職稱與權限</Button> : null}
                 {gmMode ? <Button type="button" onClick={() => { setControlOpen(true); setMsg(''); setErr('') }} className="w-full">總控室</Button> : null}
               </div>
             </div>
@@ -292,7 +293,14 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
           </div>
 
           {(() => {
-            const curPerms = { ...DEFAULT_ROLE_PERMS['兼職 PT'], ...(DEFAULT_ROLE_PERMS[controlRole] || {}), ...(permMap[controlRole] || {}) }
+            const savedRole = permMap[controlRole] || {}
+            const curPerms = {
+              ...DEFAULT_ROLE_PERMS['兼職 PT'],
+              ...(DEFAULT_ROLE_PERMS[controlRole] || {}),
+              ...savedRole,
+              ...(savedRole.staffAdd === undefined && savedRole.staffManage !== undefined ? { staffAdd: Boolean(savedRole.staffManage) } : {}),
+              ...(savedRole.staffRole === undefined && savedRole.staffManage !== undefined ? { staffRole: Boolean(savedRole.staffManage) } : {}),
+            }
             async function togglePerm(key, nextVal) {
               const updatedPerms = { ...curPerms, [key]: nextVal }
               const nextMap = { ...permMap, [controlRole]: updatedPerms }
@@ -348,7 +356,10 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
 
                 <div className="flex items-center justify-between gap-2 py-2">
                   <span className="font-semibold text-[#1f2b40]">人事管理</span>
-                  <button type="button" onClick={() => togglePerm('staffManage', !curPerms.staffManage)} className={btnCls(curPerms.staffManage)}>新增同仁與職稱</button>
+                  <div className="flex items-center gap-1.5">
+                    <button type="button" onClick={() => togglePerm('staffAdd', !curPerms.staffAdd)} className={btnCls(curPerms.staffAdd)}>新增同仁</button>
+                    <button type="button" onClick={() => togglePerm('staffRole', !curPerms.staffRole)} className={btnCls(curPerms.staffRole)}>職稱與權限</button>
+                  </div>
                 </div>
               </div>
             )
