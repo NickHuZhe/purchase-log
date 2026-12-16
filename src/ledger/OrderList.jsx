@@ -202,8 +202,14 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
         <div className="space-y-3 text-sm text-stone-700">
           <p>{editTarget?.supplierName} · <span className="font-semibold text-stone-900">{editTarget?.itemName}</span></p>
           <div className="grid grid-cols-2 gap-2">
-            <NumberInput decimal value={editQty} onChange={(e) => setEditQty(e.target.value)} placeholder={`數量（${editTarget?.unit || ''}）`} />
-            <NumberInput decimal value={editPrice} onChange={(e) => setEditPrice(e.target.value)} placeholder={`NT$ / ${editTarget?.unit || ''}`} />
+            <label className="space-y-1">
+              <span className="block text-xs font-medium text-stone-500">數量（{editTarget?.unit || ""}）</span>
+              <NumberInput decimal value={editQty} onChange={(e) => setEditQty(e.target.value)} placeholder="0" className="text-right" />
+            </label>
+            <label className="space-y-1">
+              <span className="block text-xs font-medium text-stone-500">單價（NT$ / {editTarget?.unit || ""}）</span>
+              <NumberInput decimal value={editPrice} onChange={(e) => setEditPrice(e.target.value)} placeholder="0" className="text-right" />
+            </label>
           </div>
           {editError ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{editError}</p> : null}
           <Button type="button" onClick={saveEdit} className="w-full">儲存修改</Button>
