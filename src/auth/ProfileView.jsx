@@ -202,14 +202,17 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             </div>
             <div className="space-y-2">
               <p className="text-xs font-semibold text-[#1f2b40]">薪轉資料</p>
-              <div className="grid grid-cols-2 gap-2"><EditInput label="銀行代號" value={form.bankCode} onChange={(v) => setF('bankCode')(v.replace(/\D/g, '').slice(0, 3))} maxLength={3} placeholder="807 永豐銀行" /><EditInput label="分行名稱" value={form.bankBranch} onChange={setF('bankBranch')} placeholder="例 彰化分行" /></div>
-              <EditInput label="銀行帳號" value={form.bankAccount} onChange={(v) => setF('bankAccount')(v.replace(/\D/g, ''))} placeholder="123-123-1234567-1" maxLength={17} />
+              <div className="grid grid-cols-[3.5rem_4.5rem_1fr] gap-1.5">
+                <EditInput label="銀行代號" value={form.bankCode} onChange={(v) => setF('bankCode')(v.replace(/\D/g, '').slice(0, 3))} maxLength={3} placeholder="807" />
+                <EditInput label="分行名稱" value={form.bankBranch} onChange={setF('bankBranch')} placeholder="彰化分行" />
+                <EditInput label="銀行帳號" value={form.bankAccount} onChange={(v) => setF('bankAccount')(formatBankAcc(v))} placeholder="123-123-1234567-1" maxLength={17} />
+              </div>
             </div>
             <div className="border-t border-stone-200 pt-1" />
             <p className="text-xs font-semibold text-[#1f2b40]">緊急聯絡人資訊</p>
             <div className="grid grid-cols-3 gap-2">
               <EditInput label="姓名" value={form.emergencyName} onChange={setF('emergencyName')} maxLength={4} placeholder="王小明" />
-              <EditInput label="聯絡電話" value={form.emergencyPhone} onChange={(v) => setF('emergencyPhone')(v.replace(/\D/g, '').slice(0, 10))} maxLength={12} placeholder="0912-345-678" />
+              <EditInput label="聯絡電話" value={form.emergencyPhone} onChange={(v) => setF('emergencyPhone')(formatPhone(v))} maxLength={12} placeholder="0912-345-678" />
               <div className="min-w-0"><label className="mb-0.5 block text-[11px] text-stone-500">關係</label><select value={form.emergencyRelation} onChange={(e) => setF('emergencyRelation')(e.target.value)} className="h-9 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-1 text-[11px] tabular-nums tracking-tighter text-[#1f2b40]"><option value="">請選擇</option><option value="父親">父親</option><option value="母親">母親</option><option value="配偶">配偶</option><option value="兄弟">兄弟</option><option value="姐妹">姐妹</option><option value="子女">子女</option><option value="親友">親友</option></select></div>
             </div>
             {err ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-xs text-red-700">{err}</p> : null}
@@ -236,8 +239,11 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             </div>
             <div className="space-y-2">
               <p className="text-xs font-semibold text-[#1f2b40]">薪轉資料</p>
-              <div className="grid grid-cols-2 gap-2"><FieldBox label="銀行代號" value={user?.bankCode} /><FieldBox label="分行名稱" value={user?.bankBranch} /></div>
-              <FieldBox label="銀行帳號" value={formatBankAcc(user?.bankAccount)} />
+              <div className="grid grid-cols-[3.5rem_4.5rem_1fr] gap-1.5">
+                <FieldBox label="銀行代號" value={user?.bankCode} />
+                <FieldBox label="分行名稱" value={user?.bankBranch} />
+                <FieldBox label="銀行帳號" value={formatBankAcc(user?.bankAccount)} />
+              </div>
             </div>
             <div className="border-t border-stone-200 pt-1" />
             <div className="space-y-2">
