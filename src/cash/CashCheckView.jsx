@@ -76,6 +76,8 @@ export function CashCheckView({ user, perms = {} }) {
   }, [])
 
   const todayRec = records.find((r) => r.check_date === today) || null
+  const minDate7 = (() => { const d = new Date(); d.setDate(d.getDate() - 6); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })()
+  const visibleRecords = perms.viewOver7Days ? records : records.filter((r) => r.check_date >= minDate7)
 
   function openDayModal(rec, preferredShift) {
     const targetRec = rec || { id: '', check_date: today, shifts: {} }
@@ -180,9 +182,9 @@ export function CashCheckView({ user, perms = {} }) {
 
   return (
     <WindowPanel title="現金盤點" right={<RoAddButton label={todayRec ? '今日盤點' : '新增今日盤點'} onClick={() => openDayModal(todayRec)} />}>
-      {loading ? <p className="text-sm text-stone-500">載入盤點紀錄中...</p> : records.length === 0 ? <p className="text-sm text-stone-500">尚無盤點紀錄，請點擊右上角新增今日盤點</p> : (
+      {loading ? <p className="text-sm text-stone-500">載入盤點紀錄中...</p> : visibleRecords.length === 0 ? <p className="text-sm text-stone-500">尚無盤點紀錄，請點擊右上角新增今日盤點</p> : (
         <div className="space-y-2">
-          {records.map((r) => {
+          {visibleRecords.map((r) => {
             const doneCount = SHIFTS.filter((k) => Boolean(r.shifts?.[k])).length
             return (
               <button key={r.id} type="button" onClick={() => openDayModal(r)} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-[2px] border border-[#8d9cb8] px-3 py-2 text-left active:bg-[#eef3fc]">

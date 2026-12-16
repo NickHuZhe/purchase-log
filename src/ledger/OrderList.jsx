@@ -69,6 +69,10 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
 
   function applyRange(nextFrom, nextTo, moved) {
     if (!nextFrom || !nextTo) return
+    const minAllowed = daysAgo(6)
+    if (!perms.viewOver7Days && nextFrom < minAllowed) {
+      return setRangeError("目前職位僅限查閱 7 日內紀錄，超過 7 日需更高權限")
+    }
     if (nextFrom > nextTo) {
       if (moved === "from") nextTo = nextFrom
       else nextFrom = nextTo

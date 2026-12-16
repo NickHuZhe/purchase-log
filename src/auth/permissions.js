@@ -21,15 +21,16 @@ export const ALL_PERMS = {
   staffRole: true,
   staffView: true,
   staffUnlock: true,
+  viewOver7Days: true,
 }
 
 export const DEFAULT_ROLE_PERMS = {
-  '兼職 PT': { noticeWrite: false, noticeDel: false, supplierWrite: false, supplierDel: false, orderEditDays: 3, orderDel: false, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false },
-  '正職 CS': { noticeWrite: false, noticeDel: false, supplierWrite: false, supplierDel: false, orderEditDays: 7, orderDel: false, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false },
-  '資深人員 SCS': { noticeWrite: false, noticeDel: false, supplierWrite: true, supplierDel: false, orderEditDays: 7, orderDel: false, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false },
-  '儲備幹部 MT': { noticeWrite: true, noticeDel: false, supplierWrite: true, supplierDel: false, orderEditDays: 14, orderDel: false, cashEdit: true, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false },
-  '副店長 AM': { ...ALL_PERMS, staffRole: false, staffView: false, staffUnlock: false },
-  '店長 SM': { ...ALL_PERMS, staffView: false, staffUnlock: false },
+  '兼職 PT': { noticeWrite: false, noticeDel: false, supplierWrite: false, supplierDel: false, orderEditDays: 3, orderDel: false, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false, viewOver7Days: false },
+  '正職 CS': { noticeWrite: false, noticeDel: false, supplierWrite: false, supplierDel: false, orderEditDays: 7, orderDel: false, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false, viewOver7Days: false },
+  '資深人員 SCS': { noticeWrite: false, noticeDel: false, supplierWrite: true, supplierDel: false, orderEditDays: 7, orderDel: false, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false, viewOver7Days: false },
+  '儲備幹部 MT': { noticeWrite: true, noticeDel: false, supplierWrite: true, supplierDel: false, orderEditDays: 14, orderDel: false, cashEdit: true, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false, viewOver7Days: false },
+  '副店長 AM': { ...ALL_PERMS, staffRole: false, staffView: false, staffUnlock: false, viewOver7Days: false },
+  '店長 SM': { ...ALL_PERMS, staffView: false, staffUnlock: false, viewOver7Days: false },
   'GM': { ...ALL_PERMS },
 }
 

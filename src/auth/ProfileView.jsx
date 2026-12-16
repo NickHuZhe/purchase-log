@@ -381,6 +381,11 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                   </div>
                 </div>
 
+                <div className="flex items-center justify-between gap-2 py-2">
+                  <span className="font-semibold text-[#1f2b40]">歷史紀錄</span>
+                  <button type="button" onClick={() => togglePerm('viewOver7Days', !curPerms.viewOver7Days)} className={btnCls(curPerms.viewOver7Days)}>查看 7 日前資料</button>
+                </div>
+
                 <div className="space-y-1.5 py-2">
                   <span className="block font-semibold text-[#1f2b40]">人事管理</span>
                   <div className="grid grid-cols-4 gap-1">
