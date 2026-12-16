@@ -158,8 +158,8 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
                     className="flex min-h-8 w-full items-center justify-between gap-2 rounded-[2px] px-1 py-0.5 text-left active:bg-[#eef3fc]"
                   >
                     <div className="flex min-w-0 items-center gap-1.5">
-                      <span className="truncate text-sm font-medium text-stone-900">{row.itemName}</span>
                       <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-medium tabular-nums ${unitBadge(row.unit)}`}>{row.qty} {row.unit}</span>
+                      <span className="truncate text-sm font-medium text-stone-900">{row.itemName}</span>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <MoneyText amount={row.subtotal} className="text-sm font-medium text-stone-900" />
