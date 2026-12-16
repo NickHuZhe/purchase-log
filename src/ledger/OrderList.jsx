@@ -155,18 +155,16 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
                     type="button"
                     aria-expanded={rowOpen}
                     onClick={() => setExpandedRowId(rowOpen ? '' : row.id)}
-                    className="flex min-h-11 w-full items-start justify-between gap-2 rounded-[2px] px-1 py-1 text-left active:bg-[#eef3fc]"
+                    className="flex min-h-11 w-full items-center justify-between gap-2 rounded-[2px] px-1 py-1 text-left active:bg-[#eef3fc]"
                   >
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-sm font-medium text-stone-900">{row.itemName}</span>
-                        {row.unit ? <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${unitBadge(row.unit)}`}>{row.unit}</span> : null}
-                      </div>
-                      <p className="text-xs text-stone-500">
-                        {row.recorderName} · <span className="tabular-nums">{row.qty} {row.unit} × {base !== actual ? <span className="text-amber-700">{base > 0 ? `原 ${base.toFixed(1)}` : '市價'} → {actual.toFixed(1)}</span> : <span>NT$ {actual.toFixed(1)}</span>}/{row.unit}</span>
-                      </p>
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                      <span className="text-sm font-medium text-stone-900">{row.itemName}</span>
+                      {row.unit ? <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${unitBadge(row.unit)}`}>{row.unit}</span> : null}
                     </div>
-                    <MoneyText amount={row.subtotal} className="shrink-0 text-sm font-medium text-stone-900" />
+                    <div className="flex shrink-0 items-center gap-2">
+                      <MoneyText amount={row.subtotal} className="text-sm font-medium text-stone-900" />
+                      {row.recorderName ? <span className="text-xs text-stone-500">{row.recorderName}</span> : null}
+                    </div>
                   </button>
                   {rowOpen ? (
                     (() => {
