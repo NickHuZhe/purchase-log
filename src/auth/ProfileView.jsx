@@ -210,7 +210,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             </div>
             <div className="border-t border-stone-200 pt-1" />
             <p className="text-xs font-semibold text-[#1f2b40]">緊急聯絡人資訊</p>
-            <div className="grid grid-cols-[4.5rem_1fr_3.75rem] gap-1.5">
+            <div className="grid grid-cols-[4.5rem_3.75rem_1fr] gap-1.5">
               <EditInput label="姓名" value={form.emergencyName} onChange={setF('emergencyName')} maxLength={4} placeholder="王小明" />
               <EditInput label="聯絡電話" value={form.emergencyPhone} onChange={(v) => setF('emergencyPhone')(formatPhone(v))} maxLength={12} placeholder="0912-345-678" />
               <div className="min-w-0"><label className="mb-0.5 block text-[11px] text-stone-500">關係</label><select value={form.emergencyRelation} onChange={(e) => setF('emergencyRelation')(e.target.value)} className="h-9 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-1.5 text-xs tabular-nums tracking-tight text-[#1f2b40]"><option value="">請選擇</option><option value="父親">父親</option><option value="母親">母親</option><option value="配偶">配偶</option><option value="兄弟">兄弟</option><option value="姐妹">姐妹</option><option value="子女">子女</option><option value="親友">親友</option></select></div>
@@ -248,7 +248,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             <div className="border-t border-stone-200 pt-1" />
             <div className="space-y-2">
               <p className="text-xs font-semibold text-[#1f2b40]">緊急聯絡人資訊</p>
-              <div className="grid grid-cols-[4.5rem_1fr_3.75rem] gap-1.5"><FieldBox label="姓名" value={user?.emergencyName} /><FieldBox label="聯絡電話" value={formatPhone(user?.emergencyPhone)} /><FieldBox label="關係" value={user?.emergencyRelation} /></div>
+              <div className="grid grid-cols-[4.5rem_3.75rem_1fr] gap-1.5"><FieldBox label="姓名" value={user?.emergencyName} /><FieldBox label="關係" value={user?.emergencyRelation} /><FieldBox label="聯絡電話" value={formatPhone(user?.emergencyPhone)} /></div>
             </div>
             <div className="space-y-2">
               {profileLocked ? (
@@ -326,7 +326,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
       </Modal>
       <Modal open={controlOpen} title="總控室 · 職位權限設定" onClose={() => { setControlOpen(false); setErr('') }}>
         <div className="max-h-[72vh] space-y-3 overflow-y-auto pr-0.5 text-xs">
-          <div className="grid grid-cols-[4.5rem_1fr_3.75rem] gap-1.5">
+          <div className="grid grid-cols-[4.5rem_3.75rem_1fr] gap-1.5">
             {ROLES.filter((r) => r.label !== 'GM').map((r) => (
               <button
                 key={r.label}
@@ -441,8 +441,8 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               <FieldBox label="緊急聯絡人" value={viewTarget.emergency_name} />
-              <FieldBox label="聯絡電話" value={formatPhone(viewTarget.emergency_phone)} />
               <FieldBox label="關係" value={viewTarget.emergency_relation} />
+              <FieldBox label="聯絡電話" value={formatPhone(viewTarget.emergency_phone)} />
             </div>
           </div>
         ) : null}
