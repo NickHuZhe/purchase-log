@@ -12,6 +12,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
   const [name, setName] = useState('')
   const [unit, setUnit] = useState('台斤')
   const [unitPrice, setUnitPrice] = useState('')
+  const [isMarket, setIsMarket] = useState(false)
   const [pending, setPending] = useState(null)
   const [pauseTarget, setPauseTarget] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
@@ -27,7 +28,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
     setEditingId('')
     setName('')
     setUnit('台斤')
-    setUnitPrice('')
+    setUnitPrice(''); setIsMarket(false)
     setPending(null)
     setError('')
   }
@@ -36,7 +37,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
     setEditingId('')
     setName('')
     setUnit('台斤')
-    setUnitPrice('')
+    setUnitPrice(''); setIsMarket(false)
     setPending(null)
     setError('')
     setFormOpen(true)
@@ -46,7 +47,9 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
     setEditingId(item.id)
     setName(item.name || '')
     setUnit(item.unit || '台斤')
-    setUnitPrice(String(item.lastUnitPrice || ''))
+    const mkt = !(Number(item.lastUnitPrice) > 0)
+    setIsMarket(mkt)
+    setUnitPrice(mkt ? '' : String(item.lastUnitPrice || ''))
     setPending(null)
     setError('')
     setFormOpen(true)
@@ -55,10 +58,10 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
   function handleSubmit(e) {
     e.preventDefault()
     const cleanName = name.trim()
-    const cleanPrice = round1(unitPrice)
+    const cleanPrice = isMarket ? 0 : round1(unitPrice)
     if (!activeId) return setError('找不到廠商')
     if (!cleanName) return setError('請輸入品項名稱')
-    if (cleanPrice <= 0) return setError('預設單價要大於 0')
+    if (!isMarket && cleanPrice <= 0) return setError('請輸入預設單價，或點選右側「市價」')
     if (list.some((i) => i.name === cleanName && i.id !== editingId)) return setError('這家廠商已經有這個品項')
     setError('')
     setPending({ mode: editingId ? 'edit' : 'add', id: editingId, supplierId: activeId, supplierName: activeSupplier?.name || '', name: cleanName, unit, lastUnitPrice: cleanPrice })
@@ -116,7 +119,24 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
               ))}
             </select>
           </div>
-          <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={`預設單價（NT$ / ${unit}）`} />
+          <div className="flex gap-2">
+            <div className="min-w-0 flex-1">
+              {isMarket ? (
+                <div className="flex min-h-11 w-full items-center justify-end rounded-[2px] border border-[#8d9cb8] bg-stone-100 px-3 text-sm font-medium text-stone-500">
+                  依當日市價
+                </div>
+              ) : (
+                <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={`預設單價（NT$ / ${unit}）`} />
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => { setIsMarket((v) => !v); setError('') }}
+              className={`min-h-11 shrink-0 rounded-[2px] border px-3 text-sm font-semibold transition-colors ${isMarket ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] text-[#24324d]"}`}
+            >
+              市價
+            </button>
+          </div>
           {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
           <Button type="submit" className="w-full">{editingId ? '儲存修改' : '新增品項'}</Button>
         </form>
@@ -139,7 +159,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
                   <span className="truncate text-stone-900">
                     {item.name}（{item.unit}）{item.paused ? '（已暫停）' : ''}
                   </span>
-                  <MoneyText amount={item.lastUnitPrice} className="shrink-0 text-xs font-medium text-stone-600" />
+                  {Number(item.lastUnitPrice) > 0 ? <MoneyText amount={item.lastUnitPrice} className="shrink-0 text-xs font-medium text-stone-600" /> : <span className="shrink-0 rounded-[2px] bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-800">市價</span>}
                 </button>
                 {expanded && perms.supplierWrite ? (
                   <div className={`mt-1.5 grid ${perms.supplierDel ? "grid-cols-[1.85rem_1fr_1fr_1fr]" : "grid-cols-[1.85rem_1fr_1fr]"} gap-1.5 pb-1`}>
@@ -165,7 +185,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
           <p>單位：<span className="text-stone-900">{pending?.unit}</span></p>
           <div className="flex items-baseline justify-between border-t border-stone-100 pt-2">
             <span>預設單價</span>
-            <MoneyText amount={pending?.lastUnitPrice} className="text-base font-semibold text-stone-900" />
+            {Number(pending?.lastUnitPrice) > 0 ? <MoneyText amount={pending?.lastUnitPrice} className="text-base font-semibold text-stone-900" /> : <span className="text-base font-semibold text-amber-800">市價（進貨時填寫）</span>}
           </div>
           <Button type="button" onClick={handleConfirmPending} className="w-full">確認</Button>
         </div>

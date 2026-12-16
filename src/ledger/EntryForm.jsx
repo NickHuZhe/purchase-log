@@ -11,8 +11,9 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
   const [supplierId, setSupplierId] = useState(firstSup)
   const [itemId, setItemId] = useState(firstItems[0]?.id || '')
   const [qty, setQty] = useState('1')
-  const [unitPrice, setUnitPrice] = useState(String(firstItems[0]?.lastUnitPrice || ''))
-  const [priceUnlocked, setPriceUnlocked] = useState(false)
+  const isFirstMkt = Boolean(firstItems[0] && !(Number(firstItems[0].lastUnitPrice) > 0))
+  const [unitPrice, setUnitPrice] = useState(isFirstMkt ? '' : String(firstItems[0]?.lastUnitPrice || ''))
+  const [priceUnlocked, setPriceUnlocked] = useState(isFirstMkt)
   const [draft, setDraft] = useState([])
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [error, setError] = useState('')
@@ -39,6 +40,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
   const supplierItems = items.filter((i) => i.supplierId === supplierId)
   const selectedItem = supplierItems.find((i) => i.id === itemId) || null
   const unitLabel = selectedItem?.unit || '單位'
+  const isMarketItem = Boolean(selectedItem && !(Number(selectedItem.lastUnitPrice) > 0))
   const draftTotal = round1(draft.reduce((sum, row) => sum + calcSubtotal(row.qty, row.unitPrice, row.unit), 0))
 
   function handleSupplierChange(nextId) {
@@ -46,8 +48,9 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
     setSupplierId(nextId)
     const first = items.filter((i) => i.supplierId === nextId)[0] || null
     setItemId(first?.id || '')
-    setUnitPrice(first ? String(first.lastUnitPrice) : '')
-    setPriceUnlocked(false)
+    const mkt = Boolean(first && !(Number(first.lastUnitPrice) > 0))
+    setUnitPrice(mkt ? '' : (first ? String(first.lastUnitPrice) : ''))
+    setPriceUnlocked(mkt)
     setError('')
     setNotice('')
   }
@@ -55,8 +58,9 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
   function handleItemChange(nextId) {
     setItemId(nextId)
     const found = supplierItems.find((i) => i.id === nextId)
-    setUnitPrice(found ? String(found.lastUnitPrice) : '')
-    setPriceUnlocked(false)
+    const mkt = Boolean(found && !(Number(found.lastUnitPrice) > 0))
+    setUnitPrice(mkt ? '' : (found ? String(found.lastUnitPrice) : ''))
+    setPriceUnlocked(mkt)
   }
 
   function handleAddDraft(e) {
@@ -81,8 +85,9 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
       },
     ])
     setQty('1')
-    setUnitPrice(String(selectedItem.lastUnitPrice || ''))
-    setPriceUnlocked(false)
+    const mkt = !(Number(selectedItem.lastUnitPrice) > 0)
+    setUnitPrice(mkt ? '' : String(selectedItem.lastUnitPrice || ''))
+    setPriceUnlocked(mkt)
   }
 
   function handleConfirmSubmit() {

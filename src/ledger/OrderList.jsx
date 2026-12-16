@@ -161,7 +161,7 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
                         {row.unit ? <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${unitBadge(row.unit)}`}>{row.unit}</span> : null}
                       </div>
                       <p className="text-xs text-stone-500">
-                        {row.recorderName} · <span className="tabular-nums">{row.qty} {row.unit} × {base !== actual ? <span className="text-amber-700">原 {base.toFixed(1)} → {actual.toFixed(1)}</span> : <span>NT$ {actual.toFixed(1)}</span>}/{row.unit}</span>
+                        {row.recorderName} · <span className="tabular-nums">{row.qty} {row.unit} × {base !== actual ? <span className="text-amber-700">{base > 0 ? `原 ${base.toFixed(1)}` : '市價'} → {actual.toFixed(1)}</span> : <span>NT$ {actual.toFixed(1)}</span>}/{row.unit}</span>
                       </p>
                     </div>
                     <MoneyText amount={row.subtotal} className="shrink-0 text-sm font-medium text-stone-900" />
