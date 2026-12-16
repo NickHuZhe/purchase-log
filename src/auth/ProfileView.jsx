@@ -244,19 +244,6 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
                       <option value="owner">店長</option>
                     </select>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="shrink-0 text-stone-500">職務稱號</span>
-                    <input
-                      type="text"
-                      defaultValue={s.job_title || ""}
-                      onBlur={(e) => {
-                        const val = e.target.value.trim()
-                        if (val !== (s.job_title || "")) handleStaffUpdate(s.id, { job_title: val })
-                      }}
-                      placeholder="輸入職稱（例 正職夥伴）"
-                      className="h-8 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-xs text-[#1f2b40]"
-                    />
-                  </div>
                 </li>
               ))}
             </ul>
