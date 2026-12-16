@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button, Modal, MoneyText, NumberInput, SelectBox, WindowPanel } from '../ui'
+import { calcSubtotal, getInvalidTael, isJinUnit } from './calc'
 
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 
@@ -38,7 +39,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
   const supplierItems = items.filter((i) => i.supplierId === supplierId)
   const selectedItem = supplierItems.find((i) => i.id === itemId) || null
   const unitLabel = selectedItem?.unit || '單位'
-  const draftTotal = round1(draft.reduce((sum, row) => sum + round1(row.qty * row.unitPrice), 0))
+  const draftTotal = round1(draft.reduce((sum, row) => sum + calcSubtotal(row.qty, row.unitPrice, row.unit), 0))
 
   function handleSupplierChange(nextId) {
     if (draft.length > 0) return setError('請先送出或清空暫存，再換廠商')
@@ -182,7 +183,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <MoneyText amount={round1(row.qty * row.unitPrice)} className="font-medium text-stone-900" />
+                      <MoneyText amount={calcSubtotal(row.qty, row.unitPrice, row.unit)} className="font-medium text-stone-900" />
                       <Button type="button" variant="secondary" onClick={() => setDraft((prev) => prev.filter((d) => d.key !== row.key))} className="px-2.5 text-red-700">移除</Button>
                     </div>
                   </li>
@@ -216,7 +217,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
                         /{row.unit}
                       </p>
                     </div>
-                    <MoneyText amount={round1(row.qty * row.unitPrice)} className="shrink-0 font-medium text-stone-900" />
+                    <MoneyText amount={calcSubtotal(row.qty, row.unitPrice, row.unit)} className="shrink-0 font-medium text-stone-900" />
                   </li>
                 )
               })}

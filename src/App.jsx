@@ -3,6 +3,7 @@ import { AccountMenu, LoginView, NoticeView, ProfileView } from './auth'
 import { resolveUserPerms } from './auth/permissions'
 import { CashCheckView } from './cash/CashCheckView'
 import { EntryForm, OrderList } from './ledger'
+import { calcSubtotal } from './ledger/calc'
 import { loadStore, saveStore } from './storage'
 import { cloud, fetchCloudStore } from './storage/cloud'
 import { supabase } from './storage/supabase'
@@ -282,7 +283,7 @@ export default function App() {
       qty: pi.qty,
       baseUnitPrice: pi.baseUnitPrice ?? pi.unitPrice,
       unitPrice: pi.unitPrice,
-      subtotal: round1(pi.qty * pi.unitPrice),
+      subtotal: calcSubtotal(pi.qty, pi.unitPrice, item?.unit || ''),
     }
   })
 
