@@ -26,7 +26,7 @@ const SlimeAvatar = () => (
 )
 
 const FieldBox = ({ label, value }) => (
-  <div className="min-w-0 rounded-[2px] border border-stone-200 bg-stone-50/80 px-2.5 py-1.5">
+  <div className="min-w-0 rounded-[2px] border border-stone-200 bg-stone-50/80 px-2 py-1.5">
     <p className="text-[11px] text-stone-500">{label}</p>
     <p className="truncate text-sm font-medium tabular-nums text-[#1f2b40]">{value || '未填寫'}</p>
   </div>
@@ -237,7 +237,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             <div className="space-y-2">
               <p className="text-xs font-semibold text-[#1f2b40]">薪轉資料</p>
               <div className="grid grid-cols-2 gap-2"><FieldBox label="銀行代號" value={user?.bankCode} /><FieldBox label="分行名稱" value={user?.bankBranch} /></div>
-              <FieldBox label="銀行帳號" value={user?.bankAccount} />
+              <FieldBox label="銀行帳號" value={formatBankAcc(user?.bankAccount)} />
             </div>
             <div className="border-t border-stone-200 pt-1" />
             <div className="space-y-2">
