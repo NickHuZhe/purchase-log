@@ -96,14 +96,14 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
     if (cEphone && !/^\d{10}$/.test(cEphone)) return setErr('緊急聯絡人電話須為 10 碼數字')
     if (!supabase || !user?.id) return
     const p = {
-      name: cName, birth_date: cBirth, job_title: form.jobTitle.trim(), national_id: cNid, phone: cPhone,
+      name: cName, birth_date: cBirth, national_id: cNid, phone: cPhone,
       bank_code: form.bankCode.trim(), bank_branch: form.bankBranch.trim(), bank_account: form.bankAccount.trim(),
       emergency_name: cEname, emergency_phone: cEphone, emergency_relation: cErel,
     }
     const { error } = await supabase.from('staff_profiles').update(p).eq('id', user.id)
     if (error) return setErr('儲存失敗：' + error.message)
     onUpdateUser?.({
-      name: p.name, birthDate: p.birth_date, jobTitle: p.job_title, nationalId: p.national_id, phone: p.phone,
+      name: p.name, birthDate: p.birth_date, nationalId: p.national_id, phone: p.phone,
       bankCode: p.bank_code, bankBranch: p.bank_branch, bankAccount: p.bank_account,
       emergencyName: p.emergency_name, emergencyPhone: p.emergency_phone, emergencyRelation: p.emergency_relation,
     })
@@ -166,12 +166,7 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
             <div className="grid grid-cols-[1fr_6.5rem] gap-2.5">
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2"><EditInput label="中文姓名" value={form.name} onChange={setF('name')} maxLength={4} placeholder="王小明" /><EditInput label="員工編號" value={staffCode} readOnly /></div>
-                <div className="grid grid-cols-2 gap-2"><EditInput label="出生日期" value={form.birthDate} onChange={(v) => setF('birthDate')(formatRoc7(v))} maxLength={9} placeholder="xxx/xx/xx" /><div className="min-w-0">
-                    <label className="mb-0.5 block text-[11px] text-stone-500">職務稱號</label>
-                    <select value={form.jobTitle || getRoleMeta(form.jobTitle, user?.role).label} onChange={(e) => setF('jobTitle')(e.target.value)} className="h-9 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-1.5 text-sm text-[#1f2b40]">
-                      {ROLES.map((r) => <option key={r.label} value={r.label}>{r.label}</option>)}
-                    </select>
-                  </div></div>
+                <div className="grid grid-cols-2 gap-2"><EditInput label="出生日期" value={form.birthDate} onChange={(v) => setF('birthDate')(formatRoc7(v))} maxLength={9} placeholder="xxx/xx/xx" /><EditInput label="職務稱號" value={getRoleMeta(user?.jobTitle, user?.role).label} readOnly /></div>
                 <div className="grid grid-cols-2 gap-2"><EditInput label="身分證號" value={form.nationalId} onChange={(v) => setF('nationalId')(v.toUpperCase())} maxLength={10} placeholder="A123456789" /><EditInput label="聯絡電話" value={form.phone} onChange={(v) => setF('phone')(v.replace(/\D/g, '').slice(0, 10))} maxLength={10} placeholder="0912345678" /></div>
               </div>
               <SlimeAvatar />
