@@ -62,6 +62,7 @@ export default function App() {
       emergencyName: prof?.emergency_name || "",
       emergencyPhone: prof?.emergency_phone || "",
       emergencyRelation: prof?.emergency_relation || "",
+      createdAt: prof?.created_at || u.created_at || "",
     })
   }
 

@@ -62,6 +62,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
   const canManageStaff = Boolean(perms.staffManage)
+  const profileLocked = !canManageStaff && !gmMode && Boolean(user?.createdAt && (Date.now() - new Date(user.createdAt).getTime()) > 7 * 24 * 60 * 60 * 1000)
   const gmMode = isSuperGM(user)
   const staffCode = (user?.email || '').replace(/@store\.(local|app)$/, '')
 
@@ -115,7 +116,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
     const { data, error } = await temp.auth.signUp({ email, password: newPwd, options: { data: { display_name: cleanName } } })
     if (error || !data?.user) return setErr('建立失敗：' + (error?.message || '請確認已關閉信箱驗證'))
     const meta = getRoleMeta(newTitle, 'staff')
-    const row = { id: data.user.id, email, name: cleanName, role: meta.sys, job_title: meta.label }
+    const row = { id: data.user.id, email, name: cleanName, role: meta.sys, job_title: meta.label, created_at: new Date().toISOString() }
     const { error: dbErr } = await supabase.from('staff_profiles').upsert(row)
     if (dbErr) return setErr('權限寫入失敗：' + dbErr.message)
     setStaffList((prev) => [...prev, row])
@@ -210,10 +211,17 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
               <p className="text-xs font-semibold text-[#1f2b40]">緊急聯絡人資訊</p>
               <div className="grid grid-cols-3 gap-2"><FieldBox label="姓名" value={user?.emergencyName} /><FieldBox label="聯絡電話" value={user?.emergencyPhone} /><FieldBox label="關係" value={user?.emergencyRelation} /></div>
             </div>
-            <div className={`grid ${gmMode ? "grid-cols-3" : canManageStaff ? "grid-cols-2" : "grid-cols-1"} gap-2`}>
-              <Button type="button" variant="secondary" onClick={() => { setEditing(true); setMsg(''); setErr('') }} className="w-full">編輯</Button>
-              {canManageStaff ? <Button type="button" variant="secondary" onClick={() => { setRoleOpen(true); setMsg(''); setErr('') }} className="w-full">職稱與權限</Button> : null}
-              {gmMode ? <Button type="button" onClick={() => { setControlOpen(true); setMsg(''); setErr('') }} className="w-full">總控室</Button> : null}
+            <div className="space-y-2">
+              {profileLocked ? (
+                <p className="rounded-[2px] bg-stone-100 px-3 py-2 text-center text-xs text-stone-500">
+                  人事資料建檔已滿 7 日並鎖定，如需異動請洽主管
+                </p>
+              ) : null}
+              <div className={`grid ${gmMode ? (profileLocked ? "grid-cols-2" : "grid-cols-3") : canManageStaff ? (profileLocked ? "grid-cols-1" : "grid-cols-2") : "grid-cols-1"} gap-2`}>
+                {!profileLocked ? <Button type="button" variant="secondary" onClick={() => { setEditing(true); setMsg(''); setErr('') }} className="w-full">編輯</Button> : null}
+                {canManageStaff ? <Button type="button" variant="secondary" onClick={() => { setRoleOpen(true); setMsg(''); setErr('') }} className="w-full">職稱與權限</Button> : null}
+                {gmMode ? <Button type="button" onClick={() => { setControlOpen(true); setMsg(''); setErr('') }} className="w-full">總控室</Button> : null}
+              </div>
             </div>
           </div>
         )}
