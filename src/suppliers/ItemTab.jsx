@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Button, Modal, MoneyText, NumberInput, RoAddButton, RoArrow, WindowPanel } from '../ui'
+import { Button, Modal, MoneyText, NumberInput, RoArrow } from '../ui'
 import { getItemsForSupplier } from './catalog'
 
 const UNIT_OPTIONS = ['公斤', '台斤', '箱', '包', '罐', '片', '條']
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 
-export function ItemTab({ isOwner = false, suppliers, items, supplierId, onBack, onAddItem, onUpdateItem, onToggleItemPaused, onMoveItem, onDeleteItem }) {
+export function ItemTab({ open = false, isOwner = false, suppliers, items, supplierId, onClose, onAddItem, onUpdateItem, onToggleItemPaused, onMoveItem, onDeleteItem }) {
   const [formOpen, setFormOpen] = useState(false)
   const [expandedId, setExpandedId] = useState('')
   const [editingId, setEditingId] = useState('')
@@ -86,26 +86,25 @@ export function ItemTab({ isOwner = false, suppliers, items, supplierId, onBack,
   }
 
   return (
-    <WindowPanel
-      title={
-        <div className="flex min-w-0 items-center gap-2">
-          {onBack ? (
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="回廠商列表"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-[#8d9cb8] bg-white text-sm font-bold text-[#24324d] active:bg-[#eef3fc]"
-            >
-              ←
-            </button>
-          ) : null}
-          <span className="truncate">{`${activeSupplier?.name || '未指定廠商'}（${list.length}）`}</span>
-        </div>
+    <Modal
+      open={open}
+      title={`${activeSupplier?.name || '未指定廠商'}（${list.length}）`}
+      headerRight={
+        isOwner ? (
+          <button
+            type="button"
+            onClick={startAdd}
+            aria-label="新增品項"
+            title="新增品項"
+            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#5c7299] bg-gradient-to-b from-[#f8fbff] to-[#c4d5f0] text-[12px] font-black leading-none text-[#1f2b40] shadow-[inset_0_1px_0_#ffffff] active:from-[#c4d5f0] active:to-[#aebfdf]"
+          >
+            +
+          </button>
+        ) : null
       }
-      right={
-        isOwner ? <RoAddButton label="新增品項" active={formOpen && !editingId} onClick={startAdd} /> : null
-      }
+      onClose={() => { resetForm(); onClose?.() }}
     >
+      <div className="max-h-[70vh] space-y-2.5 overflow-y-auto pr-0.5">
       {!formOpen && error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
       <Modal open={formOpen} title={editingId ? '編輯品項' : '新增品項'} onClose={resetForm}>
         <form onSubmit={handleSubmit} className="space-y-3">
@@ -185,6 +184,7 @@ export function ItemTab({ isOwner = false, suppliers, items, supplierId, onBack,
           <Button type="button" onClick={handleConfirmDelete} className="w-full text-red-200">確認刪除</Button>
         </div>
       </Modal>
-    </WindowPanel>
+    </div>
+    </Modal>
   )
 }

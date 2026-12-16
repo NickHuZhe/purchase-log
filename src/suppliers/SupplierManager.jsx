@@ -20,34 +20,32 @@ export function SupplierManager({
   const [selectedSupplierId, setSelectedSupplierId] = useState('')
   const selectedSupplier = suppliers.find((s) => s.id === selectedSupplierId) || null
 
-  if (selectedSupplier) {
-    return (
-      <ItemTab
+  return (
+    <>
+      <SupplierTab
         isOwner={isOwner}
         suppliers={suppliers}
         items={items}
-        supplierId={selectedSupplier.id}
-        onBack={() => setSelectedSupplierId('')}
+        onAddSupplier={onAddSupplier}
+        onUpdateSupplier={onUpdateSupplier}
+        onToggleSupplierPaused={onToggleSupplierPaused}
+        onMoveSupplier={onMoveSupplier}
+        onDeleteSupplier={onDeleteSupplier}
+        onOpenItems={setSelectedSupplierId}
+      />
+      <ItemTab
+        open={Boolean(selectedSupplier)}
+        isOwner={isOwner}
+        suppliers={suppliers}
+        items={items}
+        supplierId={selectedSupplierId}
+        onClose={() => setSelectedSupplierId('')}
         onAddItem={onAddItem}
         onUpdateItem={onUpdateItem}
         onToggleItemPaused={onToggleItemPaused}
         onMoveItem={onMoveItem}
         onDeleteItem={onDeleteItem}
       />
-    )
-  }
-
-  return (
-    <SupplierTab
-      isOwner={isOwner}
-      suppliers={suppliers}
-      items={items}
-      onAddSupplier={onAddSupplier}
-      onUpdateSupplier={onUpdateSupplier}
-      onToggleSupplierPaused={onToggleSupplierPaused}
-      onMoveSupplier={onMoveSupplier}
-      onDeleteSupplier={onDeleteSupplier}
-      onOpenItems={setSelectedSupplierId}
-    />
+    </>
   )
 }
