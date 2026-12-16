@@ -2,11 +2,12 @@ import { cloneElement, isValidElement, useState } from 'react'
 import { Button, DateRangePicker, Modal, MoneyText, NumberInput, RoAddButton, WindowPanel } from '../ui'
 
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
-function isOver7Days(dateStr) {
-  if (!dateStr) return false
+function isOverDays(dateStr, maxDays) {
+  if (!dateStr || maxDays >= 9999) return false
+  if (maxDays <= 0) return true
   const t = new Date(`${dateStr}T00:00:00`).getTime()
   if (Number.isNaN(t)) return false
-  return (Date.now() - t) > 7 * 24 * 60 * 60 * 1000
+  return (Date.now() - t) > maxDays * 24 * 60 * 60 * 1000
 }
 const DAY_MS = 86400000
 
@@ -50,7 +51,7 @@ function groupRows(rows) {
   return Array.from(map.values())
 }
 
-export function OrderList({ isOwner = false, rows, onUpdateEntry, onDeleteEntry, entryForm }) {
+export function OrderList({ perms = {}, rows, onUpdateEntry, onDeleteEntry, entryForm }) {
   const [entryOpen, setEntryOpen] = useState(false)
   const today = getLocalToday()
   const [dateFrom, setDateFrom] = useState(today)
@@ -166,20 +167,21 @@ export function OrderList({ isOwner = false, rows, onUpdateEntry, onDeleteEntry,
                     <MoneyText amount={row.subtotal} className="shrink-0 text-sm font-medium text-stone-900" />
                   </button>
                   {rowOpen ? (
-                    isOwner ? (
-                      <div className="mt-1.5 grid grid-cols-2 gap-1.5 pb-1">
-                        <Button type="button" variant="secondary" onClick={() => openEdit(row)} className="px-0">編輯</Button>
-                        <Button type="button" variant="secondary" onClick={() => setDeleteTarget(row)} className="px-0 text-red-700">刪除</Button>
-                      </div>
-                    ) : isOver7Days(row.date) ? (
-                      <p className="mt-1.5 rounded-[2px] bg-stone-100 px-2.5 py-1.5 text-center text-xs text-stone-500">
-                        超過 7 日的進貨紀錄已鎖定，需店長權限才能編輯
-                      </p>
-                    ) : (
-                      <div className="mt-1.5 pb-1">
-                        <Button type="button" variant="secondary" onClick={() => openEdit(row)} className="w-full px-0">編輯</Button>
-                      </div>
-                    )
+                    (() => {
+                      const limit = Number(perms.orderEditDays ?? 7)
+                      const locked = isOverDays(row.date, limit)
+                      const canEdit = !locked
+                      const canDel = Boolean(perms.orderDel)
+                      if (!canEdit && !canDel) {
+                        return <p className="mt-1.5 rounded-[2px] bg-stone-100 px-2.5 py-1.5 text-center text-xs text-stone-500">{limit <= 0 ? "目前職位無編輯進貨紀錄權限" : `超過 ${limit} 日的進貨紀錄已鎖定，需更高權限才能編輯`}</p>
+                      }
+                      return (
+                        <div className={`mt-1.5 grid ${canEdit && canDel ? "grid-cols-2" : "grid-cols-1"} gap-1.5 pb-1`}>
+                          {canEdit ? <Button type="button" variant="secondary" onClick={() => openEdit(row)} className="px-0">編輯</Button> : null}
+                          {canDel ? <Button type="button" variant="secondary" onClick={() => setDeleteTarget(row)} className="px-0 text-red-700">刪除</Button> : null}
+                        </div>
+                      )
+                    })()
                   ) : null}
                 </li>
               )

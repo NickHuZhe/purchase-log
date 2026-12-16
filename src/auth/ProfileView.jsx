@@ -3,15 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { supabase } from '../storage/supabase'
 import { Button, Modal } from '../ui'
 
-const ROLES = [
-  { label: '兼職 PT', en: 'Part-Time', sys: 'staff' },
-  { label: '正職 CS', en: 'Customer Service', sys: 'staff' },
-  { label: '資深人員 SCS', en: 'Senior CS', sys: 'staff' },
-  { label: '儲備幹部 MT', en: 'Management Associate', sys: 'staff' },
-  { label: '副店長 AM', en: 'Assistant Manager', sys: 'owner' },
-  { label: '店長 SM', en: 'Store Manager', sys: 'owner' },
-]
-const getRoleMeta = (title, sysRole) => ROLES.find((r) => r.label === title) || (sysRole === 'owner' ? ROLES[5] : ROLES[0])
+import { DEFAULT_ROLE_PERMS, ROLES, getRoleMeta, isSuperGM } from './permissions'
 
 const SlimeAvatar = () => (
   <div className="flex h-full min-h-[132px] w-full items-center justify-center rounded-[2px] border border-[#8d9cb8] bg-gradient-to-b from-[#eef6ff] to-[#d5e6fb] p-2">
@@ -54,10 +46,12 @@ const formatRoc7 = (raw) => {
   return `${d.slice(0, 3)}/${d.slice(3, 5)}/${d.slice(5)}`
 }
 
-export function ProfileView({ open, user, onUpdateUser, onClose }) {
+export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePermMap, onUpdateUser, onClose }) {
   const [editing, setEditing] = useState(false)
   const [addStaffOpen, setAddStaffOpen] = useState(false)
   const [roleOpen, setRoleOpen] = useState(false)
+  const [controlOpen, setControlOpen] = useState(false)
+  const [controlRole, setControlRole] = useState('兼職 PT')
   const [form, setForm] = useState({})
   const [staffList, setStaffList] = useState([])
   const [newAcc, setNewAcc] = useState('')
@@ -67,22 +61,23 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
   const [editingStaffId, setEditingStaffId] = useState('')
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
-  const isOwner = user?.role === 'owner' || (user?.email === '7777777@store.local' || user?.email === '7777777@store.app')
+  const canManageStaff = Boolean(perms.staffManage)
+  const gmMode = isSuperGM(user)
   const staffCode = (user?.email || '').replace(/@store\.(local|app)$/, '')
 
   useEffect(() => {
     if (!open || !user) return
-    setEditing(false); setAddStaffOpen(false); setRoleOpen(false); setEditingStaffId(''); setMsg(''); setErr('')
+    setEditing(false); setAddStaffOpen(false); setRoleOpen(false); setControlOpen(false); setEditingStaffId(''); setMsg(''); setErr('')
     setForm({
       name: user.name || '', birthDate: user.birthDate || '', jobTitle: user.jobTitle || '',
       nationalId: user.nationalId || '', phone: user.phone || '',
       bankCode: user.bankCode || '', bankBranch: user.bankBranch || '', bankAccount: user.bankAccount || '',
       emergencyName: user.emergencyName || '', emergencyPhone: user.emergencyPhone || '', emergencyRelation: user.emergencyRelation || '',
     })
-    if (isOwner && supabase) {
+    if (canManageStaff && supabase) {
       supabase.from('staff_profiles').select('*').order('created_at').then(({ data }) => { if (data) setStaffList(data) })
     }
-  }, [open, user, isOwner])
+  }, [open, user, canManageStaff])
 
   async function handleSaveProfile(e) {
     e.preventDefault(); setErr('')
@@ -146,7 +141,7 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
       hideClose={editing}
       title="人事資料"
       headerRight={
-        isOwner && !editing ? (
+        canManageStaff && !editing ? (
           <button
             type="button"
             onClick={() => { setAddStaffOpen(true); setMsg(''); setErr('') }}
@@ -215,11 +210,10 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
               <p className="text-xs font-semibold text-[#1f2b40]">緊急聯絡人資訊</p>
               <div className="grid grid-cols-3 gap-2"><FieldBox label="姓名" value={user?.emergencyName} /><FieldBox label="聯絡電話" value={user?.emergencyPhone} /><FieldBox label="關係" value={user?.emergencyRelation} /></div>
             </div>
-            <div className={isOwner ? "grid grid-cols-2 gap-2" : ""}>
+            <div className={`grid ${gmMode ? "grid-cols-3" : canManageStaff ? "grid-cols-2" : "grid-cols-1"} gap-2`}>
               <Button type="button" variant="secondary" onClick={() => { setEditing(true); setMsg(''); setErr('') }} className="w-full">編輯</Button>
-              {isOwner ? (
-                <Button type="button" variant="secondary" onClick={() => { setRoleOpen(true); setMsg(''); setErr('') }} className="w-full">職稱與權限</Button>
-              ) : null}
+              {canManageStaff ? <Button type="button" variant="secondary" onClick={() => { setRoleOpen(true); setMsg(''); setErr('') }} className="w-full">職稱與權限</Button> : null}
+              {gmMode ? <Button type="button" onClick={() => { setControlOpen(true); setMsg(''); setErr('') }} className="w-full">總控室</Button> : null}
             </div>
           </div>
         )}

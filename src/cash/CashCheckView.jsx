@@ -28,7 +28,7 @@ function getDefaultVals(rec, shiftName) {
   return { cash: '10000', line: '0', uber: '0', panda: '0', bank: '0', note: '' }
 }
 
-export function CashCheckView({ user, isOwner = false }) {
+export function CashCheckView({ user, perms = {} }) {
   const today = getLocalToday()
   const [records, setRecords] = useState([])
   const [loading, setLoading] = useState(true)
@@ -76,7 +76,7 @@ export function CashCheckView({ user, isOwner = false }) {
   async function handleSaveShift(e) {
     e.preventDefault(); setErr('')
     const isNewEntry = !activeRec?.shifts?.[activeShift]
-    if (!isNewEntry && !isOwner) return setErr('此時段已驗證完成，需店長權限才能修改')
+    if (!isNewEntry && !perms.cashEdit) return setErr('此時段已驗證完成，需店長權限才能修改')
     if (!activeRec?.id && today !== getLocalToday()) return setErr('僅限新增當日盤點')
 
     const currentTotal = round1(round1(vals.cash) + round1(vals.line) + round1(vals.uber) + round1(vals.panda) + round1(vals.bank))
@@ -186,7 +186,7 @@ export function CashCheckView({ user, isOwner = false }) {
                   <span className="text-xs text-stone-500">{activeShift}盤點人：{currentShiftData.recorderName}</span>
                   <MoneyText amount={sumShift(currentShiftData)} className="text-base font-semibold text-stone-900" />
                 </div>
-                {isOwner ? <Button type="button" variant="secondary" onClick={() => setEditingShift(true)} className="w-full">編輯</Button> : null}
+                {perms.cashEdit ? <Button type="button" variant="secondary" onClick={() => setEditingShift(true)} className="w-full">編輯</Button> : null}
               </div>
             )}
 
@@ -194,7 +194,7 @@ export function CashCheckView({ user, isOwner = false }) {
               <span className="text-xs font-medium text-stone-500">當日最終盤點總額（晚上）</span>
               <MoneyText amount={getEveningTotal(activeRec.shifts)} className="text-base font-bold text-[#1f2b40]" />
             </div>
-            {isOwner ? <Button type="button" variant="secondary" onClick={() => setDeleteTarget(activeRec)} className="w-full text-red-700">刪除整日盤點</Button> : null}
+            {perms.cashDel ? <Button type="button" variant="secondary" onClick={() => setDeleteTarget(activeRec)} className="w-full text-red-700">刪除整日盤點</Button> : null}
           </div>
         ) : null}
       </Modal>

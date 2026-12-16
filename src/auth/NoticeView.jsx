@@ -5,7 +5,7 @@ import { Button, Modal, RoAddButton, WindowPanel } from '../ui'
 const todayIso = () => new Date().toLocaleDateString('en-CA')
 const toRocDate = (iso) => (iso?.includes('-') ? `${Number(iso.split('-')[0]) - 1911}/${iso.slice(5).replace('-', '/')}` : iso || '')
 
-export function NoticeView({ user }) {
+export function NoticeView({ user, perms = {} }) {
   const [notices, setNotices] = useState([])
   const [loading, setLoading] = useState(true)
   const [formOpen, setFormOpen] = useState(false)
@@ -86,7 +86,7 @@ export function NoticeView({ user }) {
     <WindowPanel
       title="店內公告"
       right={
-        (user?.role === 'owner' || (user?.email === '7777777@store.local' || user?.email === '7777777@store.app')) ? (
+        perms.noticeWrite ? (
           <RoAddButton label="新增公告" active={formOpen} onClick={() => { setFormOpen((v) => !v); setError('') }} />
         ) : null
       }
@@ -171,8 +171,8 @@ export function NoticeView({ user }) {
               </>
             ) : (
               <>
-                {(user?.role === 'owner' || (user?.email === '7777777@store.local' || user?.email === '7777777@store.app')) ? <Button type="button" variant="secondary" onClick={() => setDeleteTarget(activeNotice)} className="px-2.5 text-red-700">刪除</Button> : null}
-                {(user?.role === 'owner' || (user?.email === '7777777@store.local' || user?.email === '7777777@store.app')) ? <Button type="button" variant="secondary" confirmTitle="確認編輯公告" confirmText="確定要編輯這則公告嗎？" onClick={() => setEditing(true)} className="px-2.5">編輯</Button> : null}
+                {perms.noticeDel ? <Button type="button" variant="secondary" onClick={() => setDeleteTarget(activeNotice)} className="px-2.5 text-red-700">刪除</Button> : null}
+                {perms.noticeWrite ? <Button type="button" variant="secondary" confirmTitle="確認編輯公告" confirmText="確定要編輯這則公告嗎？" onClick={() => setEditing(true)} className="px-2.5">編輯</Button> : null}
               </>
             )}
           </div>

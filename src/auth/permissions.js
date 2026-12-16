@@ -1,0 +1,46 @@
+export const ROLES = [
+  { label: '兼職 PT', en: 'Part-Time', sys: 'staff' },
+  { label: '正職 CS', en: 'Customer Service', sys: 'staff' },
+  { label: '資深人員 SCS', en: 'Senior CS', sys: 'staff' },
+  { label: '儲備幹部 MT', en: 'Management Associate', sys: 'staff' },
+  { label: '副店長 AM', en: 'Assistant Manager', sys: 'owner' },
+  { label: '店長 SM', en: 'Store Manager', sys: 'owner' },
+  { label: 'GM', en: 'General Manager', sys: 'owner' },
+]
+
+export const ALL_PERMS = {
+  noticeWrite: true,
+  noticeDel: true,
+  supplierWrite: true,
+  supplierDel: true,
+  orderEditDays: 9999,
+  orderDel: true,
+  cashEdit: true,
+  cashDel: true,
+  staffManage: true,
+}
+
+export const DEFAULT_ROLE_PERMS = {
+  '兼職 PT': { noticeWrite: false, noticeDel: false, supplierWrite: false, supplierDel: false, orderEditDays: 3, orderDel: false, cashEdit: false, cashDel: false, staffManage: false },
+  '正職 CS': { noticeWrite: false, noticeDel: false, supplierWrite: false, supplierDel: false, orderEditDays: 7, orderDel: false, cashEdit: false, cashDel: false, staffManage: false },
+  '資深人員 SCS': { noticeWrite: false, noticeDel: false, supplierWrite: true, supplierDel: false, orderEditDays: 7, orderDel: false, cashEdit: false, cashDel: false, staffManage: false },
+  '儲備幹部 MT': { noticeWrite: true, noticeDel: false, supplierWrite: true, supplierDel: false, orderEditDays: 14, orderDel: false, cashEdit: true, cashDel: false, staffManage: false },
+  '副店長 AM': { ...ALL_PERMS },
+  '店長 SM': { ...ALL_PERMS },
+  'GM': { ...ALL_PERMS },
+}
+
+export function isSuperGM(user) {
+  return Boolean(user && (user.jobTitle === 'GM' || user.email === '7777777@store.local' || user.email === '7777777@store.app'))
+}
+
+export function getRoleMeta(title, sysRole) {
+  return ROLES.find((r) => r.label === title) || (sysRole === 'owner' ? ROLES[5] : ROLES[0])
+}
+
+export function resolveUserPerms(user, permMap = {}) {
+  if (!user) return DEFAULT_ROLE_PERMS['兼職 PT']
+  if (isSuperGM(user)) return ALL_PERMS
+  const meta = getRoleMeta(user.jobTitle, user.role)
+  return { ...DEFAULT_ROLE_PERMS['兼職 PT'], ...(DEFAULT_ROLE_PERMS[meta.label] || {}), ...(permMap[meta.label] || {}) }
+}

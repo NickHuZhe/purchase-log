@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AccountMenu, LoginView, NoticeView, ProfileView } from './auth'
+import { resolveUserPerms } from './auth/permissions'
 import { CashCheckView } from './cash/CashCheckView'
 import { EntryForm, OrderList } from './ledger'
 import { loadStore, saveStore } from './storage'
@@ -30,6 +31,7 @@ export default function App() {
   const [showCash, setShowCash] = useState(false)
   const [ledgerView, setLedgerView] = useState('entry')
   const [store, setStore] = useState(() => loadStore())
+  const [permMap, setPermMap] = useState({})
 
   useEffect(() => {
     if (!supabase) saveStore(store)
@@ -37,7 +39,8 @@ export default function App() {
 
   useEffect(() => {
     if (!supabase || !user) return
-    fetchCloudStore().then((data) => { if (data) setStore(data) }).catch((err) => console.error("fetchCloudStore failed:", err))
+    fetchCloudStore().then((data) => { if (data) setStore(data) })
+    supabase.from('role_permissions').select('*').then(({ data }) => { if (data) setPermMap(Object.fromEntries(data.map((r) => [r.job_title, r.perms]))) }).catch((err) => console.error("fetchCloudStore failed:", err))
   }, [user?.id])
 
   async function syncUserProfile(u) {
@@ -260,6 +263,7 @@ export default function App() {
   }
 
   if (!user) return <LoginView onLogin={handleLogin} />
+  const perms = resolveUserPerms(user, permMap)
 
   const activeSuppliers = store.suppliers.filter((s) => !s.paused)
   const activeItems = store.items.filter((i) => !i.paused)
@@ -297,12 +301,12 @@ export default function App() {
         </header>
 
         {showNotice ? (
-          <NoticeView user={user} />
+          <NoticeView user={user} perms={perms} />
         ) : showCash ? (
-          <CashCheckView user={user} isOwner={(user?.role === 'owner' || (user?.email === '7777777@store.local' || user?.email === '7777777@store.app'))} />
+          <CashCheckView user={user} perms={perms} />
         ) : showSuppliers ? (
           <SupplierManager
-            isOwner={user?.role === 'owner' || (user?.email === '7777777@store.local' || user?.email === '7777777@store.app')}
+            perms={perms}
             suppliers={store.suppliers}
             items={store.items}
             onAddSupplier={handleAddSupplier}
@@ -319,6 +323,7 @@ export default function App() {
         ) : (
           <div className="space-y-4">
             <OrderList
+              perms={perms}
               rows={rows}
               onUpdateEntry={handleUpdateEntry}
               onDeleteEntry={handleDeleteEntry}
@@ -332,7 +337,7 @@ export default function App() {
             />
           </div>
         )}
-        <ProfileView open={showProfile} user={user} onUpdateUser={(patch) => setUser((prev) => ({ ...prev, ...patch }))} onClose={() => setShowProfile(false)} />
+        <ProfileView open={showProfile} user={user} perms={perms} permMap={permMap} onUpdatePermMap={setPermMap} onUpdateUser={(patch) => setUser((prev) => ({ ...prev, ...patch }))} onClose={() => setShowProfile(false)} />
       </div>
     </main>
   )
