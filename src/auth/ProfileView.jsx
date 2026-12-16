@@ -63,8 +63,8 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
   const [err, setErr] = useState('')
   const canAddStaff = Boolean(perms.staffAdd)
   const canManageRole = Boolean(perms.staffRole)
-  const profileLocked = !canManageRole && !gmMode && Boolean(user?.createdAt && (Date.now() - new Date(user.createdAt).getTime()) > 7 * 24 * 60 * 60 * 1000)
   const gmMode = isSuperGM(user)
+  const profileLocked = !canManageRole && !gmMode && Boolean(user?.createdAt && (Date.now() - new Date(user.createdAt).getTime()) > 7 * 24 * 60 * 60 * 1000)
   const staffCode = (user?.email || '').replace(/@store\.(local|app)$/, '')
 
   useEffect(() => {
