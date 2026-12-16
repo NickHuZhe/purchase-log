@@ -267,6 +267,80 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
           )}
         </div>
       </Modal>
+      <Modal open={controlOpen} title="總控室 · 職位權限設定" onClose={() => { setControlOpen(false); setErr('') }}>
+        <div className="max-h-[72vh] space-y-3 overflow-y-auto pr-0.5 text-xs">
+          <div className="grid grid-cols-3 gap-1.5">
+            {ROLES.filter((r) => r.label !== 'GM').map((r) => (
+              <button
+                key={r.label}
+                type="button"
+                onClick={() => setControlRole(r.label)}
+                className={`rounded-[2px] border px-1.5 py-1.5 text-center font-medium ${controlRole === r.label ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-[#8d9cb8] bg-[#f8faff] text-[#1f2b40]"}`}
+              >
+                <p className="truncate">{r.label}</p>
+                <p className={`truncate text-[9px] ${controlRole === r.label ? "text-blue-100" : "text-stone-400"}`}>{r.en}</p>
+              </button>
+            ))}
+          </div>
+
+          {(() => {
+            const curPerms = { ...DEFAULT_ROLE_PERMS['兼職 PT'], ...(DEFAULT_ROLE_PERMS[controlRole] || {}), ...(permMap[controlRole] || {}) }
+            async function togglePerm(key, nextVal) {
+              const updatedPerms = { ...curPerms, [key]: nextVal }
+              const nextMap = { ...permMap, [controlRole]: updatedPerms }
+              onUpdatePermMap?.(nextMap)
+              const { error } = await supabase.from('role_permissions').upsert({ job_title: controlRole, perms: updatedPerms, updated_at: new Date().toISOString() })
+              if (error) setErr('儲存失敗：' + error.message)
+              else setMsg(`已更新「${controlRole}」權限`)
+            }
+            const SWITCHES = [
+              ['noticeWrite', '店內公告：新增 / 編輯'],
+              ['noticeDel', '店內公告：刪除'],
+              ['supplierWrite', '廠商與品項：新增 / 編輯 / 排序'],
+              ['supplierDel', '廠商與品項：刪除'],
+              ['orderDel', '進貨紀錄：刪除'],
+              ['cashEdit', '現金盤點：編輯已送出時段'],
+              ['cashDel', '現金盤點：刪除整日盤點'],
+              ['staffManage', '人事管理：新增同仁與職稱'],
+            ]
+            return (
+              <div className="space-y-2 rounded-[2px] border border-stone-200 bg-stone-50 p-2.5">
+                {SWITCHES.map(([k, label]) => {
+                  const on = Boolean(curPerms[k])
+                  return (
+                    <div key={k} className="flex items-center justify-between gap-2 border-b border-stone-100 pb-1.5 last:border-b-0 last:pb-0">
+                      <span className="font-medium text-[#1f2b40]">{label}</span>
+                      <button
+                        type="button"
+                        onClick={() => togglePerm(k, !on)}
+                        className={`h-7 w-14 shrink-0 rounded-[2px] border font-semibold ${on ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-stone-300 bg-white text-stone-400"}`}
+                      >
+                        {on ? "允許" : "禁止"}
+                      </button>
+                    </div>
+                  )
+                })}
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <span className="font-medium text-[#1f2b40]">進貨紀錄：可編輯天數</span>
+                  <select
+                    value={Number(curPerms.orderEditDays ?? 7)}
+                    onChange={(e) => togglePerm('orderEditDays', Number(e.target.value))}
+                    className="h-7 rounded-[2px] border border-[#8d9cb8] bg-white px-2 text-xs text-[#1f2b40]"
+                  >
+                    <option value={0}>禁止編輯</option>
+                    <option value={3}>3 日內</option>
+                    <option value={7}>7 日內</option>
+                    <option value={14}>14 日內</option>
+                    <option value={9999}>不限天數</option>
+                  </select>
+                </div>
+              </div>
+            )
+          })()}
+          {err ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-1.5 text-xs text-red-700">{err}</p> : null}
+          {msg ? <p className="rounded-[2px] bg-emerald-50 px-3 py-1.5 text-xs text-emerald-800">{msg}</p> : null}
+        </div>
+      </Modal>
     </Modal>
   )
 }
