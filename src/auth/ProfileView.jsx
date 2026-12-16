@@ -61,6 +61,44 @@ const formatRoc7 = (raw) => {
   return `${d.slice(0, 3)}/${d.slice(3, 5)}/${d.slice(5)}`
 }
 
+const ProfileCard = ({ data }) => {
+  const code = (data?.email || '').replace(/@store\.(local|app)$/, '')
+  return (
+    <div className="space-y-3">
+            <div className="grid grid-cols-[1fr_5.25rem] sm:grid-cols-[1fr_6.5rem] gap-2">
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-2"><FieldBox label="中文姓名" value={data?.name} /><FieldBox label="員工編號" value={code} /></div>
+                <div className="grid grid-cols-2 gap-2"><FieldBox label="出生日期" value={data?.birthDate} />{(() => {
+    const m = getRoleMeta(data?.jobTitle, data?.role)
+    return (
+      <div className="min-w-0 rounded-[2px] border border-stone-200 bg-stone-50/80 px-2.5 py-1.5">
+        <p className="text-[11px] text-stone-500">職務稱號</p>
+        <p className="truncate text-sm font-medium text-[#1f2b40]">{data?.jobTitle || m.label}</p>
+        <p className="truncate text-[10px] leading-tight text-stone-400">{m.en}</p>
+      </div>
+    )
+  })()}</div>
+                <div className="grid grid-cols-2 gap-2"><FieldBox label="身分證號" value={data?.nationalId} /><FieldBox label="聯絡電話" value={formatPhone(data?.phone)} /></div>
+              </div>
+              <SlimeAvatar />
+            </div>
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-[#1f2b40]">薪轉資料</p>
+              <div className="grid grid-cols-[4.25rem_5.25rem_1fr] gap-1.5">
+                <FieldBox label="銀行代號" value={data?.bankCode} />
+                <FieldBox label="分行名稱" value={data?.bankBranch} />
+                <FieldBox label="銀行帳號" value={formatBankAcc(data?.bankAccount)} />
+              </div>
+            </div>
+            <div className="border-t border-stone-200 pt-1" />
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-[#1f2b40]">緊急聯絡人資訊</p>
+              <div className="grid grid-cols-[4.25rem_5.25rem_1fr] gap-1.5"><FieldBox label="姓名" value={data?.emergencyName} /><FieldBox label="關係" value={data?.emergencyRelation} /><FieldBox label="聯絡電話" value={formatPhone(data?.emergencyPhone)} /></div>
+            </div>
+    </div>
+  )
+}
+
 export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePermMap, onUpdateUser, onClose }) {
   const [editing, setEditing] = useState(false)
   const [addStaffOpen, setAddStaffOpen] = useState(false)
@@ -220,36 +258,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
           </form>
         ) : (
           <div className="space-y-3">
-            <div className="grid grid-cols-[1fr_5.25rem] sm:grid-cols-[1fr_6.5rem] gap-2">
-              <div className="space-y-2">
-                <div className="grid grid-cols-2 gap-2"><FieldBox label="中文姓名" value={user?.name} /><FieldBox label="員工編號" value={staffCode} /></div>
-                <div className="grid grid-cols-2 gap-2"><FieldBox label="出生日期" value={user?.birthDate} />{(() => {
-    const m = getRoleMeta(user?.jobTitle, user?.role)
-    return (
-      <div className="min-w-0 rounded-[2px] border border-stone-200 bg-stone-50/80 px-2.5 py-1.5">
-        <p className="text-[11px] text-stone-500">職務稱號</p>
-        <p className="truncate text-sm font-medium text-[#1f2b40]">{user?.jobTitle || m.label}</p>
-        <p className="truncate text-[10px] leading-tight text-stone-400">{m.en}</p>
-      </div>
-    )
-  })()}</div>
-                <div className="grid grid-cols-2 gap-2"><FieldBox label="身分證號" value={user?.nationalId} /><FieldBox label="聯絡電話" value={formatPhone(user?.phone)} /></div>
-              </div>
-              <SlimeAvatar />
-            </div>
-            <div className="space-y-2">
-              <p className="text-xs font-semibold text-[#1f2b40]">薪轉資料</p>
-              <div className="grid grid-cols-[4.25rem_5.25rem_1fr] gap-1.5">
-                <FieldBox label="銀行代號" value={user?.bankCode} />
-                <FieldBox label="分行名稱" value={user?.bankBranch} />
-                <FieldBox label="銀行帳號" value={formatBankAcc(user?.bankAccount)} />
-              </div>
-            </div>
-            <div className="border-t border-stone-200 pt-1" />
-            <div className="space-y-2">
-              <p className="text-xs font-semibold text-[#1f2b40]">緊急聯絡人資訊</p>
-              <div className="grid grid-cols-[4.25rem_5.25rem_1fr] gap-1.5"><FieldBox label="姓名" value={user?.emergencyName} /><FieldBox label="關係" value={user?.emergencyRelation} /><FieldBox label="聯絡電話" value={formatPhone(user?.emergencyPhone)} /></div>
-            </div>
+            <ProfileCard data={user} />
             <div className="space-y-2">
               {profileLocked ? (
                 <p className="rounded-[2px] bg-stone-100 px-3 py-2 text-center text-xs text-stone-500">
@@ -425,26 +434,23 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
       </Modal>
       <Modal open={Boolean(viewTarget)} title={viewTarget ? `${viewTarget.name} · 人事資料` : '人事資料'} onClose={() => setViewTarget(null)}>
         {viewTarget ? (
-          <div className="space-y-2 text-xs">
-            <div className="grid grid-cols-2 gap-1.5">
-              <FieldBox label="中文姓名" value={viewTarget.name} />
-              <FieldBox label="員工編號" value={(viewTarget.email || '').replace(/@store\.(local|app)$/, '')} />
-              <FieldBox label="出生日期" value={viewTarget.birth_date} />
-              <FieldBox label="職務稱號" value={getRoleMeta(viewTarget.job_title, viewTarget.role).label} />
-              <FieldBox label="身分證號" value={viewTarget.national_id} />
-              <FieldBox label="聯絡電話" value={formatPhone(viewTarget.phone)} />
-            </div>
-            <div className="grid grid-cols-[4.25rem_5.25rem_1fr] gap-1.5">
-              <FieldBox label="銀行代碼" value={viewTarget.bank_code} />
-              <FieldBox label="分行代碼" value={viewTarget.bank_branch} />
-              <FieldBox label="薪轉帳號" value={formatBankAcc(viewTarget.bank_account)} />
-            </div>
-            <div className="grid grid-cols-3 gap-1.5">
-              <FieldBox label="緊急聯絡人" value={viewTarget.emergency_name} />
-              <FieldBox label="關係" value={viewTarget.emergency_relation} />
-              <FieldBox label="聯絡電話" value={formatPhone(viewTarget.emergency_phone)} />
-            </div>
-          </div>
+          <ProfileCard
+            data={{
+              name: viewTarget.name,
+              email: viewTarget.email,
+              role: viewTarget.role,
+              jobTitle: viewTarget.job_title,
+              birthDate: viewTarget.birth_date,
+              nationalId: viewTarget.national_id,
+              phone: viewTarget.phone,
+              bankCode: viewTarget.bank_code,
+              bankBranch: viewTarget.bank_branch,
+              bankAccount: viewTarget.bank_account,
+              emergencyName: viewTarget.emergency_name,
+              emergencyRelation: viewTarget.emergency_relation,
+              emergencyPhone: viewTarget.emergency_phone,
+            }}
+          />
         ) : null}
       </Modal>
 
