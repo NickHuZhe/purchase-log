@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Button, Modal, MoneyText, NumberInput, RoArrow } from '../ui'
 import { getItemsForSupplier } from './catalog'
 
-const UNIT_OPTIONS = ['公斤', '台斤', '箱', '包', '罐', '片', '條']
+const UNIT_OPTIONS = ['公斤', '台斤', '箱', '籃', '包', '罐', '片', '條']
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 
 export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId, onClose, onAddItem, onUpdateItem, onToggleItemPaused, onMoveItem, onDeleteItem }) {
