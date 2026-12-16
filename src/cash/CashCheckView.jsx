@@ -3,14 +3,15 @@ import { supabase } from '../storage/supabase'
 import { Button, Modal, MoneyText, NumPad, WindowPanel } from '../ui'
 
 const SHIFTS = ['早上', '中午', '晚上']
-const GRID_FIELDS = [
+const EDIT_FIELDS = [
   ['revenue', '營業額'], ['uber', 'Uber Eats'],
   ['cash', '現金 Cash'], ['panda', 'Foodpanda'],
   ['line', 'Line Pay'], ['bank', '匯款'],
 ]
-const ENTER_ORDER = ['revenue', 'cash', 'line', 'uber', 'panda', 'bank']
+const ENTER_ORDER = ['cash', 'line', 'uber', 'panda', 'bank']
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 const sumShift = (s) => (!s ? 0 : round1((Number(s.cash) || 0) + (Number(s.line) || 0) + (Number(s.uber) || 0) + (Number(s.panda) || 0) + (Number(s.bank) || 0)))
+const calcRevenue = (s) => round1(sumShift(s) - 10000)
 const getEveningTotal = (shifts = {}) => sumShift(shifts['晚上'])
 
 function getLocalToday() {
@@ -29,10 +30,12 @@ function getDefaultVals(rec, shiftName) {
   const existing = rec?.shifts?.[shiftName]
   if (existing) {
     return {
-      revenue: String(existing.revenue ?? 0), cash: String(existing.cash ?? 0),
-      line: String(existing.line ?? 0), uber: String(existing.uber ?? 0),
-      panda: String(existing.panda ?? 0), bank: String(existing.bank ?? 0),
-      bankContact: existing.bankContact || existing.note || '', bankAddress: existing.bankAddress || '',
+      cash: String(existing.cash ?? 0), line: String(existing.line ?? 0),
+      uber: String(existing.uber ?? 0), panda: String(existing.panda ?? 0),
+      bank: String(existing.bank ?? 0),
+      bankName: existing.bankName || existing.bankContact || existing.note || '',
+      bankPhone: existing.bankPhone || '',
+      bankAddress: existing.bankAddress || '',
     }
   }
   const idx = SHIFTS.indexOf(shiftName)
@@ -40,14 +43,14 @@ function getDefaultVals(rec, shiftName) {
     const prev = rec?.shifts?.[SHIFTS[i]]
     if (prev) {
       return {
-        revenue: String(prev.revenue ?? 0), cash: String(prev.cash ?? 0),
-        line: String(prev.line ?? 0), uber: String(prev.uber ?? 0),
-        panda: String(prev.panda ?? 0), bank: String(prev.bank ?? 0),
-        bankContact: prev.bankContact || '', bankAddress: prev.bankAddress || '',
+        cash: String(prev.cash ?? 0), line: String(prev.line ?? 0),
+        uber: String(prev.uber ?? 0), panda: String(prev.panda ?? 0),
+        bank: String(prev.bank ?? 0),
+        bankName: prev.bankName || '', bankPhone: prev.bankPhone || '', bankAddress: prev.bankAddress || '',
       }
     }
   }
-  return { revenue: '0', cash: '10000', line: '0', uber: '0', panda: '0', bank: '0', bankContact: '', bankAddress: '' }
+  return { cash: '10000', line: '0', uber: '0', panda: '0', bank: '0', bankName: '', bankPhone: '', bankAddress: '' }
 }
 
 export function CashCheckView({ user, perms = {} }) {
@@ -58,11 +61,11 @@ export function CashCheckView({ user, perms = {} }) {
   const [activeShift, setActiveShift] = useState('早上')
   const [editingShift, setEditingShift] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
-  const [vals, setVals] = useState({ revenue: '0', cash: '10000', line: '0', uber: '0', panda: '0', bank: '0', bankContact: '', bankAddress: '' })
-  const [activeField, setActiveField] = useState('revenue')
+  const [vals, setVals] = useState({ cash: '10000', line: '0', uber: '0', panda: '0', bank: '0', bankName: '', bankPhone: '', bankAddress: '' })
+  const [activeField, setActiveField] = useState('cash')
   const [freshField, setFreshField] = useState(true)
   const [err, setErr] = useState('')
-  const contactRef = useRef(null)
+  const nameRef = useRef(null)
 
   useEffect(() => {
     if (!supabase) return setLoading(false)
@@ -78,12 +81,12 @@ export function CashCheckView({ user, perms = {} }) {
     const targetRec = rec || { id: '', check_date: today, shifts: {} }
     const s = preferredShift || SHIFTS.find((k) => !targetRec?.shifts?.[k]) || '早上'
     setActiveRec(targetRec); setActiveShift(s); setEditingShift(false); setErr('')
-    setActiveField('revenue'); setFreshField(true); setVals(getDefaultVals(targetRec, s))
+    setActiveField('cash'); setFreshField(true); setVals(getDefaultVals(targetRec, s))
   }
 
   function switchShift(s) {
     setActiveShift(s); setEditingShift(false); setErr('')
-    setActiveField('revenue'); setFreshField(true); setVals(getDefaultVals(activeRec, s))
+    setActiveField('cash'); setFreshField(true); setVals(getDefaultVals(activeRec, s))
   }
 
   function handlePadKey(k) {
@@ -93,7 +96,7 @@ export function CashCheckView({ user, perms = {} }) {
         setActiveField(ENTER_ORDER[idx + 1])
         setFreshField(true)
       } else if (round1(vals.bank) > 0) {
-        contactRef.current?.focus()
+        nameRef.current?.focus()
       }
       return
     }
@@ -114,9 +117,13 @@ export function CashCheckView({ user, perms = {} }) {
     if (!activeRec?.id && today !== getLocalToday()) return setErr('僅限新增當日盤點')
 
     const hasBank = round1(vals.bank) > 0
-    if (hasBank && !vals.bankContact.trim()) return setErr('請填寫匯款資訊的姓名 / 電話')
+    if (hasBank) {
+      if (!vals.bankName.trim()) return setErr('請填寫匯款資訊的姓名')
+      if (!vals.bankPhone.trim()) return setErr('請填寫匯款資訊的電話')
+      if (!vals.bankAddress.trim()) return setErr('請填寫匯款資訊的地址')
+    }
 
-    const currentTotal = round1(round1(vals.cash) + round1(vals.line) + round1(vals.uber) + round1(vals.panda) + round1(vals.bank))
+    const currentTotal = sumShift(vals)
     const idx = SHIFTS.indexOf(activeShift)
     for (let i = 0; i < idx; i++) {
       const prevShift = SHIFTS[i]
@@ -134,9 +141,10 @@ export function CashCheckView({ user, perms = {} }) {
     }
 
     const shiftData = {
-      revenue: round1(vals.revenue), cash: round1(vals.cash), line: round1(vals.line),
+      revenue: calcRevenue(vals), cash: round1(vals.cash), line: round1(vals.line),
       uber: round1(vals.uber), panda: round1(vals.panda), bank: round1(vals.bank),
-      bankContact: hasBank ? vals.bankContact.trim() : '',
+      bankName: hasBank ? vals.bankName.trim() : '',
+      bankPhone: hasBank ? vals.bankPhone.trim() : '',
       bankAddress: hasBank ? vals.bankAddress.trim() : '',
       recorderId: user?.id || '', recorderName: user?.name || '同仁',
     }
@@ -168,6 +176,7 @@ export function CashCheckView({ user, perms = {} }) {
   const isSelfCurrent = Boolean(currentShiftData && ((currentShiftData.recorderId && currentShiftData.recorderId === user?.id) || (user?.name && currentShiftData.recorderName === user.name)))
   const canEditCurrent = Boolean(perms.cashEdit || (isSelfCurrent && isWithin3Days(activeRec?.check_date)))
   const showBankDetail = round1(vals.bank) > 0
+  const autoRev = calcRevenue(vals)
 
   return (
     <WindowPanel title="現金盤點" right={<Button type="button" onClick={() => openDayModal(todayRec)} className="px-2.5">{todayRec ? '今日盤點' : '新增今日盤點'}</Button>}>
@@ -205,37 +214,46 @@ export function CashCheckView({ user, perms = {} }) {
             {showForm ? (
               <form onSubmit={handleSaveShift} className="space-y-2">
                 <div className="grid grid-cols-2 gap-1.5">
-                  {GRID_FIELDS.map(([k, label]) => (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => { setActiveField(k); setFreshField(true) }}
-                      className={`flex h-9 w-full items-center justify-between gap-1 rounded-[2px] border px-2 text-xs ${activeField === k ? 'border-[#2b3f66] bg-[#eef3fc] ring-1 ring-[#3f5a8c]' : 'border-[#8d9cb8] bg-[#f8faff]'}`}
-                    >
-                      <span className="shrink-0 font-medium text-[#1f2b40]">{label}</span>
-                      <span className="truncate font-semibold tabular-nums text-[#1f2b40]">{vals[k] || '0'}</span>
-                    </button>
-                  ))}
+                  {EDIT_FIELDS.map(([k, label]) => {
+                    if (k === 'revenue') {
+                      return (
+                        <div key={k} className="flex h-9 w-full items-center justify-between gap-1 rounded-[2px] border border-[#8d9cb8] bg-stone-100/80 px-2 text-xs">
+                          <span className="shrink-0 font-medium text-stone-500">{label}</span>
+                          <span className="truncate font-semibold tabular-nums text-[#1f2b40]">{autoRev}</span>
+                        </div>
+                      )
+                    }
+                    return (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => { setActiveField(k); setFreshField(true) }}
+                        className={`flex h-9 w-full items-center justify-between gap-1 rounded-[2px] border px-2 text-xs ${activeField === k ? 'border-[#2b3f66] bg-[#eef3fc] ring-1 ring-[#3f5a8c]' : 'border-[#8d9cb8] bg-[#f8faff]'}`}
+                      >
+                        <span className="shrink-0 font-medium text-[#1f2b40]">{label}</span>
+                        <span className="truncate font-semibold tabular-nums text-[#1f2b40]">{vals[k] || '0'}</span>
+                      </button>
+                    )
+                  })}
                 </div>
 
                 {showBankDetail ? (
-                  <div className="space-y-1.5 rounded-[2px] border border-[#8d9cb8] bg-[#eef3fc]/60 p-2">
-                    <p className="text-[11px] font-semibold text-[#1f2b40]">匯款資訊</p>
-                    <input
-                      ref={contactRef}
-                      type="text"
-                      value={vals.bankContact}
-                      onChange={(e) => setVals((p) => ({ ...p, bankContact: e.target.value }))}
-                      placeholder="姓名 / 電話"
-                      className="h-8 w-full rounded-[2px] border border-[#6f82a3] bg-white px-2 text-xs text-[#1f2b40]"
-                    />
-                    <input
-                      type="text"
-                      value={vals.bankAddress}
-                      onChange={(e) => setVals((p) => ({ ...p, bankAddress: e.target.value }))}
-                      placeholder="地址："
-                      className="h-8 w-full rounded-[2px] border border-[#6f82a3] bg-white px-2 text-xs text-[#1f2b40]"
-                    />
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-semibold text-[#1f2b40]">匯款資訊（必填）</p>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <div className="flex h-9 items-center gap-1.5 rounded-[2px] border border-[#8d9cb8] bg-[#f8faff] px-2 text-xs">
+                        <span className="shrink-0 font-medium text-[#1f2b40]">姓名</span>
+                        <input ref={nameRef} type="text" value={vals.bankName} onChange={(e) => setVals((p) => ({ ...p, bankName: e.target.value }))} placeholder="必填" className="min-w-0 flex-1 bg-transparent text-right font-semibold text-[#1f2b40] focus:outline-none" />
+                      </div>
+                      <div className="flex h-9 items-center gap-1.5 rounded-[2px] border border-[#8d9cb8] bg-[#f8faff] px-2 text-xs">
+                        <span className="shrink-0 font-medium text-[#1f2b40]">電話</span>
+                        <input type="tel" value={vals.bankPhone} onChange={(e) => setVals((p) => ({ ...p, bankPhone: e.target.value }))} placeholder="必填" className="min-w-0 flex-1 bg-transparent text-right font-semibold tabular-nums text-[#1f2b40] focus:outline-none" />
+                      </div>
+                    </div>
+                    <div className="flex h-9 items-center gap-1.5 rounded-[2px] border border-[#8d9cb8] bg-[#f8faff] px-2 text-xs">
+                      <span className="shrink-0 font-medium text-[#1f2b40]">地址</span>
+                      <input type="text" value={vals.bankAddress} onChange={(e) => setVals((p) => ({ ...p, bankAddress: e.target.value }))} placeholder="必填" className="min-w-0 flex-1 bg-transparent text-right font-semibold text-[#1f2b40] focus:outline-none" />
+                    </div>
                   </div>
                 ) : null}
 
@@ -249,18 +267,30 @@ export function CashCheckView({ user, perms = {} }) {
             ) : (
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-1.5">
-                  {GRID_FIELDS.map(([k, label]) => (
+                  {EDIT_FIELDS.map(([k, label]) => (
                     <div key={k} className="flex items-center justify-between gap-1 rounded-[2px] border border-stone-200 bg-stone-50 px-2 py-1.5 text-xs">
                       <span className="shrink-0 text-stone-500">{label}</span>
-                      <MoneyText amount={currentShiftData[k] || 0} className="font-semibold text-stone-900" />
+                      <MoneyText amount={k === 'revenue' ? calcRevenue(currentShiftData) : (currentShiftData[k] || 0)} className="font-semibold text-stone-900" />
                     </div>
                   ))}
                 </div>
-                {round1(currentShiftData.bank) > 0 && (currentShiftData.bankContact || currentShiftData.bankAddress || currentShiftData.note) ? (
-                  <div className="space-y-0.5 rounded-[2px] border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs text-stone-600">
-                    <p className="font-semibold text-[#1f2b40]">匯款資訊</p>
-                    {currentShiftData.bankContact || currentShiftData.note ? <p>姓名 / 電話：{currentShiftData.bankContact || currentShiftData.note}</p> : null}
-                    {currentShiftData.bankAddress ? <p>地址：{currentShiftData.bankAddress}</p> : null}
+                {round1(currentShiftData.bank) > 0 && (currentShiftData.bankName || currentShiftData.bankPhone || currentShiftData.bankAddress || currentShiftData.bankContact || currentShiftData.note) ? (
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-semibold text-[#1f2b40]">匯款資訊</p>
+                    <div className="grid grid-cols-2 gap-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-1 rounded-[2px] border border-stone-200 bg-stone-50 px-2 py-1.5">
+                        <span className="shrink-0 text-stone-500">姓名</span>
+                        <span className="truncate font-semibold text-stone-900">{currentShiftData.bankName || currentShiftData.bankContact || currentShiftData.note || '未填'}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-1 rounded-[2px] border border-stone-200 bg-stone-50 px-2 py-1.5">
+                        <span className="shrink-0 text-stone-500">電話</span>
+                        <span className="truncate font-semibold tabular-nums text-stone-900">{currentShiftData.bankPhone || '未填'}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-1 rounded-[2px] border border-stone-200 bg-stone-50 px-2 py-1.5 text-xs">
+                      <span className="shrink-0 text-stone-500">地址</span>
+                      <span className="truncate font-semibold text-stone-900">{currentShiftData.bankAddress || '未填'}</span>
+                    </div>
                   </div>
                 ) : null}
                 <div className="flex items-baseline justify-between border-t border-stone-200 pt-1.5">
@@ -270,7 +300,6 @@ export function CashCheckView({ user, perms = {} }) {
                 {canEditCurrent ? <Button type="button" variant="secondary" onClick={() => setEditingShift(true)} className="w-full">編輯</Button> : null}
               </div>
             )}
-
 
             <div className="flex items-center justify-between border-t border-stone-200 pt-2">
               <span className="text-xs font-medium text-stone-500">當日最終盤點總額（晚上）</span>
