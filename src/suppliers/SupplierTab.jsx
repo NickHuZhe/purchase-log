@@ -124,13 +124,13 @@ export function SupplierTab({
           const count = getItemsForSupplier(items, s.id).length
           const expanded = expandedId === s.id
           return (
-            <li key={s.id} className="py-1.5 first:pt-0">
+            <li key={s.id} className="space-y-1 py-0.5 first:pt-0">
               <div className="flex min-h-11 items-center justify-between gap-2">
                 <button
                   type="button"
                   aria-expanded={expanded}
                   onClick={() => setExpandedId(expanded ? "" : s.id)}
-                  className={`flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-[2px] px-1 text-left text-sm active:bg-[#eef3fc] ${s.paused ? "opacity-50" : ""}`}
+                  className={`flex min-h-7 min-w-0 flex-1 items-center gap-1.5 rounded-[2px] px-1 text-left text-sm active:bg-[#eef3fc] ${s.paused ? "opacity-50" : ""}`}
                 >
                   <span className="truncate font-medium text-stone-900">
                     {s.name}{s.paused ? "（已暫停）" : ""}
