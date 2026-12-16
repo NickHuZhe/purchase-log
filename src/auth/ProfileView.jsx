@@ -26,7 +26,7 @@ const SlimeAvatar = () => (
 )
 
 const FieldBox = ({ label, value }) => (
-  <div className="min-w-0 rounded-[2px] border border-stone-200 bg-stone-50/80 px-2 py-1.5">
+  <div className="min-w-0 rounded-[2px] border border-stone-200 bg-stone-50/80 px-1.5 py-1.5">
     <p className="text-[11px] text-stone-500">{label}</p>
     <p className="truncate text-sm font-medium tabular-nums text-[#1f2b40]">{value || '未填寫'}</p>
   </div>
@@ -266,7 +266,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
           <div className="grid grid-cols-2 gap-2">
             <input type="text" maxLength={4} value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="王小明" className="h-9 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-sm text-[#1f2b40]" />
             <div>
-              <select value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="h-9 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-1.5 text-[13px] tabular-nums text-[#1f2b40]">
+              <select value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="h-9 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-1 text-[11px] tabular-nums tracking-tighter text-[#1f2b40]">
                 {ROLES.filter((r) => r.label === '兼職 PT' || r.label === '正職 CS').map((r) => <option key={r.label} value={r.label}>{r.label}</option>)}
               </select>
               <p className="mt-0.5 px-0.5 text-[10px] text-stone-400">{getRoleMeta(newTitle).en}</p>
