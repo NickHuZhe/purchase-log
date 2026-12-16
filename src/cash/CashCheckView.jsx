@@ -5,6 +5,12 @@ import { Button, Modal, MoneyText, NumPad, RoAddButton, WindowPanel } from '../u
 const SHIFTS = ['早上', '中午', '晚上']
 const FIELDS = [['cash', '收銀機現金'], ['line', 'Line Pay'], ['uber', 'Uber Eats'], ['panda', 'Foodpanda'], ['bank', '匯款金額']]
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
+function isWithin3Days(dateStr) {
+  if (!dateStr) return false
+  const t = new Date(`${dateStr}T00:00:00`).getTime()
+  if (Number.isNaN(t)) return false
+  return (Date.now() - t) <= 3 * 24 * 60 * 60 * 1000
+}
 const sumShift = (s) => (!s ? 0 : round1((Number(s.cash) || 0) + (Number(s.line) || 0) + (Number(s.uber) || 0) + (Number(s.panda) || 0) + (Number(s.bank) || 0)))
 const getEveningTotal = (shifts = {}) => sumShift(shifts['晚上'])
 
@@ -76,7 +82,9 @@ export function CashCheckView({ user, perms = {} }) {
   async function handleSaveShift(e) {
     e.preventDefault(); setErr('')
     const isNewEntry = !activeRec?.shifts?.[activeShift]
-    if (!isNewEntry && !perms.cashEdit) return setErr('此時段已驗證完成，需店長權限才能修改')
+    const isSelfShift = Boolean(currentShiftData && ((currentShiftData.recorderId && currentShiftData.recorderId === user?.id) || (user?.name && currentShiftData.recorderName === user.name)))
+    const canEditThisShift = Boolean(perms.cashEdit || (isSelfShift && isWithin3Days(activeRec?.check_date)))
+    if (!isNewEntry && !canEditThisShift) return setErr('此時段已驗證完成，需店長權限才能修改')
     if (!activeRec?.id && today !== getLocalToday()) return setErr('僅限新增當日盤點')
 
     const currentTotal = round1(round1(vals.cash) + round1(vals.line) + round1(vals.uber) + round1(vals.panda) + round1(vals.bank))
@@ -96,7 +104,7 @@ export function CashCheckView({ user, perms = {} }) {
       }
     }
 
-    const shiftData = { cash: round1(vals.cash), line: round1(vals.line), uber: round1(vals.uber), panda: round1(vals.panda), bank: round1(vals.bank), note: vals.note.trim(), recorderName: user?.name || '同仁' }
+    const shiftData = { cash: round1(vals.cash), line: round1(vals.line), uber: round1(vals.uber), panda: round1(vals.panda), bank: round1(vals.bank), note: vals.note.trim(), recorderId: user?.id || '', recorderName: user?.name || '同仁' }
     const nextShifts = { ...(activeRec?.shifts || {}), [activeShift]: shiftData }
 
     if (!activeRec?.id) {
@@ -186,7 +194,11 @@ export function CashCheckView({ user, perms = {} }) {
                   <span className="text-xs text-stone-500">{activeShift}盤點人：{currentShiftData.recorderName}</span>
                   <MoneyText amount={sumShift(currentShiftData)} className="text-base font-semibold text-stone-900" />
                 </div>
-                {perms.cashEdit ? <Button type="button" variant="secondary" onClick={() => setEditingShift(true)} className="w-full">編輯</Button> : null}
+                {(() => {
+    const isSelfShift = Boolean(currentShiftData && ((currentShiftData.recorderId && currentShiftData.recorderId === user?.id) || (user?.name && currentShiftData.recorderName === user.name)))
+    const canEditThisShift = Boolean(perms.cashEdit || (isSelfShift && isWithin3Days(activeRec?.check_date)))
+    return canEditThisShift ? <Button type="button" variant="secondary" onClick={() => setEditingShift(true)} className="w-full">編輯</Button> : null
+  })()}
               </div>
             )}
 

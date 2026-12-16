@@ -323,6 +323,7 @@ export default function App() {
         ) : (
           <div className="space-y-4">
             <OrderList
+              user={user}
               perms={perms}
               rows={rows}
               onUpdateEntry={handleUpdateEntry}

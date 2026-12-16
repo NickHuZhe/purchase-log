@@ -51,7 +51,7 @@ function groupRows(rows) {
   return Array.from(map.values())
 }
 
-export function OrderList({ perms = {}, rows, onUpdateEntry, onDeleteEntry, entryForm }) {
+export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry, entryForm }) {
   const [entryOpen, setEntryOpen] = useState(false)
   const today = getLocalToday()
   const [dateFrom, setDateFrom] = useState(today)
@@ -169,7 +169,9 @@ export function OrderList({ perms = {}, rows, onUpdateEntry, onDeleteEntry, entr
                   {rowOpen ? (
                     (() => {
                       const limit = Number(perms.orderEditDays ?? 7)
-                      const locked = isOverDays(row.date, limit)
+                      const isSelf = Boolean(user?.name && row.recorderName === user.name)
+                      const selfCanEdit = isSelf && !isOverDays(row.date, 3)
+                      const locked = isOverDays(row.date, limit) && !selfCanEdit
                       const canEdit = !locked
                       const canDel = Boolean(perms.orderDel)
                       if (!canEdit && !canDel) {
