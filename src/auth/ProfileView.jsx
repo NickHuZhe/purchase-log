@@ -166,7 +166,12 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
             <div className="grid grid-cols-[1fr_6.5rem] gap-2.5">
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2"><EditInput label="中文姓名" value={form.name} onChange={setF('name')} maxLength={4} placeholder="王小明" /><EditInput label="員工編號" value={staffCode} readOnly /></div>
-                <div className="grid grid-cols-2 gap-2"><EditInput label="出生日期" value={form.birthDate} onChange={(v) => setF('birthDate')(formatRoc7(v))} maxLength={9} placeholder="xxx/xx/xx" /><EditInput label="職務稱號" value={form.jobTitle} onChange={setF('jobTitle')} placeholder="例 正職夥伴" /></div>
+                <div className="grid grid-cols-2 gap-2"><EditInput label="出生日期" value={form.birthDate} onChange={(v) => setF('birthDate')(formatRoc7(v))} maxLength={9} placeholder="xxx/xx/xx" /><div className="min-w-0">
+                    <label className="mb-0.5 block text-[11px] text-stone-500">職務稱號</label>
+                    <select value={form.jobTitle || getRoleMeta(form.jobTitle, user?.role).label} onChange={(e) => setF('jobTitle')(e.target.value)} className="h-9 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-1.5 text-sm text-[#1f2b40]">
+                      {ROLES.map((r) => <option key={r.label} value={r.label}>{r.label}</option>)}
+                    </select>
+                  </div></div>
                 <div className="grid grid-cols-2 gap-2"><EditInput label="身分證號" value={form.nationalId} onChange={(v) => setF('nationalId')(v.toUpperCase())} maxLength={10} placeholder="A123456789" /><EditInput label="聯絡電話" value={form.phone} onChange={(v) => setF('phone')(v.replace(/\D/g, '').slice(0, 10))} maxLength={10} placeholder="0912345678" /></div>
               </div>
               <SlimeAvatar />
@@ -259,31 +264,14 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
     const m = getRoleMeta(s.job_title, s.role)
     const openEdit = editingStaffId === s.id
     return (
-      <li key={s.id} className="py-2 text-sm">
-        <button type="button" onClick={() => setEditingStaffId(openEdit ? '' : s.id)} className="flex w-full items-center gap-2.5 text-left">
-          <span className="shrink-0 font-mono text-xs text-stone-500">{s.email?.replace(/@store\.(local|app)$/, '')}</span>
-          <span className="font-semibold text-stone-900">{s.name}</span>
-          <div className="ml-auto shrink-0 text-right">
-            <p className="text-xs font-medium text-[#1f2b40]">{s.job_title || m.label}</p>
-            <p className="text-[10px] leading-tight text-stone-400">{m.en}</p>
-          </div>
-        </button>
-        {openEdit ? (
-          <div className="mt-2 flex items-center justify-between gap-2 rounded-[2px] bg-stone-50 p-2">
-            <span className="text-[11px] text-stone-500">{m.en}</span>
-            <select
-              value={s.job_title || m.label}
-              onChange={(e) => {
-                const picked = getRoleMeta(e.target.value, s.role)
-                handleStaffUpdate(s.id, { job_title: picked.label, role: picked.sys })
-              }}
-              className="h-8 rounded-[2px] border border-[#8d9cb8] bg-white px-2 text-xs text-[#1f2b40]"
-            >
-              {ROLES.map((r) => <option key={r.label} value={r.label}>{r.label}</option>)}
-            </select>
-          </div>
-        ) : null}
-      </li>
+      <li key={s.id} className="flex items-center gap-2.5 py-2.5 text-sm">
+                  <span className="shrink-0 font-mono text-xs text-stone-500">{s.email?.replace(/@store\.(local|app)$/, '')}</span>
+                  <span className="font-semibold text-stone-900">{s.name}</span>
+                  <div className="ml-auto shrink-0 text-right">
+                    <p className="text-xs font-medium text-[#1f2b40]">{s.job_title || m.label}</p>
+                    <p className="text-[10px] leading-tight text-stone-400">{m.en}</p>
+                  </div>
+                </li>
     )
   })}
             </ul>
