@@ -116,7 +116,8 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
     const temp = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
     const { data, error } = await temp.auth.signUp({ email, password: newPwd, options: { data: { display_name: cleanName } } })
     if (error || !data?.user) return setErr('建立失敗：' + (error?.message || '請確認已關閉信箱驗證'))
-    const meta = getRoleMeta(newTitle, 'staff')
+    const safeTitle = (newTitle === '兼職 PT' || newTitle === '正職 CS') ? newTitle : '兼職 PT'
+    const meta = getRoleMeta(safeTitle, 'staff')
     const row = { id: data.user.id, email, name: cleanName, role: meta.sys, job_title: meta.label, created_at: new Date().toISOString() }
     const { error: dbErr } = await supabase.from('staff_profiles').upsert(row)
     if (dbErr) return setErr('權限寫入失敗：' + dbErr.message)
@@ -235,7 +236,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             <input type="text" maxLength={4} value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="王小明" className="h-9 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-sm text-[#1f2b40]" />
             <div>
               <select value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="h-9 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-sm text-[#1f2b40]">
-                {ROLES.map((r) => <option key={r.label} value={r.label}>{r.label}</option>)}
+                {ROLES.filter((r) => r.label === '兼職 PT' || r.label === '正職 CS').map((r) => <option key={r.label} value={r.label}>{r.label}</option>)}
               </select>
               <p className="mt-0.5 px-0.5 text-[10px] text-stone-400">{getRoleMeta(newTitle).en}</p>
             </div>
