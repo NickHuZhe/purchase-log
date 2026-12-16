@@ -76,10 +76,10 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
       bankCode: user.bankCode || '', bankBranch: user.bankBranch || '', bankAccount: user.bankAccount || '',
       emergencyName: user.emergencyName || '', emergencyPhone: user.emergencyPhone || '', emergencyRelation: user.emergencyRelation || '',
     })
-    if (canManageStaff && supabase) {
+    if ((canAddStaff || canManageRole) && supabase) {
       supabase.from('staff_profiles').select('*').order('created_at').then(({ data }) => { if (data) setStaffList(data) })
     }
-  }, [open, user, canManageStaff])
+  }, [open, user, (canAddStaff || canManageRole)])
 
   async function handleSaveProfile(e) {
     e.preventDefault(); setErr('')
