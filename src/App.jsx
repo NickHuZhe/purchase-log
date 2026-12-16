@@ -71,7 +71,8 @@ export default function App() {
 
   async function handleLogin({ account, password }) {
     if (!supabase) return { ok: false, message: "尚未設定雲端連線" }
-    const email = account.includes("@") ? account : `${account}@store.local`
+    const isLegacy = account === "7777777" || account === "aaaaaa"
+    const email = account.includes("@") ? account : `${account}@store.${isLegacy ? "local" : "app"}`
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) return { ok: false, message: "帳號或密碼輸入錯誤，請重新確認" }
     const u = data.user
@@ -298,10 +299,10 @@ export default function App() {
         {showNotice ? (
           <NoticeView user={user} />
         ) : showCash ? (
-          <CashCheckView user={user} isOwner={(user?.role === 'owner' || user?.email === '7777777@store.local')} />
+          <CashCheckView user={user} isOwner={(user?.role === 'owner' || (user?.email === '7777777@store.local' || user?.email === '7777777@store.app'))} />
         ) : showSuppliers ? (
           <SupplierManager
-            isOwner={user?.role === 'owner' || user?.email === '7777777@store.local'}
+            isOwner={user?.role === 'owner' || (user?.email === '7777777@store.local' || user?.email === '7777777@store.app')}
             suppliers={store.suppliers}
             items={store.items}
             onAddSupplier={handleAddSupplier}

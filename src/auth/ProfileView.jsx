@@ -56,8 +56,8 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
   const [newRole, setNewRole] = useState('staff')
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
-  const isOwner = user?.role === 'owner' || user?.email === '7777777@store.local'
-  const staffCode = (user?.email || '').replace('@store.local', '')
+  const isOwner = user?.role === 'owner' || (user?.email === '7777777@store.local' || user?.email === '7777777@store.app')
+  const staffCode = (user?.email || '').replace(/@store\.(local|app)$/, '')
 
   useEffect(() => {
     if (!open || !user) return
@@ -104,7 +104,7 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
     const cleanAcc = newAcc.trim(), cleanName = newName.trim()
     if (!/^[\u4e00-\u9fa5]{2,4}$/.test(cleanName)) return setErr('同仁中文姓名僅限 2～4 個中文字')
     if (!cleanAcc || newPwd.length < 6) return setErr('請輸入員工編號（帳號）與至少 6 碼密碼')
-    const email = cleanAcc.includes('@') ? cleanAcc : `${cleanAcc}@store.local`
+    const email = cleanAcc.includes('@') ? cleanAcc : `${cleanAcc}@store.app`
     const temp = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
     const { data, error } = await temp.auth.signUp({ email, password: newPwd, options: { data: { display_name: cleanName } } })
     if (error || !data?.user) return setErr('建立失敗：' + (error?.message || '請確認已關閉信箱驗證'))
@@ -237,7 +237,7 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-stone-900">{s.name}</p>
-                      <p className="truncate text-[11px] text-stone-400">員工編號：{s.email?.replace('@store.local', '')}</p>
+                      <p className="truncate text-[11px] text-stone-400">員工編號：{s.email?.replace(/@store\.(local|app)$/, '')}</p>
                     </div>
                     <select value={s.role} onChange={(e) => handleStaffUpdate(s.id, { role: e.target.value })} className="h-8 rounded-[2px] border border-[#8d9cb8] bg-[#f8faff] px-1.5 text-xs text-[#1f2b40]">
                       <option value="staff">店內同仁</option>
