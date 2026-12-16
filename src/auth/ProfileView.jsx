@@ -293,46 +293,54 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
               if (error) setErr('儲存失敗：' + error.message)
               else setMsg(`已更新「${controlRole}」權限`)
             }
-            const SWITCHES = [
-              ['noticeWrite', '店內公告：新增 / 編輯'],
-              ['noticeDel', '店內公告：刪除'],
-              ['supplierWrite', '廠商與品項：新增 / 編輯 / 排序'],
-              ['supplierDel', '廠商與品項：刪除'],
-              ['orderDel', '進貨紀錄：刪除'],
-              ['cashEdit', '現金盤點：編輯已送出時段'],
-              ['cashDel', '現金盤點：刪除整日盤點'],
-              ['staffManage', '人事管理：新增同仁與職稱'],
-            ]
+            const btnCls = (on) => `h-7 rounded-[2px] border px-2 text-xs font-medium transition-colors ${on ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-stone-300 bg-white text-stone-400"}`
             return (
-              <div className="space-y-2 rounded-[2px] border border-stone-200 bg-stone-50 p-2.5">
-                {SWITCHES.map(([k, label]) => {
-                  const on = Boolean(curPerms[k])
-                  return (
-                    <div key={k} className="flex items-center justify-between gap-2 border-b border-stone-100 pb-1.5 last:border-b-0 last:pb-0">
-                      <span className="font-medium text-[#1f2b40]">{label}</span>
-                      <button
-                        type="button"
-                        onClick={() => togglePerm(k, !on)}
-                        className={`h-7 w-20 shrink-0 rounded-[2px] border font-semibold ${on ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-stone-300 bg-white text-stone-400"}`}
-                      >
-                        {on ? "允許" : "禁止"}
-                      </button>
-                    </div>
-                  )
-                })}
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <span className="font-medium text-[#1f2b40]">進貨紀錄：可編輯天數</span>
-                  <select
-                    value={Number(curPerms.orderEditDays ?? 7)}
-                    onChange={(e) => togglePerm('orderEditDays', Number(e.target.value))}
-                    className="h-7 w-20 rounded-[2px] border border-[#8d9cb8] bg-white px-1.5 text-xs text-[#1f2b40]"
-                  >
-                    <option value={0}>禁止編輯</option>
-                    <option value={3}>3 日內</option>
-                    <option value={7}>7 日內</option>
-                    <option value={14}>14 日內</option>
-                    <option value={9999}>不限天數</option>
-                  </select>
+              <div className="divide-y divide-stone-200 rounded-[2px] border border-stone-200 bg-stone-50 px-2.5">
+                <div className="flex items-center justify-between gap-2 py-2">
+                  <span className="font-semibold text-[#1f2b40]">店內公告</span>
+                  <div className="flex items-center gap-1.5">
+                    <button type="button" onClick={() => togglePerm('noticeWrite', !curPerms.noticeWrite)} className={btnCls(curPerms.noticeWrite)}>新增 / 編輯</button>
+                    <button type="button" onClick={() => togglePerm('noticeDel', !curPerms.noticeDel)} className={btnCls(curPerms.noticeDel)}>刪除</button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 py-2">
+                  <span className="font-semibold text-[#1f2b40]">廠商與品項</span>
+                  <div className="flex items-center gap-1.5">
+                    <button type="button" onClick={() => togglePerm('supplierWrite', !curPerms.supplierWrite)} className={btnCls(curPerms.supplierWrite)}>管理</button>
+                    <button type="button" onClick={() => togglePerm('supplierDel', !curPerms.supplierDel)} className={btnCls(curPerms.supplierDel)}>刪除</button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 py-2">
+                  <span className="font-semibold text-[#1f2b40]">進貨紀錄</span>
+                  <div className="flex items-center gap-1.5">
+                    <select
+                      value={Number(curPerms.orderEditDays ?? 7)}
+                      onChange={(e) => togglePerm('orderEditDays', Number(e.target.value))}
+                      className="h-7 rounded-[2px] border border-[#8d9cb8] bg-white px-1.5 text-xs font-medium text-[#1f2b40]"
+                    >
+                      <option value={0}>禁止編輯</option>
+                      <option value={3}>3 日內編輯</option>
+                      <option value={7}>7 日內編輯</option>
+                      <option value={14}>14 日內編輯</option>
+                      <option value={9999}>不限天數</option>
+                    </select>
+                    <button type="button" onClick={() => togglePerm('orderDel', !curPerms.orderDel)} className={btnCls(curPerms.orderDel)}>刪除</button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 py-2">
+                  <span className="font-semibold text-[#1f2b40]">現金盤點</span>
+                  <div className="flex items-center gap-1.5">
+                    <button type="button" onClick={() => togglePerm('cashEdit', !curPerms.cashEdit)} className={btnCls(curPerms.cashEdit)}>編輯</button>
+                    <button type="button" onClick={() => togglePerm('cashDel', !curPerms.cashDel)} className={btnCls(curPerms.cashDel)}>刪除</button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 py-2">
+                  <span className="font-semibold text-[#1f2b40]">人事管理</span>
+                  <button type="button" onClick={() => togglePerm('staffManage', !curPerms.staffManage)} className={btnCls(curPerms.staffManage)}>新增同仁與職稱</button>
                 </div>
               </div>
             )
