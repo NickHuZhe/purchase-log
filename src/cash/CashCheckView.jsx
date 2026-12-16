@@ -3,7 +3,7 @@ import { supabase } from '../storage/supabase'
 import { Button, Modal, MoneyText, NumPad, RoAddButton, WindowPanel } from '../ui'
 
 const SHIFTS = ['早上', '中午', '晚上']
-const FIELDS = [['cash', '收銀機現金'], ['line', 'Line Pay'], ['uber', 'Uber Eats'], ['panda', 'Foodpanda'], ['bank', '匯款金額']]
+const FIELDS = [['revenue', '營業額'], ['cash', '收銀機現金'], ['line', 'Line Pay'], ['uber', 'Uber Eats'], ['panda', 'Foodpanda'], ['bank', '匯款金額']]
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 function isWithin3Days(dateStr) {
   if (!dateStr) return false
@@ -22,16 +22,16 @@ function getLocalToday() {
 function getDefaultVals(rec, shiftName) {
   const existing = rec?.shifts?.[shiftName]
   if (existing) {
-    return { cash: String(existing.cash ?? 0), line: String(existing.line ?? 0), uber: String(existing.uber ?? 0), panda: String(existing.panda ?? 0), bank: String(existing.bank ?? 0), note: existing.note || '' }
+    return { revenue: String(existing.revenue ?? 0), cash: String(existing.cash ?? 0), line: String(existing.line ?? 0), uber: String(existing.uber ?? 0), panda: String(existing.panda ?? 0), bank: String(existing.bank ?? 0), note: existing.note || '' }
   }
   const idx = SHIFTS.indexOf(shiftName)
   for (let i = idx - 1; i >= 0; i--) {
     const prev = rec?.shifts?.[SHIFTS[i]]
     if (prev) {
-      return { cash: String(prev.cash ?? 0), line: String(prev.line ?? 0), uber: String(prev.uber ?? 0), panda: String(prev.panda ?? 0), bank: String(prev.bank ?? 0), note: '' }
+      return { revenue: String(prev.revenue ?? 0), cash: String(prev.cash ?? 0), line: String(prev.line ?? 0), uber: String(prev.uber ?? 0), panda: String(prev.panda ?? 0), bank: String(prev.bank ?? 0), note: '' }
     }
   }
-  return { cash: '10000', line: '0', uber: '0', panda: '0', bank: '0', note: '' }
+  return { revenue: '0', cash: '10000', line: '0', uber: '0', panda: '0', bank: '0', note: '' }
 }
 
 export function CashCheckView({ user, perms = {} }) {
@@ -42,8 +42,8 @@ export function CashCheckView({ user, perms = {} }) {
   const [activeShift, setActiveShift] = useState('早上')
   const [editingShift, setEditingShift] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
-  const [vals, setVals] = useState({ cash: '10000', line: '0', uber: '0', panda: '0', bank: '0', note: '' })
-  const [activeField, setActiveField] = useState('cash')
+  const [vals, setVals] = useState({ revenue: '0', cash: '10000', line: '0', uber: '0', panda: '0', bank: '0', note: '' })
+  const [activeField, setActiveField] = useState('revenue')
   const [freshField, setFreshField] = useState(true)
   const [err, setErr] = useState('')
   const noteRef = useRef(null)
@@ -62,17 +62,17 @@ export function CashCheckView({ user, perms = {} }) {
     const targetRec = rec || { id: '', check_date: today, shifts: {} }
     const s = preferredShift || SHIFTS.find((k) => !targetRec?.shifts?.[k]) || '早上'
     setActiveRec(targetRec); setActiveShift(s); setEditingShift(false); setErr('')
-    setActiveField('cash'); setFreshField(true); setVals(getDefaultVals(targetRec, s))
+    setActiveField('revenue'); setFreshField(true); setVals(getDefaultVals(targetRec, s))
   }
 
   function switchShift(s) {
     setActiveShift(s); setEditingShift(false); setErr('')
-    setActiveField('cash'); setFreshField(true); setVals(getDefaultVals(activeRec, s))
+    setActiveField('revenue'); setFreshField(true); setVals(getDefaultVals(activeRec, s))
   }
 
   function handlePadKey(k) {
     if (k === 'Enter') {
-      const order = ['cash', 'line', 'uber', 'panda', 'bank']
+      const order = ['revenue', 'cash', 'line', 'uber', 'panda', 'bank']
       const idx = order.indexOf(activeField)
       if (idx >= 0 && idx < order.length - 1) {
         setActiveField(order[idx + 1])
@@ -115,7 +115,7 @@ export function CashCheckView({ user, perms = {} }) {
       }
     }
 
-    const shiftData = { cash: round1(vals.cash), line: round1(vals.line), uber: round1(vals.uber), panda: round1(vals.panda), bank: round1(vals.bank), note: vals.note.trim(), recorderId: user?.id || '', recorderName: user?.name || '同仁' }
+    const shiftData = { revenue: round1(vals.revenue), cash: round1(vals.cash), line: round1(vals.line), uber: round1(vals.uber), panda: round1(vals.panda), bank: round1(vals.bank), note: vals.note.trim(), recorderId: user?.id || '', recorderName: user?.name || '同仁' }
     const nextShifts = { ...(activeRec?.shifts || {}), [activeShift]: shiftData }
 
     if (!activeRec?.id) {
