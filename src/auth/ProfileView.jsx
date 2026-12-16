@@ -233,17 +233,10 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
           ) : (
             <ul className="divide-y divide-stone-100 rounded-[2px] border border-stone-200 bg-white px-2.5">
               {staffList.filter((s) => s.id !== user?.id && s.email !== '7777777@store.local').map((s) => (
-                <li key={s.id} className="space-y-1.5 py-2.5 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-stone-900">{s.name}</p>
-                      <p className="truncate text-[11px] text-stone-400">員工編號：{s.email?.replace(/@store\.(local|app)$/, '')}</p>
-                    </div>
-                    <select value={s.role} onChange={(e) => handleStaffUpdate(s.id, { role: e.target.value })} className="h-8 rounded-[2px] border border-[#8d9cb8] bg-[#f8faff] px-1.5 text-xs text-[#1f2b40]">
-                      <option value="staff">店內同仁</option>
-                      <option value="owner">店長</option>
-                    </select>
-                  </div>
+                <li key={s.id} className="flex items-center gap-2.5 py-2.5 text-sm">
+                  <span className="shrink-0 font-mono text-xs text-stone-500">{s.email?.replace(/@store\.(local|app)$/, '')}</span>
+                  <span className="font-semibold text-stone-900">{s.name}</span>
+                  <span className="ml-auto shrink-0 rounded-[2px] bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">{s.job_title || (s.role === 'owner' ? '店長 / 管理員' : '店內同仁')}</span>
                 </li>
               ))}
             </ul>
