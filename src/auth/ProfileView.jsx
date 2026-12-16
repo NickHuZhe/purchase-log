@@ -274,11 +274,11 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
               <button
                 key={r.label}
                 type="button"
-                onClick={() => setControlRole(r.label)}
-                className={`rounded-[2px] border px-1.5 py-1.5 text-center font-medium ${controlRole === r.label ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-[#8d9cb8] bg-[#f8faff] text-[#1f2b40]"}`}
+                onClick={() => { setControlRole(r.label); setMsg(''); setErr('') }}
+                className={`rounded-[2px] border px-1 py-1.5 text-center font-medium ${controlRole === r.label ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-[#8d9cb8] bg-[#f8faff] text-[#1f2b40]"}`}
               >
                 <p className="truncate">{r.label}</p>
-                <p className={`truncate text-[9px] ${controlRole === r.label ? "text-blue-100" : "text-stone-400"}`}>{r.en}</p>
+                <p className={`text-[8.5px] leading-tight tracking-tighter ${controlRole === r.label ? "text-blue-100" : "text-stone-400"}`}>{r.en}</p>
               </button>
             ))}
           </div>
@@ -313,7 +313,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                       <button
                         type="button"
                         onClick={() => togglePerm(k, !on)}
-                        className={`h-7 w-14 shrink-0 rounded-[2px] border font-semibold ${on ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-stone-300 bg-white text-stone-400"}`}
+                        className={`h-7 w-20 shrink-0 rounded-[2px] border font-semibold ${on ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-stone-300 bg-white text-stone-400"}`}
                       >
                         {on ? "允許" : "禁止"}
                       </button>
@@ -325,7 +325,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                   <select
                     value={Number(curPerms.orderEditDays ?? 7)}
                     onChange={(e) => togglePerm('orderEditDays', Number(e.target.value))}
-                    className="h-7 rounded-[2px] border border-[#8d9cb8] bg-white px-2 text-xs text-[#1f2b40]"
+                    className="h-7 w-20 rounded-[2px] border border-[#8d9cb8] bg-white px-1.5 text-xs text-[#1f2b40]"
                   >
                     <option value={0}>禁止編輯</option>
                     <option value={3}>3 日內</option>
