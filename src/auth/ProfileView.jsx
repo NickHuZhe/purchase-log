@@ -58,18 +58,22 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
   const [newPwd, setNewPwd] = useState('')
   const [newName, setNewName] = useState('')
   const [newTitle, setNewTitle] = useState('兼職 PT')
-  const [editingStaffId, setEditingStaffId] = useState('')
+  const [selectedStaffId, setSelectedStaffId] = useState('')
+  const [viewTarget, setViewTarget] = useState(null)
+  const [roleTarget, setRoleTarget] = useState(null)
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
   const canAddStaff = Boolean(perms.staffAdd)
   const canManageRole = Boolean(perms.staffRole)
+  const canViewStaff = Boolean(perms.staffView)
+  const canUnlockStaff = Boolean(perms.staffUnlock)
   const gmMode = isSuperGM(user)
   const profileLocked = !canManageRole && !gmMode && Boolean(user?.createdAt && (Date.now() - new Date(user.createdAt).getTime()) > 7 * 24 * 60 * 60 * 1000)
   const staffCode = (user?.email || '').replace(/@store\.(local|app)$/, '')
 
   useEffect(() => {
     if (!open || !user) return
-    setEditing(false); setAddStaffOpen(false); setRoleOpen(false); setControlOpen(false); setEditingStaffId(''); setMsg(''); setErr('')
+    setEditing(false); setAddStaffOpen(false); setRoleOpen(false); setControlOpen(false); setSelectedStaffId(''); setViewTarget(null); setRoleTarget(null); setMsg(''); setErr('')
     setForm({
       name: user.name || '', birthDate: user.birthDate || '', jobTitle: user.jobTitle || '',
       nationalId: user.nationalId || '', phone: user.phone || '',
@@ -123,6 +127,16 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
     if (dbErr) return setErr('權限寫入失敗：' + dbErr.message)
     setStaffList((prev) => [...prev, row])
     setNewAcc(''); setNewPwd(''); setNewName(''); setNewTitle('兼職 PT'); setMsg(`已新增同仁「${cleanName}」`)
+  }
+
+  async function handleReturnEdit(staff) {
+    if (!supabase || !staff) return
+    const nowIso = new Date().toISOString()
+    const { error } = await supabase.from('staff_profiles').update({ created_at: nowIso }).eq('id', staff.id)
+    if (error) return setErr('退回失敗：' + error.message)
+    setStaffList((prev) => prev.map((s) => (s.id === staff.id ? { ...s, created_at: nowIso } : s)))
+    setErr('')
+    setMsg(`已退回「${staff.name}」並重新開放 7 日編輯權限`)
   }
 
   async function handleStaffUpdate(targetId, patch) {
@@ -259,18 +273,28 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             <p className="text-sm text-stone-500">目前尚無其他同仁帳號，請點擊右上角 ＋ 新增</p>
           ) : (
             <ul className="divide-y divide-stone-100 rounded-[2px] border border-stone-200 bg-white px-2.5">
-              {staffList.filter((s) => s.id !== user?.id && s.email !== '7777777@store.local').map((s) => {
+              {staffList.filter((s) => s.id !== user?.id && s.email !== '7777777@store.local' && s.email !== '7777777@store.app').map((s) => {
     const m = getRoleMeta(s.job_title, s.role)
-    const openEdit = editingStaffId === s.id
+    const selected = selectedStaffId === s.id
+    const showActions = selected && (canViewStaff || canUnlockStaff || gmMode)
     return (
-      <li key={s.id} className="flex items-center gap-2.5 py-2.5 text-sm">
-                  <span className="shrink-0 font-mono text-xs text-stone-500">{s.email?.replace(/@store\.(local|app)$/, '')}</span>
-                  <span className="font-semibold text-stone-900">{s.name}</span>
-                  <div className="ml-auto shrink-0 text-right">
-                    <p className="text-xs font-medium text-[#1f2b40]">{s.job_title || m.label}</p>
-                    <p className="text-[10px] leading-tight text-stone-400">{m.en}</p>
-                  </div>
-                </li>
+      <li key={s.id} className="py-2 text-sm">
+        <button type="button" onClick={() => { setSelectedStaffId(selected ? '' : s.id); setMsg(''); setErr('') }} className="flex w-full items-center gap-2.5 text-left">
+          <span className="shrink-0 font-mono text-xs text-stone-500">{s.email?.replace(/@store\.(local|app)$/, '')}</span>
+          <span className="font-semibold text-stone-900">{s.name}</span>
+          <div className="ml-auto shrink-0 text-right">
+            <p className="text-xs font-medium text-[#1f2b40]">{s.job_title || m.label}</p>
+            <p className="text-[10px] leading-tight text-stone-400">{m.en}</p>
+          </div>
+        </button>
+        {showActions ? (
+          <div className={`mt-2 grid ${[canViewStaff, canUnlockStaff, gmMode].filter(Boolean).length === 3 ? "grid-cols-3" : [canViewStaff, canUnlockStaff, gmMode].filter(Boolean).length === 2 ? "grid-cols-2" : "grid-cols-1"} gap-1.5`}>
+            {canViewStaff ? <Button type="button" variant="secondary" onClick={() => setViewTarget(s)} className="!min-h-0 h-8 px-0 text-xs">查看</Button> : null}
+            {canUnlockStaff ? <Button type="button" variant="secondary" onClick={() => handleReturnEdit(s)} className="!min-h-0 h-8 px-0 text-xs">退回</Button> : null}
+            {gmMode ? <Button type="button" variant="secondary" onClick={() => setRoleTarget(s)} className="!min-h-0 h-8 px-0 text-xs">職位調整</Button> : null}
+          </div>
+        ) : null}
+      </li>
     )
   })}
             </ul>
@@ -355,11 +379,13 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 py-2">
-                  <span className="font-semibold text-[#1f2b40]">人事管理</span>
-                  <div className="flex items-center gap-1.5">
-                    <button type="button" onClick={() => togglePerm('staffAdd', !curPerms.staffAdd)} className={btnCls(curPerms.staffAdd)}>新增同仁</button>
-                    <button type="button" onClick={() => togglePerm('staffRole', !curPerms.staffRole)} className={btnCls(curPerms.staffRole)}>職稱與權限</button>
+                <div className="space-y-1.5 py-2">
+                  <span className="block font-semibold text-[#1f2b40]">人事管理</span>
+                  <div className="grid grid-cols-4 gap-1">
+                    <button type="button" onClick={() => togglePerm('staffAdd', !curPerms.staffAdd)} className={btnCls(curPerms.staffAdd) + " px-1"}>新增同仁</button>
+                    <button type="button" onClick={() => togglePerm('staffRole', !curPerms.staffRole)} className={btnCls(curPerms.staffRole) + " px-1"}>職稱權限</button>
+                    <button type="button" onClick={() => togglePerm('staffView', !curPerms.staffView)} className={btnCls(curPerms.staffView) + " px-1"}>查看</button>
+                    <button type="button" onClick={() => togglePerm('staffUnlock', !curPerms.staffUnlock)} className={btnCls(curPerms.staffUnlock) + " px-1"}>退回</button>
                   </div>
                 </div>
               </div>
@@ -368,6 +394,54 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
           {err ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-1.5 text-xs text-red-700">{err}</p> : null}
           {msg ? <p className="rounded-[2px] bg-emerald-50 px-3 py-1.5 text-xs text-emerald-800">{msg}</p> : null}
         </div>
+      </Modal>
+      <Modal open={Boolean(viewTarget)} title={viewTarget ? `${viewTarget.name} · 人事資料` : '人事資料'} onClose={() => setViewTarget(null)}>
+        {viewTarget ? (
+          <div className="space-y-2 text-xs">
+            <div className="grid grid-cols-2 gap-1.5">
+              <FieldBox label="中文姓名" value={viewTarget.name} />
+              <FieldBox label="員工編號" value={(viewTarget.email || '').replace(/@store\.(local|app)$/, '')} />
+              <FieldBox label="出生日期" value={viewTarget.birth_date} />
+              <FieldBox label="職務稱號" value={getRoleMeta(viewTarget.job_title, viewTarget.role).label} />
+              <FieldBox label="身分證號" value={viewTarget.national_id} />
+              <FieldBox label="聯絡電話" value={viewTarget.phone} />
+            </div>
+            <div className="grid grid-cols-[4.5rem_5.5rem_1fr] gap-1.5">
+              <FieldBox label="銀行代碼" value={viewTarget.bank_code} />
+              <FieldBox label="分行代碼" value={viewTarget.bank_branch} />
+              <FieldBox label="薪轉帳號" value={viewTarget.bank_account} />
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              <FieldBox label="緊急聯絡人" value={viewTarget.emergency_name} />
+              <FieldBox label="聯絡電話" value={viewTarget.emergency_phone} />
+              <FieldBox label="關係" value={viewTarget.emergency_relation} />
+            </div>
+          </div>
+        ) : null}
+      </Modal>
+
+      <Modal open={Boolean(roleTarget)} title={roleTarget ? `${roleTarget.name} · 職位調整` : '職位調整'} onClose={() => setRoleTarget(null)}>
+        {roleTarget ? (
+          <div className="space-y-1.5">
+            {ROLES.filter((r) => r.label !== 'GM').map((r) => {
+              const active = (roleTarget.job_title || getRoleMeta(roleTarget.job_title, roleTarget.role).label) === r.label
+              return (
+                <button
+                  key={r.label}
+                  type="button"
+                  onClick={() => {
+                    handleStaffUpdate(roleTarget.id, { job_title: r.label, role: r.sys })
+                    setRoleTarget(null)
+                  }}
+                  className={`flex w-full items-center justify-between rounded-[2px] border px-3 py-2 text-left text-sm ${active ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-[#8d9cb8] bg-[#f8faff] text-[#1f2b40]"}`}
+                >
+                  <span className="font-semibold">{r.label}</span>
+                  <span className={`text-xs ${active ? "text-blue-100" : "text-stone-400"}`}>{r.en}</span>
+                </button>
+              )
+            })}
+          </div>
+        ) : null}
       </Modal>
     </Modal>
   )
