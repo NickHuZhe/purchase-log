@@ -77,11 +77,11 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
     e.preventDefault(); setErr('')
     const cName = form.name.trim(), cBirth = form.birthDate.trim(), cNid = form.nationalId.trim().toUpperCase()
     const cPhone = form.phone.trim(), cEname = form.emergencyName.trim(), cEphone = form.emergencyPhone.trim(), cErel = form.emergencyRelation.trim()
-    if (!/^[\u4e00-\u9fa5]{3,4}$/.test(cName)) return setErr('中文姓名僅限 3～4 個中文字')
+    if (!/^[\u4e00-\u9fa5]{2,4}$/.test(cName)) return setErr('中文姓名僅限 2～4 個中文字')
     if (cBirth && !/^\d{3}\/\d{2}\/\d{2}$/.test(cBirth)) return setErr('出生日期須為 7 位數字（xxx/xx/xx）')
     if (cNid && !/^[A-Z]\d{9}$/.test(cNid)) return setErr('身分證號須為首位英文＋後 9 碼數字')
     if (cPhone && !/^\d{10}$/.test(cPhone)) return setErr('聯絡電話須為 10 碼數字')
-    if (cEname && !/^[\u4e00-\u9fa5]{3,4}$/.test(cEname)) return setErr('緊急聯絡人姓名僅限 3～4 個中文字')
+    if (cEname && !/^[\u4e00-\u9fa5]{2,4}$/.test(cEname)) return setErr('緊急聯絡人姓名僅限 2～4 個中文字')
     if (cEphone && !/^\d{10}$/.test(cEphone)) return setErr('緊急聯絡人電話須為 10 碼數字')
     if (!supabase || !user?.id) return
     const p = {
@@ -102,7 +102,7 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
   async function handleCreateStaff(e) {
     e.preventDefault(); setErr('')
     const cleanAcc = newAcc.trim(), cleanName = newName.trim()
-    if (!/^[\u4e00-\u9fa5]{3,4}$/.test(cleanName)) return setErr('同仁中文姓名僅限 3～4 個中文字')
+    if (!/^[\u4e00-\u9fa5]{2,4}$/.test(cleanName)) return setErr('同仁中文姓名僅限 2～4 個中文字')
     if (!cleanAcc || newPwd.length < 6) return setErr('請輸入員工編號（帳號）與至少 6 碼密碼')
     const email = cleanAcc.includes('@') ? cleanAcc : `${cleanAcc}@store.local`
     const temp = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
