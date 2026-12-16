@@ -46,6 +46,14 @@ const formatPhone = (raw) => {
   return `${d.slice(0, 4)}-${d.slice(4, 7)}-${d.slice(7)}`
 }
 
+const formatBankAcc = (raw) => {
+  const d = String(raw || '').replace(/\D/g, '').slice(0, 14)
+  if (d.length <= 3) return d
+  if (d.length <= 6) return `${d.slice(0, 3)}-${d.slice(3)}`
+  if (d.length <= 13) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`
+  return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6, 13)}-${d.slice(13)}`
+}
+
 const formatRoc7 = (raw) => {
   const d = raw.replace(/\D/g, '').slice(0, 7)
   if (d.length <= 3) return d
@@ -86,7 +94,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
     setForm({
       name: user.name || '', birthDate: user.birthDate || '', jobTitle: user.jobTitle || '',
       nationalId: user.nationalId || '', phone: formatPhone(user.phone),
-      bankCode: user.bankCode || '', bankBranch: user.bankBranch || '', bankAccount: user.bankAccount || '',
+      bankCode: user.bankCode || '', bankBranch: user.bankBranch || '', bankAccount: formatBankAcc(user.bankAccount),
       emergencyName: user.emergencyName || '', emergencyPhone: formatPhone(user.emergencyPhone), emergencyRelation: user.emergencyRelation || '',
     })
     if ((canAddStaff || canManageRole) && supabase) {
@@ -195,7 +203,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             <div className="space-y-2">
               <p className="text-xs font-semibold text-[#1f2b40]">薪轉資料</p>
               <div className="grid grid-cols-2 gap-2"><EditInput label="銀行代號" value={form.bankCode} onChange={(v) => setF('bankCode')(v.replace(/\D/g, '').slice(0, 3))} maxLength={3} placeholder="807 永豐銀行" /><EditInput label="分行名稱" value={form.bankBranch} onChange={setF('bankBranch')} placeholder="例 彰化分行" /></div>
-              <EditInput label="銀行帳號" value={form.bankAccount} onChange={(v) => setF('bankAccount')(v.replace(/\D/g, ''))} placeholder="777-777-7777777-7" />
+              <EditInput label="銀行帳號" value={form.bankAccount} onChange={(v) => setF('bankAccount')(v.replace(/\D/g, ''))} placeholder="123-123-1234567-1" maxLength={17} />
             </div>
             <div className="border-t border-stone-200 pt-1" />
             <p className="text-xs font-semibold text-[#1f2b40]">緊急聯絡人資訊</p>
@@ -258,7 +266,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
           <div className="grid grid-cols-2 gap-2">
             <input type="text" maxLength={4} value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="王小明" className="h-9 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-sm text-[#1f2b40]" />
             <div>
-              <select value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="h-9 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-sm text-[#1f2b40]">
+              <select value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="h-9 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-1.5 text-[13px] tabular-nums text-[#1f2b40]">
                 {ROLES.filter((r) => r.label === '兼職 PT' || r.label === '正職 CS').map((r) => <option key={r.label} value={r.label}>{r.label}</option>)}
               </select>
               <p className="mt-0.5 px-0.5 text-[10px] text-stone-400">{getRoleMeta(newTitle).en}</p>
@@ -423,7 +431,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
             <div className="grid grid-cols-[4.5rem_5.5rem_1fr] gap-1.5">
               <FieldBox label="銀行代碼" value={viewTarget.bank_code} />
               <FieldBox label="分行代碼" value={viewTarget.bank_branch} />
-              <FieldBox label="薪轉帳號" value={viewTarget.bank_account} />
+              <FieldBox label="薪轉帳號" value={formatBankAcc(viewTarget.bank_account)} />
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               <FieldBox label="緊急聯絡人" value={viewTarget.emergency_name} />
