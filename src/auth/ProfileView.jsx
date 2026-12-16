@@ -3,6 +3,16 @@ import { createClient } from '@supabase/supabase-js'
 import { supabase } from '../storage/supabase'
 import { Button, Modal } from '../ui'
 
+const ROLES = [
+  { label: '兼職 PT', en: 'Part-Time', sys: 'staff' },
+  { label: '正職 CS', en: 'Customer Service', sys: 'staff' },
+  { label: '資深人員 SCS', en: 'Senior CS', sys: 'staff' },
+  { label: '儲備幹部 MT', en: 'Management Associate', sys: 'staff' },
+  { label: '副店長 AM', en: 'Assistant Manager', sys: 'owner' },
+  { label: '店長 SM', en: 'Store Manager', sys: 'owner' },
+]
+const getRoleMeta = (title, sysRole) => ROLES.find((r) => r.label === title) || (sysRole === 'owner' ? ROLES[5] : ROLES[0])
+
 const SlimeAvatar = () => (
   <div className="flex h-full min-h-[132px] w-full items-center justify-center rounded-[2px] border border-[#8d9cb8] bg-gradient-to-b from-[#eef6ff] to-[#d5e6fb] p-2">
     <svg viewBox="0 0 80 72" aria-label="預設史萊姆大頭照" className="h-20 w-20">
@@ -53,7 +63,8 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
   const [newAcc, setNewAcc] = useState('')
   const [newPwd, setNewPwd] = useState('')
   const [newName, setNewName] = useState('')
-  const [newRole, setNewRole] = useState('staff')
+  const [newTitle, setNewTitle] = useState('兼職 PT')
+  const [editingStaffId, setEditingStaffId] = useState('')
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
   const isOwner = user?.role === 'owner' || (user?.email === '7777777@store.local' || user?.email === '7777777@store.app')
@@ -61,7 +72,7 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
 
   useEffect(() => {
     if (!open || !user) return
-    setEditing(false); setAddStaffOpen(false); setRoleOpen(false); setMsg(''); setErr('')
+    setEditing(false); setAddStaffOpen(false); setRoleOpen(false); setEditingStaffId(''); setMsg(''); setErr('')
     setForm({
       name: user.name || '', birthDate: user.birthDate || '', jobTitle: user.jobTitle || '',
       nationalId: user.nationalId || '', phone: user.phone || '',
@@ -108,11 +119,12 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
     const temp = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
     const { data, error } = await temp.auth.signUp({ email, password: newPwd, options: { data: { display_name: cleanName } } })
     if (error || !data?.user) return setErr('建立失敗：' + (error?.message || '請確認已關閉信箱驗證'))
-    const row = { id: data.user.id, email, name: cleanName, role: newRole }
+    const meta = getRoleMeta(newTitle, 'staff')
+    const row = { id: data.user.id, email, name: cleanName, role: meta.sys, job_title: meta.label }
     const { error: dbErr } = await supabase.from('staff_profiles').upsert(row)
     if (dbErr) return setErr('權限寫入失敗：' + dbErr.message)
     setStaffList((prev) => [...prev, row])
-    setNewAcc(''); setNewPwd(''); setNewName(''); setNewRole('staff'); setMsg(`已新增同仁「${cleanName}」`)
+    setNewAcc(''); setNewPwd(''); setNewName(''); setNewTitle('兼職 PT'); setMsg(`已新增同仁「${cleanName}」`)
   }
 
   async function handleStaffUpdate(targetId, patch) {
@@ -179,7 +191,16 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
             <div className="grid grid-cols-[1fr_6.5rem] gap-2.5">
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2"><FieldBox label="中文姓名" value={user?.name} /><FieldBox label="員工編號" value={staffCode} /></div>
-                <div className="grid grid-cols-2 gap-2"><FieldBox label="出生日期" value={user?.birthDate} /><FieldBox label="職務稱號" value={user?.jobTitle || (isOwner ? '店長 / 管理員' : '店內同仁')} /></div>
+                <div className="grid grid-cols-2 gap-2"><FieldBox label="出生日期" value={user?.birthDate} />{(() => {
+    const m = getRoleMeta(user?.jobTitle, user?.role)
+    return (
+      <div className="min-w-0 rounded-[2px] border border-stone-200 bg-stone-50/80 px-2.5 py-1.5">
+        <p className="text-[11px] text-stone-500">職務稱號</p>
+        <p className="truncate text-sm font-medium text-[#1f2b40]">{user?.jobTitle || m.label}</p>
+        <p className="truncate text-[10px] leading-tight text-stone-400">{m.en}</p>
+      </div>
+    )
+  })()}</div>
                 <div className="grid grid-cols-2 gap-2"><FieldBox label="身分證號" value={user?.nationalId} /><FieldBox label="聯絡電話" value={user?.phone} /></div>
               </div>
               <SlimeAvatar />
@@ -209,10 +230,12 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
         <form onSubmit={handleCreateStaff} className="space-y-2.5">
           <div className="grid grid-cols-2 gap-2">
             <input type="text" maxLength={4} value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="王小明" className="h-9 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-sm text-[#1f2b40]" />
-            <select value={newRole} onChange={(e) => setNewRole(e.target.value)} className="h-9 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-sm text-[#1f2b40]">
-              <option value="staff">店內同仁</option>
-              <option value="owner">店長 / 管理員</option>
-            </select>
+            <div>
+              <select value={newTitle} onChange={(e) => setNewTitle(e.target.value)} className="h-9 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-sm text-[#1f2b40]">
+                {ROLES.map((r) => <option key={r.label} value={r.label}>{r.label}</option>)}
+              </select>
+              <p className="mt-0.5 px-0.5 text-[10px] text-stone-400">{getRoleMeta(newTitle).en}</p>
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <input type="text" value={newAcc} onChange={(e) => setNewAcc(e.target.value)} placeholder="員工編號（登入帳號）" className="h-9 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-sm text-[#1f2b40]" />
@@ -232,13 +255,37 @@ export function ProfileView({ open, user, onUpdateUser, onClose }) {
             <p className="text-sm text-stone-500">目前尚無其他同仁帳號，請點擊右上角 ＋ 新增</p>
           ) : (
             <ul className="divide-y divide-stone-100 rounded-[2px] border border-stone-200 bg-white px-2.5">
-              {staffList.filter((s) => s.id !== user?.id && s.email !== '7777777@store.local').map((s) => (
-                <li key={s.id} className="flex items-center gap-2.5 py-2.5 text-sm">
-                  <span className="shrink-0 font-mono text-xs text-stone-500">{s.email?.replace(/@store\.(local|app)$/, '')}</span>
-                  <span className="font-semibold text-stone-900">{s.name}</span>
-                  <span className="ml-auto shrink-0 rounded-[2px] bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">{s.job_title || (s.role === 'owner' ? '店長 / 管理員' : '店內同仁')}</span>
-                </li>
-              ))}
+              {staffList.filter((s) => s.id !== user?.id && s.email !== '7777777@store.local').map((s) => {
+    const m = getRoleMeta(s.job_title, s.role)
+    const openEdit = editingStaffId === s.id
+    return (
+      <li key={s.id} className="py-2 text-sm">
+        <button type="button" onClick={() => setEditingStaffId(openEdit ? '' : s.id)} className="flex w-full items-center gap-2.5 text-left">
+          <span className="shrink-0 font-mono text-xs text-stone-500">{s.email?.replace(/@store\.(local|app)$/, '')}</span>
+          <span className="font-semibold text-stone-900">{s.name}</span>
+          <div className="ml-auto shrink-0 text-right">
+            <p className="text-xs font-medium text-[#1f2b40]">{s.job_title || m.label}</p>
+            <p className="text-[10px] leading-tight text-stone-400">{m.en}</p>
+          </div>
+        </button>
+        {openEdit ? (
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-[2px] bg-stone-50 p-2">
+            <span className="text-[11px] text-stone-500">{m.en}</span>
+            <select
+              value={s.job_title || m.label}
+              onChange={(e) => {
+                const picked = getRoleMeta(e.target.value, s.role)
+                handleStaffUpdate(s.id, { job_title: picked.label, role: picked.sys })
+              }}
+              className="h-8 rounded-[2px] border border-[#8d9cb8] bg-white px-2 text-xs text-[#1f2b40]"
+            >
+              {ROLES.map((r) => <option key={r.label} value={r.label}>{r.label}</option>)}
+            </select>
+          </div>
+        ) : null}
+      </li>
+    )
+  })}
             </ul>
           )}
         </div>
