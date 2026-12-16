@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, MoneyText, NumPad, RoAddButton, WindowPanel } from '../ui'
+import { Button, Modal, MoneyText, NumPad, WindowPanel } from '../ui'
 
 const SHIFTS = ['早上', '中午', '晚上']
-const FIELDS = [['revenue', '營業額'], ['cash', '收銀機現金'], ['line', 'Line Pay'], ['uber', 'Uber Eats'], ['panda', 'Foodpanda'], ['bank', '匯款金額']]
+const GRID_FIELDS = [
+  ['revenue', '營業額'], ['uber', 'Uber Eats'],
+  ['cash', '現金 Cash'], ['panda', 'Foodpanda'],
+  ['line', 'Line Pay'], ['bank', '匯款'],
+]
+const ENTER_ORDER = ['revenue', 'cash', 'line', 'uber', 'panda', 'bank']
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
-function isWithin3Days(dateStr) {
-  if (!dateStr) return false
-  const t = new Date(`${dateStr}T00:00:00`).getTime()
-  if (Number.isNaN(t)) return false
-  return (Date.now() - t) <= 3 * 24 * 60 * 60 * 1000
-}
 const sumShift = (s) => (!s ? 0 : round1((Number(s.cash) || 0) + (Number(s.line) || 0) + (Number(s.uber) || 0) + (Number(s.panda) || 0) + (Number(s.bank) || 0)))
 const getEveningTotal = (shifts = {}) => sumShift(shifts['晚上'])
 
@@ -19,19 +18,36 @@ function getLocalToday() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+function isWithin3Days(dateStr) {
+  if (!dateStr) return false
+  const t = new Date(`${dateStr}T00:00:00`).getTime()
+  if (Number.isNaN(t)) return false
+  return (Date.now() - t) <= 3 * 24 * 60 * 60 * 1000
+}
+
 function getDefaultVals(rec, shiftName) {
   const existing = rec?.shifts?.[shiftName]
   if (existing) {
-    return { revenue: String(existing.revenue ?? 0), cash: String(existing.cash ?? 0), line: String(existing.line ?? 0), uber: String(existing.uber ?? 0), panda: String(existing.panda ?? 0), bank: String(existing.bank ?? 0), note: existing.note || '' }
+    return {
+      revenue: String(existing.revenue ?? 0), cash: String(existing.cash ?? 0),
+      line: String(existing.line ?? 0), uber: String(existing.uber ?? 0),
+      panda: String(existing.panda ?? 0), bank: String(existing.bank ?? 0),
+      bankContact: existing.bankContact || existing.note || '', bankAddress: existing.bankAddress || '',
+    }
   }
   const idx = SHIFTS.indexOf(shiftName)
   for (let i = idx - 1; i >= 0; i--) {
     const prev = rec?.shifts?.[SHIFTS[i]]
     if (prev) {
-      return { revenue: String(prev.revenue ?? 0), cash: String(prev.cash ?? 0), line: String(prev.line ?? 0), uber: String(prev.uber ?? 0), panda: String(prev.panda ?? 0), bank: String(prev.bank ?? 0), note: '' }
+      return {
+        revenue: String(prev.revenue ?? 0), cash: String(prev.cash ?? 0),
+        line: String(prev.line ?? 0), uber: String(prev.uber ?? 0),
+        panda: String(prev.panda ?? 0), bank: String(prev.bank ?? 0),
+        bankContact: prev.bankContact || '', bankAddress: prev.bankAddress || '',
+      }
     }
   }
-  return { revenue: '0', cash: '10000', line: '0', uber: '0', panda: '0', bank: '0', note: '' }
+  return { revenue: '0', cash: '10000', line: '0', uber: '0', panda: '0', bank: '0', bankContact: '', bankAddress: '' }
 }
 
 export function CashCheckView({ user, perms = {} }) {
@@ -42,11 +58,11 @@ export function CashCheckView({ user, perms = {} }) {
   const [activeShift, setActiveShift] = useState('早上')
   const [editingShift, setEditingShift] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
-  const [vals, setVals] = useState({ revenue: '0', cash: '10000', line: '0', uber: '0', panda: '0', bank: '0', note: '' })
+  const [vals, setVals] = useState({ revenue: '0', cash: '10000', line: '0', uber: '0', panda: '0', bank: '0', bankContact: '', bankAddress: '' })
   const [activeField, setActiveField] = useState('revenue')
   const [freshField, setFreshField] = useState(true)
   const [err, setErr] = useState('')
-  const noteRef = useRef(null)
+  const contactRef = useRef(null)
 
   useEffect(() => {
     if (!supabase) return setLoading(false)
@@ -72,13 +88,12 @@ export function CashCheckView({ user, perms = {} }) {
 
   function handlePadKey(k) {
     if (k === 'Enter') {
-      const order = ['revenue', 'cash', 'line', 'uber', 'panda', 'bank']
-      const idx = order.indexOf(activeField)
-      if (idx >= 0 && idx < order.length - 1) {
-        setActiveField(order[idx + 1])
+      const idx = ENTER_ORDER.indexOf(activeField)
+      if (idx >= 0 && idx < ENTER_ORDER.length - 1) {
+        setActiveField(ENTER_ORDER[idx + 1])
         setFreshField(true)
-      } else {
-        noteRef.current?.focus()
+      } else if (round1(vals.bank) > 0) {
+        contactRef.current?.focus()
       }
       return
     }
@@ -92,11 +107,14 @@ export function CashCheckView({ user, perms = {} }) {
 
   async function handleSaveShift(e) {
     e.preventDefault(); setErr('')
-    const isNewEntry = !activeRec?.shifts?.[activeShift]
-    const isSelfShift = Boolean(currentShiftData && ((currentShiftData.recorderId && currentShiftData.recorderId === user?.id) || (user?.name && currentShiftData.recorderName === user.name)))
+    const existingData = activeRec?.shifts?.[activeShift]
+    const isSelfShift = Boolean(existingData && ((existingData.recorderId && existingData.recorderId === user?.id) || (user?.name && existingData.recorderName === user.name)))
     const canEditThisShift = Boolean(perms.cashEdit || (isSelfShift && isWithin3Days(activeRec?.check_date)))
-    if (!isNewEntry && !canEditThisShift) return setErr('此時段已驗證完成，需店長權限才能修改')
+    if (existingData && !canEditThisShift) return setErr('此時段已驗證完成，需更高權限才能修改')
     if (!activeRec?.id && today !== getLocalToday()) return setErr('僅限新增當日盤點')
+
+    const hasBank = round1(vals.bank) > 0
+    if (hasBank && !vals.bankContact.trim()) return setErr('請填寫匯款資訊的姓名 / 電話')
 
     const currentTotal = round1(round1(vals.cash) + round1(vals.line) + round1(vals.uber) + round1(vals.panda) + round1(vals.bank))
     const idx = SHIFTS.indexOf(activeShift)
@@ -115,7 +133,13 @@ export function CashCheckView({ user, perms = {} }) {
       }
     }
 
-    const shiftData = { revenue: round1(vals.revenue), cash: round1(vals.cash), line: round1(vals.line), uber: round1(vals.uber), panda: round1(vals.panda), bank: round1(vals.bank), note: vals.note.trim(), recorderId: user?.id || '', recorderName: user?.name || '同仁' }
+    const shiftData = {
+      revenue: round1(vals.revenue), cash: round1(vals.cash), line: round1(vals.line),
+      uber: round1(vals.uber), panda: round1(vals.panda), bank: round1(vals.bank),
+      bankContact: hasBank ? vals.bankContact.trim() : '',
+      bankAddress: hasBank ? vals.bankAddress.trim() : '',
+      recorderId: user?.id || '', recorderName: user?.name || '同仁',
+    }
     const nextShifts = { ...(activeRec?.shifts || {}), [activeShift]: shiftData }
 
     if (!activeRec?.id) {
@@ -141,9 +165,12 @@ export function CashCheckView({ user, perms = {} }) {
 
   const currentShiftData = activeRec?.shifts?.[activeShift] || null
   const showForm = Boolean(activeRec) && (!currentShiftData || editingShift)
+  const isSelfCurrent = Boolean(currentShiftData && ((currentShiftData.recorderId && currentShiftData.recorderId === user?.id) || (user?.name && currentShiftData.recorderName === user.name)))
+  const canEditCurrent = Boolean(perms.cashEdit || (isSelfCurrent && isWithin3Days(activeRec?.check_date)))
+  const showBankDetail = round1(vals.bank) > 0
 
   return (
-    <WindowPanel title="現金盤點" right={<RoAddButton label={todayRec ? '今日盤點' : '新增今日盤點'} onClick={() => openDayModal(todayRec)} />}>
+    <WindowPanel title="現金盤點" right={<Button type="button" onClick={() => openDayModal(todayRec)} className="px-2.5">{todayRec ? '今日盤點' : '新增今日盤點'}</Button>}>
       {loading ? <p className="text-sm text-stone-500">載入盤點紀錄中...</p> : records.length === 0 ? <p className="text-sm text-stone-500">尚無盤點紀錄，請點擊右上角新增今日盤點</p> : (
         <div className="space-y-2">
           {records.map((r) => {
@@ -177,22 +204,41 @@ export function CashCheckView({ user, perms = {} }) {
 
             {showForm ? (
               <form onSubmit={handleSaveShift} className="space-y-2">
-                <div className="space-y-1">
-                  {FIELDS.map(([k, label]) => (
-                    <button key={k} type="button" onClick={() => { setActiveField(k); setFreshField(true) }} className={`flex h-9 w-full items-center justify-between rounded-[2px] border px-2.5 text-sm ${activeField === k ? 'border-[#2b3f66] bg-[#eef3fc] ring-1 ring-[#3f5a8c]' : 'border-[#8d9cb8] bg-[#f8faff]'}`}>
-                      <span className="font-medium text-[#1f2b40]">{label}</span>
-                      <span className="font-semibold tabular-nums text-[#1f2b40]">{vals[k] || '0'}</span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {GRID_FIELDS.map(([k, label]) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => { setActiveField(k); setFreshField(true) }}
+                      className={`flex h-9 w-full items-center justify-between gap-1 rounded-[2px] border px-2 text-xs ${activeField === k ? 'border-[#2b3f66] bg-[#eef3fc] ring-1 ring-[#3f5a8c]' : 'border-[#8d9cb8] bg-[#f8faff]'}`}
+                    >
+                      <span className="shrink-0 font-medium text-[#1f2b40]">{label}</span>
+                      <span className="truncate font-semibold tabular-nums text-[#1f2b40]">{vals[k] || '0'}</span>
                     </button>
                   ))}
                 </div>
-                <textarea
-                  ref={noteRef}
-                  rows={2}
-                  value={vals.note}
-                  onChange={(e) => setVals((p) => ({ ...p, note: e.target.value }))}
-                  placeholder="備註：請輸入詳細資料（姓名 / 電話 / 地址）"
-                  className="w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2.5 py-1.5 text-sm text-[#1f2b40]"
-                />
+
+                {showBankDetail ? (
+                  <div className="space-y-1.5 rounded-[2px] border border-[#8d9cb8] bg-[#eef3fc]/60 p-2">
+                    <p className="text-[11px] font-semibold text-[#1f2b40]">匯款資訊</p>
+                    <input
+                      ref={contactRef}
+                      type="text"
+                      value={vals.bankContact}
+                      onChange={(e) => setVals((p) => ({ ...p, bankContact: e.target.value }))}
+                      placeholder="姓名 / 電話"
+                      className="h-8 w-full rounded-[2px] border border-[#6f82a3] bg-white px-2 text-xs text-[#1f2b40]"
+                    />
+                    <input
+                      type="text"
+                      value={vals.bankAddress}
+                      onChange={(e) => setVals((p) => ({ ...p, bankAddress: e.target.value }))}
+                      placeholder="地址："
+                      className="h-8 w-full rounded-[2px] border border-[#6f82a3] bg-white px-2 text-xs text-[#1f2b40]"
+                    />
+                  </div>
+                ) : null}
+
                 <NumPad onKey={handlePadKey} />
                 {err ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-1.5 text-xs text-red-700">{err}</p> : null}
                 <div className={editingShift ? 'grid grid-cols-2 gap-2' : ''}>
@@ -202,24 +248,29 @@ export function CashCheckView({ user, perms = {} }) {
               </form>
             ) : (
               <div className="space-y-2">
-                <div className="divide-y divide-stone-100 rounded-[2px] border border-stone-200 bg-stone-50 px-3">
-                  {FIELDS.map(([k, label]) => (
-                    <div key={k} className="flex justify-between py-1.5"><span>{label}</span><MoneyText amount={currentShiftData[k]} className="font-semibold text-stone-900" /></div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {GRID_FIELDS.map(([k, label]) => (
+                    <div key={k} className="flex items-center justify-between gap-1 rounded-[2px] border border-stone-200 bg-stone-50 px-2 py-1.5 text-xs">
+                      <span className="shrink-0 text-stone-500">{label}</span>
+                      <MoneyText amount={currentShiftData[k] || 0} className="font-semibold text-stone-900" />
+                    </div>
                   ))}
                 </div>
-                {currentShiftData.note ? <p className="whitespace-pre-line rounded-[2px] bg-stone-50 px-2.5 py-1.5 text-xs text-stone-600">備註：
-{currentShiftData.note}</p> : null}
+                {round1(currentShiftData.bank) > 0 && (currentShiftData.bankContact || currentShiftData.bankAddress || currentShiftData.note) ? (
+                  <div className="space-y-0.5 rounded-[2px] border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs text-stone-600">
+                    <p className="font-semibold text-[#1f2b40]">匯款資訊</p>
+                    {currentShiftData.bankContact || currentShiftData.note ? <p>姓名 / 電話：{currentShiftData.bankContact || currentShiftData.note}</p> : null}
+                    {currentShiftData.bankAddress ? <p>地址：{currentShiftData.bankAddress}</p> : null}
+                  </div>
+                ) : null}
                 <div className="flex items-baseline justify-between border-t border-stone-200 pt-1.5">
                   <span className="text-xs text-stone-500">{activeShift}盤點人：{currentShiftData.recorderName}</span>
                   <MoneyText amount={sumShift(currentShiftData)} className="text-base font-semibold text-stone-900" />
                 </div>
-                {(() => {
-    const isSelfShift = Boolean(currentShiftData && ((currentShiftData.recorderId && currentShiftData.recorderId === user?.id) || (user?.name && currentShiftData.recorderName === user.name)))
-    const canEditThisShift = Boolean(perms.cashEdit || (isSelfShift && isWithin3Days(activeRec?.check_date)))
-    return canEditThisShift ? <Button type="button" variant="secondary" onClick={() => setEditingShift(true)} className="w-full">編輯</Button> : null
-  })()}
+                {canEditCurrent ? <Button type="button" variant="secondary" onClick={() => setEditingShift(true)} className="w-full">編輯</Button> : null}
               </div>
             )}
+
 
             <div className="flex items-center justify-between border-t border-stone-200 pt-2">
               <span className="text-xs font-medium text-stone-500">當日最終盤點總額（晚上）</span>
