@@ -167,7 +167,7 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <MoneyText amount={row.subtotal} className="text-sm font-medium text-stone-900" />
-                      {row.recorderName ? <span className="text-xs text-stone-500">{row.recorderName}</span> : null}
+                      {row.recorderName ? <span className="text-xs text-stone-500">{row.recorderName}{row.createdAt ? ` · ${row.createdAt}建` : ''}</span> : null}
                     </div>
                   </button>
                   {rowOpen ? (

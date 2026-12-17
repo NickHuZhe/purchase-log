@@ -3,11 +3,17 @@ import { Button, Modal, MoneyText, NumberInput, SelectBox, WindowPanel } from '.
 import { calcSubtotal, getInvalidTael, isJinUnit } from './calc'
 
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
+function getLocalToday() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
 
 export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
   const firstSup = suppliers[0]?.id || ''
   const firstItems = items.filter((i) => i.supplierId === firstSup)
 
+  const today = getLocalToday()
+  const [entryDate, setEntryDate] = useState(today)
   const [supplierId, setSupplierId] = useState(firstSup)
   const [itemId, setItemId] = useState(firstItems[0]?.id || '')
   const [qty, setQty] = useState('1')
@@ -95,6 +101,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
     const count = draft.length
     for (const row of draft) {
       onAddEntry({
+        date: entryDate || today,
         supplierId,
         itemId: row.itemId,
         qty: row.qty,
@@ -126,7 +133,16 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
       }
     >
       <form onSubmit={handleAddDraft} className="space-y-3">
-        <SelectBox value={supplierId} options={suppliers.map((s) => ({ value: s.id, label: s.name }))} onChange={handleSupplierChange} placeholder="請選擇廠商" />
+        <div className="grid grid-cols-[8.5rem_1fr] gap-1.5">
+          <input
+            type="date"
+            value={entryDate}
+            max={today}
+            onChange={(e) => { if (e.target.value && e.target.value <= today) setEntryDate(e.target.value) }}
+            className="h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-xs font-semibold tabular-nums text-[#1f2b40]"
+          />
+          <SelectBox value={supplierId} options={suppliers.map((s) => ({ value: s.id, label: s.name }))} onChange={handleSupplierChange} placeholder="請選擇廠商" />
+        </div>
         <div className="flex items-center gap-1.5">
           <div className="min-w-0 flex-1">
             <SelectBox value={itemId} disabled={supplierItems.length === 0} placeholder="尚無品項" options={supplierItems.map((i) => ({ value: i.id, label: i.name }))} onChange={handleItemChange} />
@@ -207,7 +223,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
         <Modal open={confirmOpen} title="確認送出進貨" onClose={() => setConfirmOpen(false)}>
           <div className="space-y-3 text-sm text-stone-700">
             <div className="flex items-baseline justify-between">
-              <p>廠商：<span className="font-semibold text-stone-900">{supplier?.name || '未指定'}</span></p>
+              <div><p>日期：<span className="font-semibold tabular-nums text-stone-900">{entryDate}</span></p><p>廠商：<span className="font-semibold text-stone-900">{supplier?.name || '未指定'}</span></p></div>
               <span className="text-xs tabular-nums text-stone-500">{draft.length} 樣</span>
             </div>
             <ul className="max-h-60 divide-y divide-stone-100 overflow-y-auto border-y border-stone-200">

@@ -206,15 +206,18 @@ export default function App() {
     return { ok: true }
   }
 
-  function handleAddEntry({ supplierId, itemId, qty, baseUnitPrice, unitPrice }) {
+  function handleAddEntry({ date, supplierId, itemId, qty, baseUnitPrice, unitPrice }) {
     const orderId = crypto.randomUUID()
+    const now = new Date()
+    const createdStamp = `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
     const newOrder = {
       id: orderId,
-      date: getLocalToday(),
+      date: date || getLocalToday(),
       supplierId,
       recorderId: user.id || null,
       recorderName: user.name,
-      note: '',
+      note: createdStamp,
+      createdAt: createdStamp,
     }
     const newItem = {
       id: crypto.randomUUID(),
@@ -277,6 +280,7 @@ export default function App() {
       id: pi.id,
       date: order?.date || '',
       recorderName: order?.recorderName || '',
+      createdAt: order?.createdAt || order?.note || '',
       supplierName: supplier?.name || '未指定廠商',
       itemName: item?.name || '未指定品項',
       unit: item?.unit || '',
