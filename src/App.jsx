@@ -161,6 +161,17 @@ export default function App() {
   }
 
   function handleUpdateItem(itemId, { name, unit, lastUnitPrice }) {
+    const oldItem = store.items.find((i) => i.id === itemId)
+    const oldP = Number(oldItem?.lastUnitPrice) || 0
+    const newP = Number(lastUnitPrice) || 0
+    if (oldItem && oldP > 0 && newP > 0 && oldP !== newP && supabase) {
+      supabase.from('item_price_logs').insert({
+        item_id: itemId,
+        old_price: oldP,
+        new_price: newP,
+        changed_by: user?.name || '同仁',
+      }).then(() => {})
+    }
     cloud.updateItem(itemId, { name, unit, lastUnitPrice })
     setStore((prev) => ({
       ...prev,

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { supabase } from '../storage/supabase'
 import { Button, Modal, MoneyText, NumberInput, RoArrow } from '../ui'
 import { getItemsForSupplier } from './catalog'
 
@@ -16,6 +17,9 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
   const [pending, setPending] = useState(null)
   const [pauseTarget, setPauseTarget] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [historyTarget, setHistoryTarget] = useState(null)
+  const [priceLogs, setPriceLogs] = useState([])
+  const [logsLoading, setLogsLoading] = useState(false)
   const [error, setError] = useState('')
 
   const activeSupplier = suppliers.find((s) => s.id === supplierId) || null
@@ -41,6 +45,20 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
     setPending(null)
     setError('')
     setFormOpen(true)
+  }
+
+  async function openPriceHistory(item) {
+    setHistoryTarget(item)
+    setPriceLogs([])
+    if (!supabase) return
+    setLogsLoading(true)
+    const { data } = await supabase
+      .from('item_price_logs')
+      .select('*')
+      .eq('item_id', item.id)
+      .order('changed_at', { ascending: false })
+    if (data) setPriceLogs(data)
+    setLogsLoading(false)
   }
 
   function startEdit(item) {
@@ -161,15 +179,22 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
                   </span>
                   {Number(item.lastUnitPrice) > 0 ? <MoneyText amount={item.lastUnitPrice} className="shrink-0 text-xs font-medium text-stone-600" /> : <span className="shrink-0 rounded-[2px] bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-800">市價</span>}
                 </button>
-                {expanded && perms.supplierWrite ? (
-                  <div className={`mt-1.5 grid ${perms.supplierDel ? "grid-cols-[1.85rem_1fr_1fr_1fr]" : "grid-cols-[1.85rem_1fr_1fr]"} gap-1.5 pb-1`}>
-                    <div className="flex h-10 flex-col overflow-hidden rounded-[2px] border border-[#8d9cb8]">
-                      <button type="button" disabled={idx === 0} onClick={() => onMoveItem?.(item.id, -1)} aria-label="上移" className="flex flex-1 items-center justify-center border-b border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 -rotate-90" /></button>
-                      <button type="button" disabled={idx === list.length - 1} onClick={() => onMoveItem?.(item.id, 1)} aria-label="下移" className="flex flex-1 items-center justify-center bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 rotate-90" /></button>
-                    </div>
-                    <Button type="button" variant="secondary" onClick={() => startEdit(item)} className="!min-h-0 h-10 px-0 text-sm">編輯</Button>
-                    <Button type="button" variant="secondary" onClick={() => setPauseTarget(item)} className="!min-h-0 h-10 px-0 text-sm">{item.paused ? '恢復' : '暫停'}</Button>
-                    {perms.supplierDel ? <Button type="button" variant="secondary" onClick={() => setDeleteTarget(item)} className="!min-h-0 h-10 px-0 text-sm text-red-700">刪除</Button> : null}
+                {expanded ? (
+                  <div className="mt-1.5 space-y-1.5 pb-1">
+                    {perms.supplierWrite ? (
+                      <div className={`grid ${perms.supplierDel ? "grid-cols-[1.85rem_1fr_1fr_1fr_1fr]" : "grid-cols-[1.85rem_1fr_1fr_1fr]"} gap-1.5`}>
+                        <div className="flex h-9 flex-col overflow-hidden rounded-[2px] border border-[#8d9cb8]">
+                          <button type="button" disabled={idx === 0} onClick={() => onMoveItem?.(item.id, -1)} aria-label="上移" className="flex flex-1 items-center justify-center border-b border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 -rotate-90" /></button>
+                          <button type="button" disabled={idx === list.length - 1} onClick={() => onMoveItem?.(item.id, 1)} aria-label="下移" className="flex flex-1 items-center justify-center bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 rotate-90" /></button>
+                        </div>
+                        <Button type="button" variant="secondary" onClick={() => startEdit(item)} className="!min-h-0 h-9 px-0 text-xs">編輯</Button>
+                        <Button type="button" variant="secondary" onClick={() => setPauseTarget(item)} className="!min-h-0 h-9 px-0 text-xs">{item.paused ? '恢復' : '暫停'}</Button>
+                        <Button type="button" variant="secondary" onClick={() => openPriceHistory(item)} className="!min-h-0 h-9 px-0 text-xs">調價紀錄</Button>
+                        {perms.supplierDel ? <Button type="button" variant="secondary" onClick={() => setDeleteTarget(item)} className="!min-h-0 h-9 px-0 text-xs text-red-700">刪除</Button> : null}
+                      </div>
+                    ) : (
+                      <Button type="button" variant="secondary" onClick={() => openPriceHistory(item)} className="!min-h-0 h-9 w-full text-xs">調價紀錄</Button>
+                    )}
                   </div>
                 ) : null}
               </li>
