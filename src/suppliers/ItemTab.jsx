@@ -206,7 +206,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseIt
         <ul className="divide-y divide-stone-100">
           {list.map((item, idx) => {
             const expanded = expandedId === item.id
-            const hasRecords = purchaseItems.some((pi) => pi.itemId === item.id)
+            const hasRecords = purchaseItems.some((pi) => pi.itemId === item.id) || (historyTarget?.id === item.id && priceLogs.length > 0)
             return (
               <li key={item.id} className="py-1.5 first:pt-0">
                 <button
