@@ -151,52 +151,6 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseIt
     >
       <div className="max-h-[70vh] space-y-2.5 overflow-y-auto pr-0.5">
       {!formOpen && error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      {historyTarget ? (
-        <div className="space-y-2.5 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] p-2.5 text-xs">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold text-[#1f2b40]">{historyTarget.name} · 調價與歷程</span>
-            <button type="button" onClick={() => setHistoryTarget(null)} className="rounded-[2px] border border-stone-300 bg-white px-2 py-0.5 text-[11px] text-stone-600">關閉</button>
-          </div>
-          {perms.supplierWrite ? (
-            <form onSubmit={handleSaveAdjustPrice} className="space-y-1.5">
-              <div className="flex items-center gap-1.5">
-                <span className="shrink-0 text-stone-500">目前 NT$ {historyTarget.lastUnitPrice} →</span>
-                <NumberInput decimal value={adjustPrice} onChange={(e) => setAdjustPrice(e.target.value)} placeholder="新單價" className="!min-h-0 h-8 flex-1 text-right text-xs" />
-                <Button type="submit" className="!min-h-0 h-8 shrink-0 px-2.5 text-xs">確認調價</Button>
-              </div>
-              {adjustErr ? <p className="text-red-600">{adjustErr}</p> : null}
-            </form>
-          ) : null}
-          <div className="border-t border-stone-200 pt-2">
-            <p className="mb-1 text-[11px] font-medium text-stone-500">歷史調價時間軸</p>
-            {logsLoading ? (
-              <p className="text-stone-400">載入調價紀錄中...</p>
-            ) : priceLogs.length === 0 ? (
-              <p className="text-stone-400">尚無調價紀錄</p>
-            ) : (
-              <ul className="max-h-36 divide-y divide-stone-100 overflow-y-auto rounded-[2px] border border-stone-200 bg-white px-2">
-                {priceLogs.map((log) => {
-                  const oldP = Number(log.old_price) || 0
-                  const newP = Number(log.new_price) || 0
-                  const pct = oldP > 0 ? Math.round(((newP - oldP) / oldP) * 1000) / 10 : 0
-                  const isUp = newP > oldP
-                  const d = new Date(log.changed_at)
-                  const dateStr = Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`
-                  return (
-                    <li key={log.id} className="flex items-center justify-between gap-2 py-1.5">
-                      <span className="tabular-nums text-stone-800">
-                        <span className="text-stone-400">{dateStr}：</span>NT$ {oldP} → <strong>NT$ {newP}</strong>
-                        {pct !== 0 ? <span className={`ml-1 font-semibold ${isUp ? 'text-red-600' : 'text-emerald-700'}`}>（{isUp ? '+' : ''}{pct}%）</span> : null}
-                      </span>
-                      {log.changed_by ? <span className="shrink-0 text-[11px] text-stone-400">· {log.changed_by}</span> : null}
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </div>
-        </div>
-      ) : null}
       <Modal open={formOpen} title={editingId ? '編輯品項' : '新增品項'} onClose={resetForm}>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="flex gap-2">
