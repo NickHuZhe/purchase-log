@@ -20,6 +20,8 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
   const [historyTarget, setHistoryTarget] = useState(null)
   const [priceLogs, setPriceLogs] = useState([])
   const [logsLoading, setLogsLoading] = useState(false)
+  const [adjustPrice, setAdjustPrice] = useState("")
+  const [adjustErr, setAdjustErr] = useState("")
   const [error, setError] = useState('')
 
   const activeSupplier = suppliers.find((s) => s.id === supplierId) || null
@@ -61,6 +63,26 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
     setLogsLoading(false)
   }
 
+  async function openPriceHistory(item) {
+    setHistoryTarget(item); setAdjustPrice(""); setAdjustErr(""); setPriceLogs([]);
+    if (!supabase) return;
+    setLogsLoading(true);
+    const { data } = await supabase.from('item_price_logs').select('*').eq('item_id', item.id).order('changed_at', { ascending: false });
+    if (data) setPriceLogs(data);
+    setLogsLoading(false);
+  }
+  async function handleSaveAdjustPrice(e) {
+    e.preventDefault();
+    if (!historyTarget) return;
+    const nextP = Math.round((Number(adjustPrice) || 0) * 10) / 10;
+    if (nextP <= 0) return setAdjustErr('請輸入大於 0 的新單價');
+    if (nextP === Number(historyTarget.lastUnitPrice)) return setAdjustErr('新單價與目前單價相同');
+    setAdjustErr('');
+    onUpdateItem?.(historyTarget.id, { name: historyTarget.name, unit: historyTarget.unit, lastUnitPrice: nextP });
+    setHistoryTarget((prev) => (prev ? { ...prev, lastUnitPrice: nextP } : null));
+    setAdjustPrice('');
+    setPriceLogs((prev) => [{ id: crypto.randomUUID(), item_id: historyTarget.id, old_price: Number(historyTarget.lastUnitPrice) || 0, new_price: nextP, changed_by: '已更新', changed_at: new Date().toISOString() }, ...prev]);
+  }
   function startEdit(item) {
     setEditingId(item.id)
     setName(item.name || '')
@@ -127,6 +149,52 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
     >
       <div className="max-h-[70vh] space-y-2.5 overflow-y-auto pr-0.5">
       {!formOpen && error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      {historyTarget ? (
+        <div className="space-y-2.5 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] p-2.5 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold text-[#1f2b40]">{historyTarget.name} · 調價與歷程</span>
+            <button type="button" onClick={() => setHistoryTarget(null)} className="rounded-[2px] border border-stone-300 bg-white px-2 py-0.5 text-[11px] text-stone-600">關閉</button>
+          </div>
+          {perms.supplierWrite ? (
+            <form onSubmit={handleSaveAdjustPrice} className="space-y-1.5">
+              <div className="flex items-center gap-1.5">
+                <span className="shrink-0 text-stone-500">目前 NT$ {historyTarget.lastUnitPrice} →</span>
+                <NumberInput decimal value={adjustPrice} onChange={(e) => setAdjustPrice(e.target.value)} placeholder="新單價" className="!min-h-0 h-8 flex-1 text-right text-xs" />
+                <Button type="submit" className="!min-h-0 h-8 shrink-0 px-2.5 text-xs">確認調價</Button>
+              </div>
+              {adjustErr ? <p className="text-red-600">{adjustErr}</p> : null}
+            </form>
+          ) : null}
+          <div className="border-t border-stone-200 pt-2">
+            <p className="mb-1 text-[11px] font-medium text-stone-500">歷史調價時間軸</p>
+            {logsLoading ? (
+              <p className="text-stone-400">載入調價紀錄中...</p>
+            ) : priceLogs.length === 0 ? (
+              <p className="text-stone-400">尚無調價紀錄</p>
+            ) : (
+              <ul className="max-h-36 divide-y divide-stone-100 overflow-y-auto rounded-[2px] border border-stone-200 bg-white px-2">
+                {priceLogs.map((log) => {
+                  const oldP = Number(log.old_price) || 0
+                  const newP = Number(log.new_price) || 0
+                  const pct = oldP > 0 ? Math.round(((newP - oldP) / oldP) * 1000) / 10 : 0
+                  const isUp = newP > oldP
+                  const d = new Date(log.changed_at)
+                  const dateStr = Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`
+                  return (
+                    <li key={log.id} className="flex items-center justify-between gap-2 py-1.5">
+                      <span className="tabular-nums text-stone-800">
+                        <span className="text-stone-400">{dateStr}：</span>NT$ {oldP} → <strong>NT$ {newP}</strong>
+                        {pct !== 0 ? <span className={`ml-1 font-semibold ${isUp ? 'text-red-600' : 'text-emerald-700'}`}>（{isUp ? '+' : ''}{pct}%）</span> : null}
+                      </span>
+                      {log.changed_by ? <span className="shrink-0 text-[11px] text-stone-400">· {log.changed_by}</span> : null}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
+      ) : null}
       <Modal open={formOpen} title={editingId ? '編輯品項' : '新增品項'} onClose={resetForm}>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="flex gap-2">
@@ -137,24 +205,31 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
               ))}
             </select>
           </div>
-          <div className="flex gap-2">
-            <div className="min-w-0 flex-1">
-              {isMarket ? (
-                <div className="flex min-h-11 w-full items-center justify-end rounded-[2px] border border-[#8d9cb8] bg-stone-100 px-3 text-sm font-medium text-stone-500">
-                  依當日市價
-                </div>
-              ) : (
-                <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={`預設單價（NT$ / ${unit}）`} />
-              )}
+          {editingId ? (
+            <div className="flex min-h-11 w-full items-center justify-between rounded-[2px] border border-stone-200 bg-stone-100 px-3 text-xs text-stone-500">
+              <span>目前單價（不可於編輯修改，請改用「調價」）</span>
+              <span className="font-semibold text-stone-800">{Number(unitPrice) > 0 ? `NT$ ${unitPrice}` : '依當日市價'}</span>
             </div>
-            <button
-              type="button"
-              onClick={() => { setIsMarket((v) => !v); setError('') }}
-              className={`min-h-11 shrink-0 rounded-[2px] border px-3 text-sm font-semibold transition-colors ${isMarket ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] text-[#24324d]"}`}
-            >
-              市價
-            </button>
-          </div>
+          ) : (
+            <div className="flex gap-2">
+              <div className="min-w-0 flex-1">
+                {isMarket ? (
+                  <div className="flex min-h-11 w-full items-center justify-end rounded-[2px] border border-[#8d9cb8] bg-stone-100 px-3 text-sm font-medium text-stone-500">
+                    依當日市價
+                  </div>
+                ) : (
+                  <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={`預設單價（NT$ / ${unit}）`} />
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => { setIsMarket((v) => !v); setError('') }}
+                className={`min-h-11 shrink-0 rounded-[2px] border px-3 text-sm font-semibold transition-colors ${isMarket ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] text-[#24324d]"}`}
+              >
+                市價
+              </button>
+            </div>
+          )}
           {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
           <Button type="submit" className="w-full">{editingId ? '儲存修改' : '新增品項'}</Button>
         </form>
@@ -166,6 +241,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
         <ul className="divide-y divide-stone-100">
           {list.map((item, idx) => {
             const expanded = expandedId === item.id
+            const hasRecords = purchaseItems.some((pi) => pi.itemId === item.id)
             return (
               <li key={item.id} className="py-1.5 first:pt-0">
                 <button
@@ -180,21 +256,36 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
                   {Number(item.lastUnitPrice) > 0 ? <MoneyText amount={item.lastUnitPrice} className="shrink-0 text-xs font-medium text-stone-600" /> : <span className="shrink-0 rounded-[2px] bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-800">市價</span>}
                 </button>
                 {expanded ? (
-                  <div className="mt-1.5 space-y-1.5 pb-1">
+                  <div className="mt-1.5 pb-1">
                     {perms.supplierWrite ? (
                       <div className={`grid ${perms.supplierDel ? "grid-cols-[1.85rem_1fr_1fr_1fr_1fr]" : "grid-cols-[1.85rem_1fr_1fr_1fr]"} gap-1.5`}>
                         <div className="flex h-9 flex-col overflow-hidden rounded-[2px] border border-[#8d9cb8]">
                           <button type="button" disabled={idx === 0} onClick={() => onMoveItem?.(item.id, -1)} aria-label="上移" className="flex flex-1 items-center justify-center border-b border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 -rotate-90" /></button>
                           <button type="button" disabled={idx === list.length - 1} onClick={() => onMoveItem?.(item.id, 1)} aria-label="下移" className="flex flex-1 items-center justify-center bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 rotate-90" /></button>
                         </div>
-                        <Button type="button" variant="secondary" onClick={() => startEdit(item)} className="!min-h-0 h-9 px-0 text-xs">編輯</Button>
-                        <Button type="button" variant="secondary" onClick={() => setPauseTarget(item)} className="!min-h-0 h-9 px-0 text-xs">{item.paused ? '恢復' : '暫停'}</Button>
-                        <Button type="button" variant="secondary" onClick={() => openPriceHistory(item)} className="!min-h-0 h-9 px-0 text-xs">調價紀錄</Button>
-                        {perms.supplierDel ? <Button type="button" variant="secondary" onClick={() => setDeleteTarget(item)} className="!min-h-0 h-9 px-0 text-xs text-red-700">刪除</Button> : null}
+                        <Button type="button" variant="secondary" onClick={() => startEdit(item)} className="!min-h-0 h-9 px-0 text-xs whitespace-nowrap">編輯</Button>
+                        {Number(item.lastUnitPrice) > 0 ? (
+                          <Button type="button" variant="secondary" onClick={() => openPriceHistory(item)} className="!min-h-0 h-9 px-0 text-xs whitespace-nowrap">調價</Button>
+                        ) : (
+                          <Button type="button" variant="secondary" disabled className="!min-h-0 h-9 px-0 text-xs whitespace-nowrap opacity-45">市價</Button>
+                        )}
+                        <Button type="button" variant="secondary" onClick={() => setPauseTarget(item)} className="!min-h-0 h-9 px-0 text-xs whitespace-nowrap">{item.paused ? '恢復' : '暫停'}</Button>
+                        {perms.supplierDel ? (
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            disabled={hasRecords}
+                            title={hasRecords ? '已有進貨紀錄，不可刪除' : '刪除品項'}
+                            onClick={() => setDeleteTarget(item)}
+                            className={`!min-h-0 h-9 px-0 text-xs whitespace-nowrap ${hasRecords ? 'opacity-40 cursor-not-allowed text-stone-400' : 'text-red-700'}`}
+                          >
+                            刪除
+                          </Button>
+                        ) : null}
                       </div>
-                    ) : (
-                      <Button type="button" variant="secondary" onClick={() => openPriceHistory(item)} className="!min-h-0 h-9 w-full text-xs">調價紀錄</Button>
-                    )}
+                    ) : Number(item.lastUnitPrice) > 0 ? (
+                      <Button type="button" variant="secondary" onClick={() => openPriceHistory(item)} className="!min-h-0 h-9 w-full text-xs">查看調價紀錄</Button>
+                    ) : null}
                   </div>
                 ) : null}
               </li>

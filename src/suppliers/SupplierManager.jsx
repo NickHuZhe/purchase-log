@@ -6,6 +6,7 @@ export function SupplierManager({
   perms = {},
   suppliers,
   items,
+  purchaseItems = [],
   onAddSupplier,
   onUpdateSupplier,
   onToggleSupplierPaused,
@@ -38,6 +39,7 @@ export function SupplierManager({
         perms={perms}
         suppliers={suppliers}
         items={items}
+        purchaseItems={purchaseItems}
         supplierId={selectedSupplierId}
         onClose={() => setSelectedSupplierId('')}
         onAddItem={onAddItem}

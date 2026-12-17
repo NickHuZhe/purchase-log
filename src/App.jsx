@@ -326,6 +326,7 @@ export default function App() {
             perms={perms}
             suppliers={store.suppliers}
             items={store.items}
+            purchaseItems={store.purchase_items}
             onAddSupplier={handleAddSupplier}
             onUpdateSupplier={handleUpdateSupplier}
             onToggleSupplierPaused={handleToggleSupplierPaused}
