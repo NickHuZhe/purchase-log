@@ -6,7 +6,7 @@ import { getItemsForSupplier } from './catalog'
 const UNIT_OPTIONS = ['公斤', '台斤', '箱', '籃', '包', '罐', '片', '條']
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 
-export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId, onClose, onAddItem, onUpdateItem, onToggleItemPaused, onMoveItem, onDeleteItem }) {
+export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseItems = [], supplierId, onClose, onAddItem, onUpdateItem, onToggleItemPaused, onMoveItem, onDeleteItem }) {
   const [formOpen, setFormOpen] = useState(false)
   const [expandedId, setExpandedId] = useState('')
   const [editingId, setEditingId] = useState('')
@@ -51,6 +51,8 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, supplierId
 
   async function openPriceHistory(item) {
     setHistoryTarget(item)
+    setAdjustPrice("")
+    setAdjustErr("")
     setPriceLogs([])
     if (!supabase) return
     setLogsLoading(true)
