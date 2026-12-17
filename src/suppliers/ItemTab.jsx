@@ -83,7 +83,16 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseIt
     onUpdateItem?.(historyTarget.id, { name: historyTarget.name, unit: historyTarget.unit, lastUnitPrice: nextP });
     setHistoryTarget((prev) => (prev ? { ...prev, lastUnitPrice: nextP } : null));
     setAdjustPrice('');
-    setPriceLogs((prev) => [{ id: crypto.randomUUID(), item_id: historyTarget.id, old_price: Number(historyTarget.lastUnitPrice) || 0, new_price: nextP, changed_by: '已更新', changed_at: new Date().toISOString() }, ...prev]);
+    setPriceLogs((prev) => {
+      const latest = prev[0]
+      const now = new Date()
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+      const latestDate = latest?.changed_at ? (() => { const d = new Date(latest.changed_at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })() : ''
+      if (latest && latestDate === todayStr && Number(latest.old_price) === nextP) {
+        return prev.slice(1)
+      }
+      return [{ id: crypto.randomUUID(), item_id: historyTarget.id, old_price: Number(historyTarget.lastUnitPrice) || 0, new_price: nextP, changed_by: '已更新', changed_at: now.toISOString() }, ...prev]
+    });
   }
   function startEdit(item) {
     setEditingId(item.id)

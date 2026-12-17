@@ -165,12 +165,27 @@ export default function App() {
     const oldP = Number(oldItem?.lastUnitPrice) || 0
     const newP = Number(lastUnitPrice) || 0
     if (oldItem && oldP > 0 && newP > 0 && oldP !== newP && supabase) {
-      supabase.from('item_price_logs').insert({
-        item_id: itemId,
-        old_price: oldP,
-        new_price: newP,
-        changed_by: user?.name || '同仁',
-      }).then(() => {})
+      supabase
+        .from('item_price_logs')
+        .select('*')
+        .eq('item_id', itemId)
+        .order('changed_at', { ascending: false })
+        .limit(1)
+        .then(({ data }) => {
+          const latest = data?.[0]
+          const todayStr = getLocalToday()
+          const latestDate = latest?.changed_at ? (() => { const d = new Date(latest.changed_at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })() : ''
+          if (latest && latestDate === todayStr && Number(latest.old_price) === newP) {
+            supabase.from('item_price_logs').delete().eq('id', latest.id).then(() => {})
+          } else {
+            supabase.from('item_price_logs').insert({
+              item_id: itemId,
+              old_price: oldP,
+              new_price: newP,
+              changed_by: user?.name || '同仁',
+            }).then(() => {})
+          }
+        })
     }
     cloud.updateItem(itemId, { name, unit, lastUnitPrice })
     setStore((prev) => ({
