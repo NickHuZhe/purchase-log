@@ -9,7 +9,7 @@ function getLocalToday() {
 }
 
 export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
-  const firstSup = suppliers[0]?.id || ''
+  const firstSup = ''
   const firstItems = items.filter((i) => i.supplierId === firstSup)
 
   const today = getLocalToday()
@@ -27,16 +27,8 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
-    if (suppliers.length === 0) return
-    const validSup = suppliers.some((s) => s.id === supplierId) ? supplierId : suppliers[0].id
-    const supItems = items.filter((i) => i.supplierId === validSup)
-    if (validSup !== supplierId) {
-      const first = supItems[0] || null
-      setSupplierId(validSup)
-      setItemId(first?.id || ""); setActiveUnit(first?.unit === '台斤&件' ? '台斤' : '')
-      setUnitPrice(first ? String(first.lastUnitPrice) : "")
-      return
-    }
+    if (!supplierId) return
+    const supItems = items.filter((i) => i.supplierId === supplierId)
     if (supItems.length > 0 && !supItems.some((i) => i.id === itemId)) {
       setItemId(supItems[0].id); setActiveUnit(supItems[0].unit === '台斤&件' ? '台斤' : '')
       setUnitPrice(String(supItems[0].lastUnitPrice))
@@ -162,7 +154,9 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
             <p className="text-[11px] text-stone-400">已有暫存品項，日期與廠商已鎖定（清空暫存即可更換）</p>
           ) : null}
         </div>
-        <div className="flex items-center gap-1.5">
+        {supplierId ? (
+          <>
+            <div className="flex items-center gap-1.5">
           <div className="min-w-0 flex-1">
             <SelectBox value={itemId} disabled={supplierItems.length === 0} placeholder="尚無品項" options={supplierItems.map((i) => ({ value: i.id, label: i.name }))} onChange={handleItemChange} />
           </div>
@@ -285,6 +279,12 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
             <Button type="button" onClick={handleConfirmSubmit} className="w-full">確認送出</Button>
           </div>
         </Modal>
+          </>
+        ) : (
+          <p className="rounded-[2px] border border-dashed border-[#8d9cb8] bg-[#f8faff] px-3 py-4 text-center text-xs text-stone-500">
+            請先確認上方進貨日期並選擇廠商，即可開始選取品項
+          </p>
+        )}
       </form>
     </WindowPanel>
   )
