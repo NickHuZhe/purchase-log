@@ -27,7 +27,7 @@ export function SelectBox({ value, options, onChange, placeholder = '請選擇',
       </button>
 
       {open ? (
-        <div className="absolute left-0 right-0 z-30 mt-1 max-h-56 overflow-y-auto rounded-[4px] border border-[#4c5d7a] bg-white p-1 shadow-lg">
+        <div className="absolute left-0 right-0 z-50 mt-1 max-h-56 overflow-y-auto rounded-[4px] border border-[#4c5d7a] bg-white p-1 shadow-lg">
           {options.map((opt) => {
             const active = opt.value === value
             return (

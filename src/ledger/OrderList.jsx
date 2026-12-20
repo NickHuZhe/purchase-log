@@ -220,7 +220,7 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
       </Modal>
       {entryOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3">
-          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto space-y-2">
+          <div className="w-full max-w-md space-y-2 overflow-visible">
             {isValidElement(entryForm) ? cloneElement(entryForm, { onClose: () => setEntryOpen(false) }) : entryForm}
           </div>
         </div>
