@@ -16,7 +16,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
   const [entryDate, setEntryDate] = useState(today)
   const [supplierId, setSupplierId] = useState(firstSup)
   const [itemId, setItemId] = useState(firstItems[0]?.id || '')
-  const [qty, setQty] = useState('1')
+  const [qty, setQty] = useState('')
   const [activeUnit, setActiveUnit] = useState('')
   const isFirstMkt = Boolean(firstItems[0] && !(Number(firstItems[0].lastUnitPrice) > 0))
   const [unitPrice, setUnitPrice] = useState(isFirstMkt ? '' : String(firstItems[0]?.lastUnitPrice || ''))
@@ -42,6 +42,9 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
   const unitLabel = isDualUnit ? (activeUnit || '台斤') : (selectedItem?.unit || '單位')
   const isMarketItem = Boolean(selectedItem && !(Number(selectedItem.lastUnitPrice) > 0))
   const draftTotal = round1(draft.reduce((sum, row) => sum + calcSubtotal(row.qty, row.unitPrice, row.unit), 0))
+  const curPreviewQty = qty === '' ? 1 : (Number(qty) || 0)
+  const curPreviewPrice = priceUnlocked ? (round1(unitPrice) || 0) : (round1(selectedItem?.lastUnitPrice) || 0)
+  const curPreviewSub = selectedItem && curPreviewQty > 0 && curPreviewPrice > 0 ? calcSubtotal(curPreviewQty, curPreviewPrice, unitLabel) : 0
 
   function handleSupplierChange(nextId) {
     if (draft.length > 0) return setError('請先送出或清空暫存，再換廠商')
@@ -67,7 +70,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
 
   function handleAddDraft(e) {
     e.preventDefault()
-    const parsedQty = Number(qty)
+    const parsedQty = qty === '' ? 1 : Number(qty)
     const basePrice = round1(selectedItem?.lastUnitPrice)
     const parsedPrice = priceUnlocked ? round1(unitPrice) : basePrice
     if (!supplierId || !selectedItem) return setError('這家廠商還沒有品項，請先建立')
@@ -86,7 +89,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
         unitPrice: parsedPrice,
       },
     ])
-    setQty('1')
+    setQty('')
     const mkt = !(Number(selectedItem.lastUnitPrice) > 0)
     setUnitPrice(mkt ? '' : String(selectedItem.lastUnitPrice || ''))
     setPriceUnlocked(mkt)
@@ -158,10 +161,10 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
           <>
             <div className="flex items-center gap-1.5">
           <div className="min-w-0 flex-1">
-            <SelectBox value={itemId} disabled={supplierItems.length === 0} placeholder="尚無品項" options={supplierItems.map((i) => ({ value: i.id, label: i.name }))} onChange={handleItemChange} />
+            <SelectBox value={itemId} disabled={supplierItems.length === 0} placeholder="尚無品項" options={supplierItems.map((i) => ({ value: i.id, label: draft.some((d) => d.itemId === i.id) ? `✓ ${i.name}` : i.name }))} onChange={handleItemChange} />
           </div>
           <div className="relative w-24 shrink-0">
-            <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="數量" className="pr-9 text-right" />
+            <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="1" className="pr-9 text-right" />
             {isDualUnit ? (
               <button
                 type="button"
@@ -177,7 +180,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
           </div>
           <div className="relative w-24 shrink-0">
             {priceUnlocked ? (
-              <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={isMarketItem ? "市價" : "單價"} className={isMarketItem ? "text-right" : "pr-6 text-right"} />
+              <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={isMarketItem ? "市價" : "單價"} className="text-right" />
             ) : (
               <button
                 type="button"
@@ -190,22 +193,12 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
                 <span className="text-[10px] text-stone-400">✎</span>
               </button>
             )}
-            {!isMarketItem && priceUnlocked ? (
-              <button
-                type="button"
-                onClick={() => { setUnitPrice(String(selectedItem?.lastUnitPrice || '')); setPriceUnlocked(false) }}
-                aria-label="恢復預設單價"
-                title="恢復預設單價"
-                className="absolute inset-y-0 right-1.5 flex items-center text-xs text-stone-400 hover:text-stone-700"
-              >
-                ↺
-              </button>
-            ) : null}
+            
           </div>
         </div>
         {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
         {notice ? <p role="status" className="rounded-[2px] bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p> : null}
-        <Button type="submit" variant="secondary" disabled={supplierItems.length === 0} className="w-full">加入暫存</Button>
+        <Button type="submit" variant="secondary" disabled={supplierItems.length === 0} className="w-full">{curPreviewSub > 0 ? `加入暫存（NT$ ${curPreviewSub.toLocaleString()}）` : "加入暫存"}</Button>
 
         <div className="space-y-2 border-t border-stone-200 pt-3">
           <div className="flex items-baseline justify-between">
