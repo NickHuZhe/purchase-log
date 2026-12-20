@@ -232,32 +232,87 @@ export default function App() {
     return { ok: true }
   }
 
-  function handleAddEntry({ date, supplierId, itemId, qty, baseUnitPrice, unitPrice }) {
-    const orderId = crypto.randomUUID()
+  function mergeEntryQty(a, b, unit) {
+    if (unit === '台斤' || unit === '斤') {
+      const toTael = (v) => {
+        const n = Number(v) || 0
+        const j = Math.floor(n)
+        return j * 16 + Math.round((n - j) * 100)
+      }
+      const totalTael = toTael(a) + toTael(b)
+      const j = Math.floor(totalTael / 16)
+      const t = totalTael % 16
+      return t === 0 ? j : Number(`${j}.${String(t).padStart(2, '0')}`)
+    }
+    return round1((Number(a) || 0) + (Number(b) || 0))
+  }
+
+  function handleAddEntry(payload) {
+    const targetDate = payload.date || getLocalToday()
+    const supplierId = payload.supplierId
+    const incomingList = Array.isArray(payload.items)
+      ? payload.items
+      : [{ itemId: payload.itemId, qty: payload.qty, baseUnitPrice: payload.baseUnitPrice, unitPrice: payload.unitPrice }]
+    if (incomingList.length === 0) return
+
     const now = new Date()
     const createdStamp = `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
-    const newOrder = {
-      id: orderId,
-      date: date || getLocalToday(),
-      supplierId,
-      recorderId: user.id || null,
-      recorderName: user.name,
-      note: createdStamp,
-      createdAt: createdStamp,
+
+    const sameDayOrders = store.purchase_orders.filter((o) => o.date === targetDate && o.supplierId === supplierId)
+    const existingOrder = sameDayOrders[0] || null
+    const sameOrderIds = new Set(sameDayOrders.map((o) => o.id))
+
+    let targetOrder = existingOrder
+    let orderCreated = false
+    if (!targetOrder) {
+      targetOrder = {
+        id: crypto.randomUUID(),
+        date: targetDate,
+        supplierId,
+        recorderId: user.id || null,
+        recorderName: user.name,
+        note: createdStamp,
+        createdAt: createdStamp,
+      }
+      orderCreated = true
     }
-    const newItem = {
-      id: crypto.randomUUID(),
-      orderId,
-      itemId,
-      qty,
-      baseUnitPrice: baseUnitPrice ?? unitPrice,
-      unitPrice,
+
+    let nextPurchaseItems = [...store.purchase_items]
+    let needCreateOrderInCloud = orderCreated
+
+    for (const entry of incomingList) {
+      const itemMeta = store.items.find((i) => i.id === entry.itemId)
+      const matchIdx = nextPurchaseItems.findIndex(
+        (pi) => sameOrderIds.has(pi.orderId) && pi.itemId === entry.itemId && Number(pi.unitPrice) === Number(entry.unitPrice),
+      )
+      if (matchIdx >= 0) {
+        const matched = nextPurchaseItems[matchIdx]
+        const mergedQty = mergeEntryQty(matched.qty, entry.qty, itemMeta?.unit || '')
+        nextPurchaseItems[matchIdx] = { ...matched, qty: mergedQty }
+        cloud.updateEntry(matched.id, { qty: mergedQty, unitPrice: matched.unitPrice })
+      } else {
+        const newItem = {
+          id: crypto.randomUUID(),
+          orderId: targetOrder.id,
+          itemId: entry.itemId,
+          qty: entry.qty,
+          baseUnitPrice: entry.baseUnitPrice ?? entry.unitPrice,
+          unitPrice: entry.unitPrice,
+        }
+        nextPurchaseItems = [newItem, ...nextPurchaseItems]
+        if (needCreateOrderInCloud) {
+          cloud.addEntry(targetOrder, newItem)
+          needCreateOrderInCloud = false
+        } else {
+          cloud.addEntry(null, newItem)
+        }
+      }
     }
-    cloud.addEntry(newOrder, newItem)
+
     setStore((prev) => ({
       ...prev,
-      purchase_orders: [newOrder, ...prev.purchase_orders],
-      purchase_items: [newItem, ...prev.purchase_items],
+      purchase_orders: orderCreated ? [targetOrder, ...prev.purchase_orders] : prev.purchase_orders,
+      purchase_items: nextPurchaseItems,
     }))
   }
 

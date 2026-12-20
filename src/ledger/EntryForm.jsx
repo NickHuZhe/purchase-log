@@ -99,16 +99,16 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
   function handleConfirmSubmit() {
     if (draft.length === 0) return setConfirmOpen(false)
     const count = draft.length
-    for (const row of draft) {
-      onAddEntry({
-        date: entryDate || today,
-        supplierId,
+    onAddEntry({
+      date: entryDate || today,
+      supplierId,
+      items: draft.map((row) => ({
         itemId: row.itemId,
         qty: row.qty,
         baseUnitPrice: row.baseUnitPrice,
         unitPrice: row.unitPrice,
-      })
-    }
+      })),
+    })
     setDraft([])
     setConfirmOpen(false)
     setError('')
@@ -133,15 +133,30 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
       }
     >
       <form onSubmit={handleAddDraft} className="space-y-3">
-        <div className="grid grid-cols-[8.5rem_1fr] gap-1.5">
-          <input
-            type="date"
-            value={entryDate}
-            max={today}
-            onChange={(e) => { if (e.target.value && e.target.value <= today) setEntryDate(e.target.value) }}
-            className="h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-xs font-semibold tabular-nums text-[#1f2b40]"
-          />
-          <SelectBox value={supplierId} options={suppliers.map((s) => ({ value: s.id, label: s.name }))} onChange={handleSupplierChange} placeholder="請選擇廠商" />
+        <div className="space-y-1">
+          <div className="grid grid-cols-[8.5rem_1fr] gap-1.5">
+            <input
+              type="date"
+              value={entryDate}
+              max={today}
+              disabled={draft.length > 0}
+              onChange={(e) => {
+                if (draft.length > 0) return setError('請先送出或清空暫存，再改日期')
+                if (e.target.value && e.target.value <= today) setEntryDate(e.target.value)
+              }}
+              className={`h-11 w-full rounded-[2px] border px-2 text-xs font-semibold tabular-nums ${draft.length > 0 ? 'cursor-not-allowed border-stone-300 bg-stone-100 text-stone-400' : 'border-[#6f82a3] bg-[#f8faff] text-[#1f2b40]'}`}
+            />
+            <SelectBox
+              value={supplierId}
+              disabled={draft.length > 0}
+              options={suppliers.map((s) => ({ value: s.id, label: s.name }))}
+              onChange={handleSupplierChange}
+              placeholder="請選擇廠商"
+            />
+          </div>
+          {draft.length > 0 ? (
+            <p className="text-[11px] text-stone-400">已有暫存品項，日期與廠商已鎖定（清空暫存即可更換）</p>
+          ) : null}
         </div>
         <div className="flex items-center gap-1.5">
           <div className="min-w-0 flex-1">
