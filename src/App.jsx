@@ -282,12 +282,13 @@ export default function App() {
 
     for (const entry of incomingList) {
       const itemMeta = store.items.find((i) => i.id === entry.itemId)
+      const entryUnit = entry.unit || itemMeta?.unit || ''
       const matchIdx = nextPurchaseItems.findIndex(
-        (pi) => sameOrderIds.has(pi.orderId) && pi.itemId === entry.itemId && Number(pi.unitPrice) === Number(entry.unitPrice),
+        (pi) => sameOrderIds.has(pi.orderId) && pi.itemId === entry.itemId && (pi.unit || itemMeta?.unit || '') === entryUnit && Number(pi.unitPrice) === Number(entry.unitPrice),
       )
       if (matchIdx >= 0) {
         const matched = nextPurchaseItems[matchIdx]
-        const mergedQty = mergeEntryQty(matched.qty, entry.qty, itemMeta?.unit || '')
+        const mergedQty = mergeEntryQty(matched.qty, entry.qty, entryUnit)
         nextPurchaseItems[matchIdx] = { ...matched, qty: mergedQty }
         cloud.updateEntry(matched.id, { qty: mergedQty, unitPrice: matched.unitPrice })
       } else {
@@ -295,6 +296,7 @@ export default function App() {
           id: crypto.randomUUID(),
           orderId: targetOrder.id,
           itemId: entry.itemId,
+          unit: entryUnit,
           qty: entry.qty,
           baseUnitPrice: entry.baseUnitPrice ?? entry.unitPrice,
           unitPrice: entry.unitPrice,
@@ -364,11 +366,11 @@ export default function App() {
       createdAt: order?.createdAt || order?.note || '',
       supplierName: supplier?.name || '未指定廠商',
       itemName: item?.name || '未指定品項',
-      unit: item?.unit || '',
+      unit: pi.unit || item?.unit || '',
       qty: pi.qty,
       baseUnitPrice: pi.baseUnitPrice ?? pi.unitPrice,
       unitPrice: pi.unitPrice,
-      subtotal: calcSubtotal(pi.qty, pi.unitPrice, item?.unit || ''),
+      subtotal: calcSubtotal(pi.qty, pi.unitPrice, pi.unit || item?.unit || ''),
     }
   })
 

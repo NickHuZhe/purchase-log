@@ -17,6 +17,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
   const [supplierId, setSupplierId] = useState(firstSup)
   const [itemId, setItemId] = useState(firstItems[0]?.id || '')
   const [qty, setQty] = useState('1')
+  const [activeUnit, setActiveUnit] = useState('')
   const isFirstMkt = Boolean(firstItems[0] && !(Number(firstItems[0].lastUnitPrice) > 0))
   const [unitPrice, setUnitPrice] = useState(isFirstMkt ? '' : String(firstItems[0]?.lastUnitPrice || ''))
   const [priceUnlocked, setPriceUnlocked] = useState(isFirstMkt)
@@ -32,12 +33,12 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
     if (validSup !== supplierId) {
       const first = supItems[0] || null
       setSupplierId(validSup)
-      setItemId(first?.id || "")
+      setItemId(first?.id || ""); setActiveUnit(first?.unit === '台斤&件' ? '台斤' : '')
       setUnitPrice(first ? String(first.lastUnitPrice) : "")
       return
     }
     if (supItems.length > 0 && !supItems.some((i) => i.id === itemId)) {
-      setItemId(supItems[0].id)
+      setItemId(supItems[0].id); setActiveUnit(supItems[0].unit === '台斤&件' ? '台斤' : '')
       setUnitPrice(String(supItems[0].lastUnitPrice))
     }
   }, [suppliers, items, supplierId, itemId])
@@ -45,7 +46,8 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
   const supplier = suppliers.find((s) => s.id === supplierId) || null
   const supplierItems = items.filter((i) => i.supplierId === supplierId)
   const selectedItem = supplierItems.find((i) => i.id === itemId) || null
-  const unitLabel = selectedItem?.unit || '單位'
+  const isDualUnit = selectedItem?.unit === '台斤&件'
+  const unitLabel = isDualUnit ? (activeUnit || '台斤') : (selectedItem?.unit || '單位')
   const isMarketItem = Boolean(selectedItem && !(Number(selectedItem.lastUnitPrice) > 0))
   const draftTotal = round1(draft.reduce((sum, row) => sum + calcSubtotal(row.qty, row.unitPrice, row.unit), 0))
 
@@ -53,7 +55,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
     if (draft.length > 0) return setError('請先送出或清空暫存，再換廠商')
     setSupplierId(nextId)
     const first = items.filter((i) => i.supplierId === nextId)[0] || null
-    setItemId(first?.id || '')
+    setItemId(first?.id || ''); setActiveUnit(first?.unit === '台斤&件' ? '台斤' : '')
     const mkt = Boolean(first && !(Number(first.lastUnitPrice) > 0))
     setUnitPrice(mkt ? '' : (first ? String(first.lastUnitPrice) : ''))
     setPriceUnlocked(mkt)
@@ -63,6 +65,8 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
 
   function handleItemChange(nextId) {
     setItemId(nextId)
+    const nextFound = supplierItems.find((i) => i.id === nextId)
+    setActiveUnit(nextFound?.unit === '台斤&件' ? '台斤' : '')
     const found = supplierItems.find((i) => i.id === nextId)
     const mkt = Boolean(found && !(Number(found.lastUnitPrice) > 0))
     setUnitPrice(mkt ? '' : (found ? String(found.lastUnitPrice) : ''))
@@ -84,7 +88,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
         key: `${Date.now()}-${prev.length}`,
         itemId: selectedItem.id,
         name: selectedItem.name,
-        unit: selectedItem.unit,
+        unit: unitLabel,
         qty: parsedQty,
         baseUnitPrice: basePrice,
         unitPrice: parsedPrice,
@@ -164,7 +168,18 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
           </div>
           <div className="relative w-24 shrink-0">
             <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="數量" className="pr-9 text-right" />
-            <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[11px] font-medium text-stone-500">{unitLabel}</span>
+            {isDualUnit ? (
+              <button
+                type="button"
+                onClick={() => setActiveUnit((u) => (u === '件' ? '台斤' : '件'))}
+                title="點擊切換台斤 / 件"
+                className="absolute inset-y-1 right-1 flex items-center rounded-[2px] border border-[#6f82a3] bg-[#eef3fc] px-1.5 text-[11px] font-semibold text-[#1f2b40] active:bg-[#dce6f7]"
+              >
+                {unitLabel}⇄
+              </button>
+            ) : (
+              <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[11px] font-medium text-stone-500">{unitLabel}</span>
+            )}
           </div>
           <div className="relative w-24 shrink-0">
             {priceUnlocked ? (
