@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { RoBanner, RoBottomBar, RoMiniBtn, WindowPanel } from '../ui'
+import { Modal, RoBanner, RoBottomBar, RoMiniBtn, WindowPanel } from '../ui'
 
 const SAVED_ACC_KEY = 'purchase_log_saved_account'
 
@@ -9,9 +9,10 @@ export function LoginView({ onLogin }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [bindPrompt, setBindPrompt] = useState(null)
+  const [blockedMsg, setBlockedMsg] = useState('')
 
-  async function handleSubmit(e) {
-    e.preventDefault()
+  async function runLogin(confirmBind = false) {
     const cleanAccount = account.trim()
     if (!cleanAccount || !password) {
       setError('請輸入帳號與密碼')
@@ -20,10 +21,21 @@ export function LoginView({ onLogin }) {
     setError('')
     setLoading(true)
     try {
-      const result = await onLogin({ account: cleanAccount, password })
+      const result = await onLogin({ account: cleanAccount, password, confirmBind })
+      if (result?.needBindConfirm) {
+        setBindPrompt({ staffName: result.staffName, deviceInfo: result.deviceInfo })
+        return
+      }
+      if (result?.deviceBlocked) {
+        setBlockedMsg(result.message || '此帳號已綁定其他裝置')
+        return
+      }
       if (result && !result.ok) {
         setError(result.message || '帳號或密碼錯誤')
-      } else if (keepAccount) {
+        return
+      }
+      setBindPrompt(null)
+      if (keepAccount) {
         localStorage.setItem(SAVED_ACC_KEY, cleanAccount)
       } else {
         localStorage.removeItem(SAVED_ACC_KEY)
@@ -37,12 +49,18 @@ export function LoginView({ onLogin }) {
     <main className="flex min-h-screen items-center bg-stone-50 p-4">
       <div className="mx-auto w-full max-w-sm">
         <WindowPanel title="食見生活">
-          <form onSubmit={handleSubmit} className="space-y-2.5 text-xs text-[#1f2b40]">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              runLogin(false)
+            }}
+            className="space-y-2.5 text-xs text-[#1f2b40]"
+          >
             <RoBanner>請輸入員工編號與密碼登入系統。</RoBanner>
 
             <div className="flex items-center gap-2">
-              <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#1f2b40]">
-                <span>員工帳號</span>
+              <span className="inline-flex shrink-0 items-center font-semibold text-[#1f2b40]">
+                員工帳號
               </span>
               <input
                 type="text"
@@ -73,8 +91,8 @@ export function LoginView({ onLogin }) {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#1f2b40]">
-                <span>登入密碼</span>
+              <span className="inline-flex shrink-0 items-center font-semibold text-[#1f2b40]">
+                登入密碼
               </span>
               <input
                 type="password"
@@ -109,6 +127,43 @@ export function LoginView({ onLogin }) {
           </form>
         </WindowPanel>
       </div>
+
+      <Modal open={Boolean(bindPrompt)} title="首次登入裝置綁定" onClose={() => setBindPrompt(null)}>
+        <div className="space-y-3 text-xs text-[#1f2b40]">
+          <RoBanner>為確保帳號安全，首次登入將綁定目前使用的裝置。</RoBanner>
+          <p className="leading-relaxed text-stone-700">
+            同仁「<span className="font-semibold text-[#1f2b40]">{bindPrompt?.staffName}</span>」即將與目前裝置
+            （<span className="font-semibold text-[#1f2b40]">{bindPrompt?.deviceInfo}</span>）進行唯一綁定。
+            綁定後僅限此裝置登入，若非本人常用手機請按取消。
+          </p>
+          <RoBottomBar>
+            <span className="text-[11px] text-stone-500">換機需由主管解除綁定</span>
+            <div className="flex items-center gap-1.5">
+              <RoMiniBtn onClick={() => setBindPrompt(null)}>取消</RoMiniBtn>
+              <RoMiniBtn
+                disabled={loading}
+                onClick={() => runLogin(true)}
+                className="border-[#4a6ba3] font-semibold"
+              >
+                {loading ? '綁定中…' : '確認綁定'}
+              </RoMiniBtn>
+            </div>
+          </RoBottomBar>
+        </div>
+      </Modal>
+
+      <Modal open={Boolean(blockedMsg)} title="裝置驗證未通過" onClose={() => setBlockedMsg('')}>
+        <div className="space-y-3 text-xs text-[#1f2b40]">
+          <RoBanner>偵測到非原綁定裝置，系統已自動攔截登入。</RoBanner>
+          <p className="leading-relaxed text-red-700">{blockedMsg}</p>
+          <RoBottomBar>
+            <span className="text-[11px] text-stone-500">僅限原綁定手機開啟</span>
+            <RoMiniBtn onClick={() => setBlockedMsg('')} className="border-[#4a6ba3] font-semibold">
+              我知道了
+            </RoMiniBtn>
+          </RoBottomBar>
+        </div>
+      </Modal>
     </main>
   )
 }

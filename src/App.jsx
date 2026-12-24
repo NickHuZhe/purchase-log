@@ -96,7 +96,7 @@ export default function App() {
     return () => sub.subscription.unsubscribe()
   }, [])
 
-  async function handleLogin({ account, password }) {
+  async function handleLogin({ account, password, confirmBind = false }) {
     if (!supabase) return { ok: false, message: "尚未設定雲端連線" }
     const isLegacy = account === "7777777" || account === "aaaaaa"
     const email = account.includes("@") ? account : `${account}@store.${isLegacy ? "local" : "app"}`
@@ -108,7 +108,7 @@ export default function App() {
       const localToken = getOrCreateDeviceToken()
       if (!localToken) {
         await supabase.auth.signOut()
-        return { ok: false, message: "請勿使用無痕視窗登入，請改用一般瀏覽器開啟" }
+        return { ok: false, deviceBlocked: true, message: "偵測到無痕或私密瀏覽模式，請改用一般瀏覽器開啟並登入。" }
       }
       const { data: prof } = await supabase
         .from('staff_profiles')
@@ -116,18 +116,32 @@ export default function App() {
         .eq('id', u.id)
         .maybeSingle()
       const boundId = prof?.bound_device_id || ''
+      const devSummary = getDeviceSummary()
       if (boundId && boundId !== localToken) {
         await supabase.auth.signOut()
         const devHint = prof?.bound_device_info ? `（${prof.bound_device_info}）` : ''
-        return { ok: false, message: `此帳號已綁定其他裝置${devHint}，如需換機請洽主管解除綁定` }
+        return {
+          ok: false,
+          deviceBlocked: true,
+          message: `此帳號已綁定其他裝置${devHint}，無法在此裝置登入。如需更換手機，請洽主管解除裝置綁定。`,
+        }
       }
       if (!boundId) {
+        if (!confirmBind) {
+          await supabase.auth.signOut()
+          return {
+            ok: false,
+            needBindConfirm: true,
+            staffName: prof?.name || u.user_metadata?.name || account,
+            deviceInfo: devSummary,
+          }
+        }
         await supabase.from('staff_profiles').upsert({
           id: u.id,
           name: prof?.name || u.user_metadata?.name || account,
           role: prof?.role || u.user_metadata?.role || 'staff',
           bound_device_id: localToken,
-          bound_device_info: getDeviceSummary(),
+          bound_device_info: devSummary,
         })
       }
     }
