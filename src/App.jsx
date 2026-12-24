@@ -49,6 +49,7 @@ function getDeviceSummary() {
 export default function App() {
   const [user, setUser] = useState(null)
   const checkingLoginRef = useRef(false)
+  const pendingUserRef = useRef(null)
   const [showNotice, setShowNotice] = useState(true)
   const [showProfile, setShowProfile] = useState(false)
   const [showSuppliers, setShowSuppliers] = useState(false)
@@ -101,37 +102,51 @@ export default function App() {
     if (!supabase) return { ok: false, message: "尚未設定雲端連線" }
     checkingLoginRef.current = true
     try {
-    const isLegacy = account === "7777777" || account === "aaaaaa"
-    const email = account.includes("@") ? account : `${account}@store.${isLegacy ? "local" : "app"}`
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) return { ok: false, message: "帳號或密碼輸入錯誤，請重新確認" }
-    const u = data.user
+      if (confirmBind && pendingUserRef.current) {
+        const { u, prof, account: acc, localToken, devSummary } = pendingUserRef.current
+        await supabase.from('staff_profiles').upsert({
+          id: u.id,
+          name: prof?.name || u.user_metadata?.name || acc,
+          role: prof?.role || u.user_metadata?.role || 'staff',
+          bound_device_id: localToken,
+          bound_device_info: devSummary,
+        })
+        pendingUserRef.current = null
+        setShowNotice(true)
+        await syncUserProfile(u)
+        return { ok: true }
+      }
 
-    if (account !== "7777777") {
-      const localToken = getOrCreateDeviceToken()
-      if (!localToken) {
-        await supabase.auth.signOut()
-        return { ok: false, deviceBlocked: true, message: "偵測到無痕或私密瀏覽模式，請改用一般瀏覽器開啟並登入。" }
-      }
-      const { data: prof } = await supabase
-        .from('staff_profiles')
-        .select('name, role, bound_device_id, bound_device_info')
-        .eq('id', u.id)
-        .maybeSingle()
-      const boundId = prof?.bound_device_id || ''
-      const devSummary = getDeviceSummary()
-      if (boundId && boundId !== localToken) {
-        await supabase.auth.signOut()
-        const devHint = prof?.bound_device_info ? `（${prof.bound_device_info}）` : ''
-        return {
-          ok: false,
-          deviceBlocked: true,
-          message: `此帳號已綁定其他裝置${devHint}，無法在此裝置登入。如需更換手機，請洽主管解除裝置綁定。`,
-        }
-      }
-      if (!boundId) {
-        if (!confirmBind) {
+      const isLegacy = account === "7777777" || account === "aaaaaa"
+      const email = account.includes("@") ? account : `${account}@store.${isLegacy ? "local" : "app"}`
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+      if (error) return { ok: false, message: "帳號或密碼輸入錯誤，請重新確認" }
+      const u = data.user
+
+      if (account !== "7777777") {
+        const localToken = getOrCreateDeviceToken()
+        if (!localToken) {
           await supabase.auth.signOut()
+          return { ok: false, deviceBlocked: true, message: "偵測到無痕或私密瀏覽模式，請改用一般瀏覽器開啟並登入。" }
+        }
+        const { data: prof } = await supabase
+          .from('staff_profiles')
+          .select('name, role, bound_device_id, bound_device_info')
+          .eq('id', u.id)
+          .maybeSingle()
+        const boundId = prof?.bound_device_id || ''
+        const devSummary = getDeviceSummary()
+        if (boundId && boundId !== localToken) {
+          await supabase.auth.signOut()
+          const devHint = prof?.bound_device_info ? `（${prof.bound_device_info}）` : ''
+          return {
+            ok: false,
+            deviceBlocked: true,
+            message: `此帳號已綁定其他裝置${devHint}，無法在此裝置登入。如需更換手機，請洽主管解除裝置綁定。`,
+          }
+        }
+        if (!boundId) {
+          pendingUserRef.current = { u, prof, account, localToken, devSummary }
           return {
             ok: false,
             needBindConfirm: true,
@@ -139,19 +154,11 @@ export default function App() {
             deviceInfo: devSummary,
           }
         }
-        await supabase.from('staff_profiles').upsert({
-          id: u.id,
-          name: prof?.name || u.user_metadata?.name || account,
-          role: prof?.role || u.user_metadata?.role || 'staff',
-          bound_device_id: localToken,
-          bound_device_info: devSummary,
-        })
       }
-    }
 
-    setShowNotice(true)
-    await syncUserProfile(u)
-    return { ok: true }
+      setShowNotice(true)
+      await syncUserProfile(u)
+      return { ok: true }
     } finally {
       checkingLoginRef.current = false
     }
