@@ -137,11 +137,16 @@ export function SupplierTab({
                   onClick={() => setExpandedId(expanded ? "" : s.id)}
                   className={`flex min-h-7 min-w-0 flex-1 items-center gap-1.5 rounded-[2px] px-1 text-left text-sm active:bg-[#eef3fc] ${s.paused ? "opacity-50" : ""}`}
                 >
-                  <span className="truncate font-medium text-stone-900">
-                    {s.name}{s.paused ? "（已暫停）" : ""}
-                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-[#1f2b40]">
+                      {s.name}{s.paused ? <span className="ml-1 rounded-[2px] bg-stone-200 px-1 py-0.5 text-[10px] font-medium text-stone-600">已暫停</span> : null}
+                    </p>
+                    {Array.isArray(s.deliveryDays) && s.deliveryDays.length > 0 ? (
+                      <p className="truncate text-[11px] text-stone-400">配送：{s.deliveryDays.map((d) => d.replace('星期', '週')).join('、')}</p>
+                    ) : null}
+                  </div>
                 </button>
-                <RoMiniBtn onClick={() => onOpenItems?.(s.id)} className="shrink-0">
+                <RoMiniBtn onClick={() => onOpenItems?.(s.id)} className="w-[5.25rem] shrink-0 px-0 text-center tabular-nums">
                   品項（{count}）
                 </RoMiniBtn>
               </div>
@@ -172,6 +177,15 @@ export function SupplierTab({
         })}
       </ul>
       </RoSheet>
+
+      <div className="flex items-center justify-between border-t border-[#c5d1e6] pt-2 text-xs">
+        <div className="flex items-center gap-1.5">
+          <span className="rounded-[2px] border border-[#5c78a8] bg-gradient-to-b from-[#b7cef5] to-[#7fa4e0] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1f2b40]">
+            {suppliers.length}家
+          </span>
+          <span className="text-stone-500">點擊廠商可檢視電話、配送日與管理</span>
+        </div>
+      </div>
 
       <Modal open={Boolean(pending)} title={pending?.mode === 'edit' ? '確認修改廠商' : '確認新增廠商'} onClose={() => setPending(null)}>
         <div className="space-y-2 text-sm text-stone-700">
