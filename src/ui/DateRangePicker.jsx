@@ -49,14 +49,20 @@ export function DateRangePicker({ from, to, today, onChange }) {
 
   return (
     <div className="relative">
-      <Button
+      <button
         type="button"
-        variant="secondary"
         onClick={() => { setOpen((v) => !v); setPickStart(''); setErr('') }}
-        className="h-11 w-full whitespace-nowrap px-2 text-xs sm:text-sm tabular-nums"
+        className="flex h-9 w-full items-stretch overflow-hidden rounded-[2px] border border-[#7083a6] bg-white text-left text-[#1f2b40]"
       >
-        {btnLabel}
-      </Button>
+        <span className="flex min-w-0 flex-1 items-center truncate px-2 text-xs font-medium tabular-nums">
+          {btnLabel}
+        </span>
+        <span className="flex w-7 shrink-0 items-center justify-center border-l border-[#7083a6] bg-gradient-to-b from-[#e8f0fc] via-[#b7cef5] to-[#87ace6] shadow-[inset_0_1px_0_#ffffff] active:from-[#b7cef5] active:to-[#749ee0]">
+          <svg width="10" height="8" viewBox="0 0 10 8" aria-hidden="true">
+            <polygon points="1,1.5 9,1.5 5,6.8" fill="#8fb3eb" stroke="#364a6e" strokeWidth="1.1" strokeLinejoin="round" />
+          </svg>
+        </span>
+      </button>
       {open ? (
         <>
           <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
