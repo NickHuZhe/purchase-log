@@ -120,11 +120,11 @@ export function SupplierTab({
       </Modal>
 
       <RoSheet className="overflow-hidden">
-        <div className="grid grid-cols-[1fr_4.5rem] items-center border-b border-[#c5d1e6] bg-[#f8faff] px-2.5 py-1.5 text-xs font-semibold text-[#1f2b40]">
+        <div className="grid grid-cols-[1fr_5.25rem] items-center border-b border-[#c5d1e6] pb-1.5 text-xs font-semibold text-[#1f2b40]">
           <span>廠商名稱</span>
           <span className="text-right">品項管理</span>
         </div>
-        <ul className="max-h-[58vh] divide-y divide-stone-100 overflow-y-auto px-2">
+        <ul className="max-h-[58vh] divide-y divide-stone-100 overflow-y-auto">
         {suppliers.map((s, idx) => {
           const count = getItemsForSupplier(items, s.id).length
           const expanded = expandedId === s.id

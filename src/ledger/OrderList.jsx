@@ -140,8 +140,8 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
         </div>
       </div>
       {rangeError ? <p role="alert" className="rounded-[2px] bg-red-50 px-2.5 py-1.5 text-xs text-red-700">{rangeError}</p> : null}
-      <div className="-mx-4 border-y border-[#c5d1e6] bg-white">
-        <div className="grid grid-cols-[4rem_1fr_2.75rem_5rem] items-center border-b border-[#c5d1e6] bg-[#f8faff] px-2.5 py-1.5 text-xs font-semibold text-[#1f2b40]">
+      <div>
+        <div className="grid grid-cols-[4rem_1fr_2.75rem_5rem] items-center border-b border-[#c5d1e6] px-1 pb-1.5 text-xs font-semibold text-[#1f2b40]">
           <span>日期</span><span>廠商</span><span className="text-center">樣數</span><span className="text-right">金額</span>
         </div>
         <div className="max-h-[52vh] min-h-[13rem] overflow-y-auto divide-y divide-stone-100">
