@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { RoBanner, RoBottomBar, RoMiniBtn, RoSectionDot, WindowPanel } from '../ui'
+import { RoBanner, RoBottomBar, RoMiniBtn, WindowPanel } from '../ui'
 
 const SAVED_ACC_KEY = 'purchase_log_saved_account'
 
@@ -37,56 +37,58 @@ export function LoginView({ onLogin }) {
     <main className="flex min-h-screen items-center bg-stone-50 p-4">
       <div className="mx-auto w-full max-w-sm">
         <WindowPanel title="食見生活">
-          <form onSubmit={handleSubmit} className="space-y-3 text-xs text-[#1f2b40]">
+          <form onSubmit={handleSubmit} className="space-y-2.5 text-xs text-[#1f2b40]">
             <RoBanner>請輸入員工編號與密碼登入系統。</RoBanner>
 
-            <div className="space-y-1.5">
-              <RoSectionDot title="員工帳號" />
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  autoComplete="username"
-                  value={account}
-                  onChange={(e) => setAccount(e.target.value)}
-                  placeholder="請輸入員工編號"
-                  className="h-9 min-w-0 flex-1 rounded-[2px] border border-[#7083a6] bg-white px-2.5 text-xs font-medium tabular-nums text-[#1f2b40] shadow-[inset_0_1px_2px_rgba(31,43,64,0.06)] focus:border-[#46639c] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !keepAccount
-                    setKeepAccount(next)
-                    if (!next) localStorage.removeItem(SAVED_ACC_KEY)
-                  }}
-                  className="inline-flex shrink-0 items-center gap-1.5 py-1 text-xs font-medium text-[#1f2b40] select-none"
-                >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-[2px] border border-[#5d687a] bg-white shadow-[inset_0_1px_1px_rgba(0,0,0,0.12)]">
-                    {keepAccount ? (
-                      <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
-                        <path d="M2 6.2L4.8 9.2L10.2 2.8" stroke="#181c24" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    ) : null}
-                  </span>
-                  <span>記住帳號</span>
-                </button>
-              </div>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#1f2b40]">
+                <span className="h-2.5 w-2.5 rounded-full border border-[#a8383b] bg-gradient-to-br from-[#ff9e9e] to-[#d94848]" aria-hidden="true" />
+                <span>員工帳號</span>
+              </span>
+              <input
+                type="text"
+                autoComplete="username"
+                value={account}
+                onChange={(e) => setAccount(e.target.value)}
+                placeholder="員工編號"
+                className="h-8 min-w-0 flex-1 rounded-[2px] border border-[#7083a6] bg-white px-2 text-xs font-medium tabular-nums text-[#1f2b40] shadow-[inset_0_1px_2px_rgba(31,43,64,0.06)] focus:border-[#46639c] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !keepAccount
+                  setKeepAccount(next)
+                  if (!next) localStorage.removeItem(SAVED_ACC_KEY)
+                }}
+                className="inline-flex shrink-0 items-center gap-1 py-1 text-xs font-medium text-[#1f2b40] select-none"
+              >
+                <span className="flex h-3.5 w-3.5 items-center justify-center rounded-[2px] border border-[#5d687a] bg-white shadow-[inset_0_1px_1px_rgba(0,0,0,0.12)]">
+                  {keepAccount ? (
+                    <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                      <path d="M2 6.2L4.8 9.2L10.2 2.8" stroke="#181c24" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  ) : null}
+                </span>
+                <span>記住帳號</span>
+              </button>
             </div>
 
-            <div className="space-y-1.5">
-              <RoSectionDot title="登入密碼" />
-              <div className="flex items-center gap-2">
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="請輸入密碼"
-                  className="h-9 min-w-0 flex-1 rounded-[2px] border border-[#7083a6] bg-white px-2.5 text-xs text-[#1f2b40] shadow-[inset_0_1px_2px_rgba(31,43,64,0.06)] focus:border-[#46639c] focus:outline-none"
-                />
-                <div aria-hidden="true" className="invisible inline-flex shrink-0 items-center gap-1.5 py-1 text-xs font-medium select-none">
-                  <span className="h-4 w-4" />
-                  <span>記住帳號</span>
-                </div>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#1f2b40]">
+                <span className="h-2.5 w-2.5 rounded-full border border-[#a8383b] bg-gradient-to-br from-[#ff9e9e] to-[#d94848]" aria-hidden="true" />
+                <span>登入密碼</span>
+              </span>
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="請輸入密碼"
+                className="h-8 min-w-0 flex-1 rounded-[2px] border border-[#7083a6] bg-white px-2 text-xs text-[#1f2b40] shadow-[inset_0_1px_2px_rgba(31,43,64,0.06)] focus:border-[#46639c] focus:outline-none"
+              />
+              <div aria-hidden="true" className="invisible inline-flex shrink-0 items-center gap-1 py-1 text-xs font-medium select-none">
+                <span className="h-3.5 w-3.5" />
+                <span>記住帳號</span>
               </div>
             </div>
 
