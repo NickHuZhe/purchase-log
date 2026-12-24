@@ -119,6 +119,35 @@ export default function App() {
     })
   }
 
+
+  useEffect(() => {
+    const blockEvent = (e) => {
+      const tag = e.target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return
+      e.preventDefault()
+    }
+    const blockKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'a', 's', 'p'].includes(e.key.toLowerCase())) {
+        const tag = e.target?.tagName
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return
+        e.preventDefault()
+      }
+      if (e.key === 'PrintScreen' && navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText('').catch(() => {})
+      }
+    }
+    document.addEventListener('copy', blockEvent)
+    document.addEventListener('cut', blockEvent)
+    document.addEventListener('contextmenu', blockEvent)
+    document.addEventListener('keydown', blockKey)
+    return () => {
+      document.removeEventListener('copy', blockEvent)
+      document.removeEventListener('cut', blockEvent)
+      document.removeEventListener('contextmenu', blockEvent)
+      document.removeEventListener('keydown', blockKey)
+    }
+  }, [])
+
   useEffect(() => {
     if (!supabase) return
     supabase.auth.getSession().then(({ data }) => syncUserProfile(data.session?.user))
@@ -482,6 +511,18 @@ export default function App() {
 
   return (
     <main className="min-h-screen bg-stone-50 p-4">
+      {user && !(user?.email === '7777777@store.local') ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden opacity-[0.055] select-none"
+          style={{
+            backgroundImage: `url("data:image/svg+xml;utf8,${encodeURIComponent(
+              `<svg xmlns='http://w3.org' width='220' height='140'><text x='15' y='75' fill='#1f2b40' font-size='13' font-family='sans-serif' font-weight='bold' transform='rotate(-24 110 70)'>${user.name} (${(user.email || '').replace(/@store\.(local|app)$/, '')})</text></svg>`
+            )}")`,
+            backgroundRepeat: 'repeat',
+          }}
+        />
+      ) : null}
       <div className="mx-auto max-w-sm space-y-4">
         <header className="flex items-center justify-start gap-2">
           <AccountMenu
