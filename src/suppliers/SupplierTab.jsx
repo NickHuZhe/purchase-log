@@ -1,6 +1,6 @@
 import { useState } from 'react'
 const WEEK_DAYS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日']
-import { Button, Modal, RoAddButton, RoArrow, RoMiniBtn, RoSheet, WindowPanel } from '../ui'
+import { Button, Modal, RoAddButton, RoArrow, RoMiniBtn, RoScrollBox, RoSheet, WindowPanel } from '../ui'
 import { getItemsForSupplier } from './catalog'
 
 export function SupplierTab({
@@ -120,7 +120,7 @@ export function SupplierTab({
       </Modal>
 
       <RoSheet className="overflow-hidden">
-        <ul className="max-h-[58vh] divide-y divide-stone-100 overflow-y-auto">
+        <RoScrollBox maxHeight="max-h-[58vh]"><ul className="divide-y divide-stone-100">
         {suppliers.map((s, idx) => {
           const count = getItemsForSupplier(items, s.id).length
           const expanded = expandedId === s.id
@@ -171,7 +171,7 @@ export function SupplierTab({
             </li>
           )
         })}
-      </ul>
+        </ul></RoScrollBox>
       </RoSheet>
 
       <div className="flex items-center justify-between border-t border-[#c5d1e6] pt-2 text-xs">

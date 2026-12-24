@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, RoAddButton, RoBanner, RoMiniBtn, RoQuestRow, RoSectionDot, RoSheet, RoSideTabs, RoWatermarkPanel, WindowPanel } from '../ui'
+import { Button, Modal, RoAddButton, RoBanner, RoMiniBtn, RoQuestRow, RoScrollBox, RoSectionDot, RoSheet, RoSideTabs, RoWatermarkPanel, WindowPanel } from '../ui'
 
 const todayIso = () => new Date().toLocaleDateString('en-CA')
 const toRocDate = (iso) => (iso?.includes('-') ? `${Number(iso.split('-')[0]) - 1911}/${iso.slice(5).replace('-', '/')}` : iso || '')
@@ -116,7 +116,7 @@ export function NoticeView({ user, perms = {} }) {
                 ]}
               />
               <div className="min-w-0 flex-1 rounded-[2px] border border-[#c5d1e6] bg-white p-2">
-                <div className="max-h-[52vh] min-h-[12rem] space-y-1.5 overflow-y-auto pr-0.5">
+                <RoScrollBox maxHeight="max-h-[52vh]" className="min-h-[12rem]"><div className="space-y-1.5">
                   {loading ? (
                     <div className="flex h-40 items-center justify-center text-xs text-stone-400">載入任務公告中...</div>
                   ) : visibleNotices.length === 0 ? (
@@ -139,7 +139,7 @@ export function NoticeView({ user, perms = {} }) {
                       );
                     })
                   )}
-                </div>
+                </div></RoScrollBox>
               </div>
             </div>
             <div className="flex items-center justify-between border-t border-[#c5d1e6] pt-2 text-xs">

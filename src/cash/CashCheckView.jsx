@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, MoneyText, NumPad, RoAddButton, RoQuestRow, RoSectionDot, RoSheet, RoWatermarkPanel, WindowPanel } from '../ui'
+import { Button, Modal, MoneyText, NumPad, RoAddButton, RoQuestRow, RoScrollBox, RoSectionDot, RoSheet, RoWatermarkPanel, WindowPanel } from '../ui'
 
 const SHIFTS = ['早上', '中午', '晚上']
 const EDIT_FIELDS = [
@@ -205,7 +205,7 @@ export function CashCheckView({ user, perms = {} }) {
   return (
     <WindowPanel title="現金盤點" right={<RoAddButton label={todayRec ? '今日盤點' : '新增今日盤點'} onClick={() => openDayModal(todayRec)} />}>
       <RoSheet className="p-2">
-        <div className="max-h-[52vh] min-h-[13rem] space-y-1.5 overflow-y-auto pr-0.5">
+        <RoScrollBox maxHeight="max-h-[52vh]" className="min-h-[13rem]"><div className="space-y-1.5">
           {loading ? (
             <div className="flex h-44 items-center justify-center text-xs text-stone-400">載入盤點紀錄中...</div>
           ) : visibleRecords.length === 0 ? (
@@ -229,7 +229,7 @@ export function CashCheckView({ user, perms = {} }) {
               );
             })
           )}
-        </div>
+        </div></RoScrollBox>
       </RoSheet>
 
       <div className="flex items-center justify-between gap-2 border-t border-[#c5d1e6] pt-2">
