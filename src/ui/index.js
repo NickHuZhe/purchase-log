@@ -21,3 +21,4 @@ export { RoScrollBox } from './RoScrollBox'
 
 export { RoTitleGem } from './RoTitleGem'
 export { RoBottomBar } from './RoKit'
+export { RoTitleBar } from './RoTitleBar'
