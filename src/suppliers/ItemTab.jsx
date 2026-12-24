@@ -158,7 +158,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseIt
       }
       onClose={() => { resetForm(); onClose?.() }}
     >
-      <div className="max-h-[70vh] space-y-2.5 overflow-y-auto pr-0.5">
+      <div className="space-y-2.5">
       {!formOpen && error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
       <Modal open={formOpen} title={editingId ? '編輯品項' : '新增品項'} onClose={resetForm}>
         <form onSubmit={handleSubmit} className="space-y-2.5 text-xs text-[#1f2b40]">

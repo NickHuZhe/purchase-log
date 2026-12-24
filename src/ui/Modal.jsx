@@ -1,3 +1,4 @@
+import { RoScrollBox } from './RoScrollBox'
 import { useEffect } from 'react'
 
 export function Modal({ open, title, onClose, hideClose = false, headerRight = null, children }) {

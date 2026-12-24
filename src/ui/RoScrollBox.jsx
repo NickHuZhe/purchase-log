@@ -26,7 +26,12 @@ export function RoScrollBox({ children, maxHeight = 'max-h-[52vh]', className = 
     const ro = new ResizeObserver(sync)
     ro.observe(el)
     if (el.firstElementChild) ro.observe(el.firstElementChild)
-    return () => ro.disconnect()
+    const mo = new MutationObserver(sync)
+    mo.observe(el, { childList: true, subtree: true, attributes: true })
+    return () => {
+      ro.disconnect()
+      mo.disconnect()
+    }
   }, [sync, children])
 
   function stepScroll(delta) {
@@ -35,6 +40,7 @@ export function RoScrollBox({ children, maxHeight = 'max-h-[52vh]', className = 
 
   function onThumbPointerDown(e) {
     e.preventDefault()
+    e.stopPropagation()
     const el = viewRef.current
     const track = trackRef.current
     if (!el || !track) return
@@ -67,7 +73,6 @@ export function RoScrollBox({ children, maxHeight = 'max-h-[52vh]', className = 
 
       {info.show ? (
         <div className="flex w-3.5 shrink-0 select-none flex-col items-center py-0.5">
-          {/* 上方立體突出藍三角 */}
           <button
             type="button"
             aria-label="向上捲動"
@@ -80,16 +85,14 @@ export function RoScrollBox({ children, maxHeight = 'max-h-[52vh]', className = 
             </svg>
           </button>
 
-          {/* 中間細軌道與水藍水晶膠囊滑塊 */}
           <div ref={trackRef} className="relative my-0.5 w-2 flex-1 rounded-full border border-[#a9b7cc] bg-gradient-to-r from-[#cfd8e3] via-[#e6ecf2] to-[#cfd8e3]">
             <div
               onPointerDown={onThumbPointerDown}
               style={{ top: `${info.topPct}%`, height: `${info.heightPct}%` }}
-              className="absolute -left-[1.5px] -right-[1.5px] cursor-grab rounded-full border border-[#4d6fa8] bg-gradient-to-r from-[#cce0fc] via-[#6d9be3] to-[#9bc0f5] shadow-[inset_0_2px_2px_#ffffff,inset_0_-2px_2px_#4f74b3] active:cursor-grabbing"
+              className="touch-none absolute -left-[1.5px] -right-[1.5px] cursor-grab rounded-full border border-[#4d6fa8] bg-gradient-to-r from-[#cce0fc] via-[#6d9be3] to-[#9bc0f5] shadow-[inset_0_2px_2px_#ffffff,inset_0_-2px_2px_#4f74b3] active:cursor-grabbing"
             />
           </div>
 
-          {/* 下方立體突出藍三角 */}
           <button
             type="button"
             aria-label="向下捲動"

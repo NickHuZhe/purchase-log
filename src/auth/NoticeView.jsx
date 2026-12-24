@@ -185,7 +185,7 @@ export function NoticeView({ user, perms = {} }) {
                 title="公告內容"
                 right={<span className="text-[11px] text-stone-500">{activeNotice?.author_name ? `${activeNotice.author_name} · ` : ''}{toRocDate(activeNotice?.notice_date)}</span>}
               />
-              <div className="max-h-[38vh] overflow-y-auto px-0.5 py-0.5">
+              <div className="px-0.5 py-0.5">
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#1f2b40]">{activeNotice?.body}</p>
               </div>
             </RoWatermarkPanel>
