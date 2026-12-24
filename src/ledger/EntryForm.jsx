@@ -167,7 +167,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
           <>
             <div className="space-y-1.5">
               {/* 第一排：品項選單（寬敞顯示完整菜名）＋ 獨立「台斤⇄ / 件⇄」切換按鈕 */}
-              <div className="flex items-stretch gap-1.5">
+              <div className="flex items-center gap-1.5">
                 <div className="min-w-0 flex-1">
                   <SelectBox
                     value={itemId}
@@ -183,8 +183,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
                   />
                 </div>
                 {isDualUnit ? (
-                  <button
-                    type="button"
+                  <RoMiniBtn
                     onClick={() => {
                       const nextU = activeUnit === '件' ? '台斤' : '件';
                       setActiveUnit(nextU);
@@ -197,11 +196,10 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
                         setPriceUnlocked(mkt);
                       }
                     }}
-                    title="點擊切換台斤 / 件"
-                    className="flex min-h-11 shrink-0 items-center justify-center rounded-[2px] border border-[#5574a8] bg-gradient-to-b from-[#e8f0fc] via-[#b7cef5] to-[#87ace6] px-2.5 text-xs font-semibold text-[#1f2b40] shadow-[inset_0_1px_0_#ffffff] active:from-[#b7cef5] active:to-[#749ee0]"
+                    className="w-[4.75rem] shrink-0 border-[#4a6ba3] px-0 text-center font-semibold"
                   >
                     {unitLabel} ⇄
-                  </button>
+                  </RoMiniBtn>
                 ) : null}
               </div>
 
