@@ -19,7 +19,7 @@ export async function fetchCloudStore() {
     suppliers: sup.data.map((r) => ({ id: r.id, name: r.name, phone: r.phone, address: r.address, deliveryDays: r.delivery_days || [], paused: r.paused })),
     items: itm.data.map((r) => ({ id: r.id, supplierId: r.supplier_id, name: r.name, unit: r.unit, lastUnitPrice: Number(r.last_unit_price), paused: r.paused })),
     purchase_orders: ord.data.map((r) => ({ id: r.id, date: r.order_date, supplierId: r.supplier_id, recorderId: r.recorder_id, recorderName: r.recorder_name, note: r.note })),
-    purchase_items: pi.data.map((r) => ({ id: r.id, orderId: r.order_id, itemId: r.item_id, qty: Number(r.qty), baseUnitPrice: Number(r.base_unit_price), unitPrice: Number(r.unit_price) })),
+    purchase_items: pi.data.map((r) => ({ id: r.id, orderId: r.order_id, itemId: r.item_id, unit: r.unit || '', qty: Number(r.qty), baseUnitPrice: Number(r.base_unit_price), unitPrice: Number(r.unit_price) })),
   }
 }
 
@@ -42,19 +42,22 @@ export const cloud = {
   },
   async addEntry(order, item) {
     if (!supabase) return
-    const r1 = check(await supabase.from('purchase_orders').insert({
-      id: order.id,
-      order_date: order.date,
-      supplier_id: order.supplierId,
-      recorder_id: order.recorderId || null,
-      recorder_name: order.recorderName,
-      note: order.note || '',
-    }))
-    if (r1?.error) return
+    if (order) {
+      const r1 = check(await supabase.from('purchase_orders').insert({
+        id: order.id,
+        order_date: order.date,
+        supplier_id: order.supplierId,
+        recorder_id: order.recorderId || null,
+        recorder_name: order.recorderName,
+        note: order.note || '',
+      }))
+      if (r1?.error) return
+    }
     check(await supabase.from('purchase_items').insert({
       id: item.id,
       order_id: item.orderId,
       item_id: item.itemId,
+      unit: item.unit || '',
       qty: item.qty,
       base_unit_price: item.baseUnitPrice,
       unit_price: item.unitPrice,
