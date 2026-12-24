@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { RoBanner, RoBottomBar, RoMiniBtn, RoSectionDot, WindowPanel } from '../ui'
 
+const SAVED_ACC_KEY = 'purchase_log_saved_account'
+
 export function LoginView({ onLogin }) {
-  const [account, setAccount] = useState('')
+  const [account, setAccount] = useState(() => localStorage.getItem(SAVED_ACC_KEY) || '')
+  const [keepAccount, setKeepAccount] = useState(() => localStorage.getItem(SAVED_ACC_KEY) !== null)
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -20,6 +23,10 @@ export function LoginView({ onLogin }) {
       const result = await onLogin({ account: cleanAccount, password })
       if (result && !result.ok) {
         setError(result.message || '帳號或密碼錯誤')
+      } else if (keepAccount) {
+        localStorage.setItem(SAVED_ACC_KEY, cleanAccount)
+      } else {
+        localStorage.removeItem(SAVED_ACC_KEY)
       }
     } finally {
       setLoading(false)
@@ -35,14 +42,34 @@ export function LoginView({ onLogin }) {
 
             <div className="space-y-1.5">
               <RoSectionDot title="員工帳號" />
-              <input
-                type="text"
-                autoComplete="username"
-                value={account}
-                onChange={(e) => setAccount(e.target.value)}
-                placeholder="請輸入員工編號"
-                className="h-9 w-full rounded-[2px] border border-[#7083a6] bg-white px-2.5 text-xs font-medium tabular-nums text-[#1f2b40] shadow-[inset_0_1px_2px_rgba(31,43,64,0.06)] focus:border-[#46639c] focus:outline-none"
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  autoComplete="username"
+                  value={account}
+                  onChange={(e) => setAccount(e.target.value)}
+                  placeholder="請輸入員工編號"
+                  className="h-9 min-w-0 flex-1 rounded-[2px] border border-[#7083a6] bg-white px-2.5 text-xs font-medium tabular-nums text-[#1f2b40] shadow-[inset_0_1px_2px_rgba(31,43,64,0.06)] focus:border-[#46639c] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !keepAccount
+                    setKeepAccount(next)
+                    if (!next) localStorage.removeItem(SAVED_ACC_KEY)
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1.5 py-1 text-xs font-medium text-[#1f2b40] select-none"
+                >
+                  <span className="flex h-4 w-4 items-center justify-center rounded-[2px] border border-[#5d687a] bg-white shadow-[inset_0_1px_1px_rgba(0,0,0,0.12)]">
+                    {keepAccount ? (
+                      <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+                        <path d="M2 6.2L4.8 9.2L10.2 2.8" stroke="#181c24" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    ) : null}
+                  </span>
+                  <span>記住帳號</span>
+                </button>
+              </div>
             </div>
 
             <div className="space-y-1.5">
