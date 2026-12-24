@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, MoneyText, NumPad, RoQuestRow, RoScrollBox, RoSectionDot, RoSheet, RoWatermarkPanel, WindowPanel } from '../ui'
+import { Button, Modal, MoneyText, NumPad, RoMiniBtn, RoQuestRow, RoScrollBox, RoSectionDot, RoSheet, RoWatermarkPanel, WindowPanel } from '../ui'
 
 const SHIFTS = ['早上', '中午', '晚上']
 const EDIT_FIELDS = [
@@ -203,13 +203,13 @@ export function CashCheckView({ user, perms = {} }) {
   const autoRev = calcRevenue(vals)
 
   return (
-    <WindowPanel title="現金盤點">
+    <WindowPanel title="現金盤點" right={perms.exportCsv ? <RoMiniBtn disabled={visibleRecords.length === 0} onClick={exportCashCsv} className="!min-h-6 !min-w-[3.75rem] px-2">匯出</RoMiniBtn> : null}>
       <RoSheet className="p-2">
         <RoScrollBox maxHeight="max-h-[52vh]" className="min-h-[13rem]"><div className="space-y-1.5">
           {loading ? (
             <div className="flex h-44 items-center justify-center text-xs text-stone-400">載入盤點紀錄中...</div>
           ) : visibleRecords.length === 0 ? (
-            <div className="flex h-44 items-center justify-center text-xs text-stone-400">尚無盤點紀錄，請點擊右上角 + 新增</div>
+            <div className="flex h-44 items-center justify-center text-xs text-stone-400">尚無盤點紀錄，請點擊右下角「新增盤點」建立</div>
           ) : (
             visibleRecords.map((r) => {
               const doneShifts = SHIFTS.filter((k) => Boolean(r.shifts?.[k]));
@@ -241,16 +241,6 @@ export function CashCheckView({ user, perms = {} }) {
           <MoneyText amount={visibleRecords.reduce((s, r) => s + getEveningTotal(r.shifts), 0)} className="font-semibold text-[#1f2b40]" />
         </div>
         <div className="flex items-center gap-1.5">
-          {perms.exportCsv ? (
-            <button
-              type="button"
-              disabled={visibleRecords.length === 0}
-              onClick={exportCashCsv}
-              className="min-h-7 rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2.5 text-xs font-medium text-[#1f2b40] disabled:opacity-45"
-            >
-              匯出
-            </button>
-          ) : null}
           <button
             type="button"
             onClick={() => openDayModal(todayRec)}

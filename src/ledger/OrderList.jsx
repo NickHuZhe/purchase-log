@@ -1,5 +1,5 @@
 import { cloneElement, isValidElement, useState } from 'react'
-import { Button, DateRangePicker, Modal, MoneyText, NumberInput, RoScrollBox, SelectBox, WindowPanel } from '../ui'
+import { Button, DateRangePicker, Modal, MoneyText, NumberInput, RoMiniBtn, RoScrollBox, SelectBox, WindowPanel } from '../ui'
 import { getInvalidTael } from './calc'
 
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
@@ -124,7 +124,7 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
   }
 
   return (
-    <WindowPanel title="進貨紀錄">
+    <WindowPanel title="進貨紀錄" right={perms.exportCsv ? <RoMiniBtn disabled={filtered.length === 0} onClick={exportFilteredCsv} className="!min-h-6 !min-w-[3.75rem] px-2">匯出</RoMiniBtn> : null}>
       <div className="grid grid-cols-[1fr_8.25rem] sm:grid-cols-[1fr_10rem] items-center gap-1.5">
         <div className="flex items-center gap-1 min-w-0">
           <span className="shrink-0 font-mono text-[11px] font-black text-[#1f2b40]">DATE</span>
@@ -203,7 +203,6 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
         </div>
         <div className="flex items-center gap-1.5">
           {openKey ? <button type="button" onClick={() => { setOpenKey(''); setExpandedRowId('') }} className="min-h-7 rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2.5 text-xs font-medium text-[#1f2b40]">收合</button> : null}
-          {perms.exportCsv ? <button type="button" disabled={filtered.length === 0} onClick={exportFilteredCsv} className="min-h-7 rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2.5 text-xs font-medium text-[#1f2b40] disabled:opacity-45">匯出</button> : null}
           <button type="button" onClick={() => setEntryOpen(true)} className="min-h-7 min-w-[4.75rem] rounded-[3px] border border-[#4a6ba3] bg-gradient-to-b from-[#f4f8ff] via-[#dce8fc] to-[#b8cef5] px-2 text-xs font-semibold text-[#1f2b40] shadow-[inset_0_1px_0_#ffffff]">新增進貨</button>
         </div>
       </div>
