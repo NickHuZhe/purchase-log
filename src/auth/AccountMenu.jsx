@@ -35,7 +35,7 @@ export function AccountMenu({ onOpenProfile, onOpenNotice, onOpenSuppliers, onOp
       {open ? (
         <div
           role="menu"
-          className="absolute left-0 z-10 mt-1.5 w-44 rounded-[4px] border border-[#4c5d7a] bg-white p-1.5 shadow-md"
+          className="absolute left-0 z-[60] mt-1.5 w-44 rounded-[4px] border border-[#4c5d7a] bg-white p-1.5 shadow-md"
         >
           <button type="button" role="menuitem" onClick={() => { setOpen(false); onOpenProfile?.() }} className="flex min-h-11 w-full items-center rounded-[2px] px-3 text-left text-sm font-semibold text-[#1f2b40] active:bg-[#eef3fc]">
             人事資料

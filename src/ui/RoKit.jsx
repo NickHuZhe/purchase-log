@@ -10,7 +10,7 @@ export function RoTabs({ tabs = [], active, onChange }) {
             onClick={() => onChange?.(t.value)}
             className={`flex-1 rounded-t-[3px] border border-b-0 py-1.5 text-center text-xs font-semibold transition-colors ${
               isOn
-                ? 'relative z-10 -mb-[1px] border-[#7083a6] bg-white text-[#1f2b40]'
+                ? 'relative z-[1] -mb-[1px] border-[#7083a6] bg-white text-[#1f2b40]'
                 : 'border-[#9aa8c2] bg-gradient-to-b from-[#f4f7fc] to-[#dde5f4] text-stone-500 hover:text-[#1f2b40]'
             }`}
           >
