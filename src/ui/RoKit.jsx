@@ -47,7 +47,7 @@ export function RoMiniBtn({ children, onClick, disabled = false, type = 'button'
 
 export function RoSheet({ children, className = '' }) {
   return (
-    <div className={`rounded-[2px] border border-[#7083a6] bg-white shadow-[inset_0_1px_2px_rgba(31,43,64,0.08)] ${className}`}>
+    <div className={`-mx-4 border-y border-[#c5d1e6] bg-white ${className}`}>
       {children}
     </div>
   )

@@ -115,7 +115,7 @@ export function NoticeView({ user, perms = {} }) {
                   { value: 'read', label: '已讀' },
                 ]}
               />
-              <RoSheet className="min-w-0 flex-1 p-2">
+              <div className="min-w-0 flex-1 rounded-[2px] border border-[#c5d1e6] bg-white p-2">
                 <div className="max-h-[52vh] min-h-[12rem] space-y-1.5 overflow-y-auto pr-0.5">
                   {loading ? (
                     <div className="flex h-40 items-center justify-center text-xs text-stone-400">載入任務公告中...</div>
@@ -140,7 +140,7 @@ export function NoticeView({ user, perms = {} }) {
                     })
                   )}
                 </div>
-              </RoSheet>
+              </div>
             </div>
             <div className="flex items-center justify-between border-t border-[#c5d1e6] pt-2 text-xs">
               <div className="flex items-center gap-1.5">
