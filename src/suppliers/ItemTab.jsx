@@ -3,7 +3,7 @@ import { supabase } from '../storage/supabase'
 import { Button, Modal, MoneyText, NumberInput, RoArrow, RoBanner, RoMiniBtn, RoScrollBox, SelectBox } from '../ui'
 import { getItemsForSupplier } from './catalog'
 
-const UNIT_OPTIONS = ['公斤', '台斤', '件', '台斤&件', '箱', '籃', '包', '罐', '片', '條']
+const UNIT_OPTIONS = ['公斤', '台斤&件', '箱', '籃', '包', '罐', '片', '條']
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 
 export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseItems = [], supplierId, onClose, onAddItem, onUpdateItem, onToggleItemPaused, onMoveItem, onDeleteItem }) {
@@ -11,7 +11,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseIt
   const [expandedId, setExpandedId] = useState('')
   const [editingId, setEditingId] = useState('')
   const [name, setName] = useState('')
-  const [unit, setUnit] = useState('台斤')
+  const [unit, setUnit] = useState('公斤')
   const [unitPrice, setUnitPrice] = useState('')
   const [isMarket, setIsMarket] = useState(false)
   const [pending, setPending] = useState(null)
@@ -33,7 +33,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseIt
     setFormOpen(false)
     setEditingId('')
     setName('')
-    setUnit('台斤')
+    setUnit('公斤')
     setUnitPrice(''); setIsMarket(false)
     setPending(null)
     setError('')
@@ -42,7 +42,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseIt
   function startAdd() {
     setEditingId('')
     setName('')
-    setUnit('台斤')
+    setUnit('公斤')
     setUnitPrice(''); setIsMarket(false)
     setPending(null)
     setError('')
