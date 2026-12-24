@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Modal, MoneyText, NumberInput, SelectBox, WindowPanel } from '../ui'
+import { Button, Modal, MoneyText, NumberInput, RoBanner, RoMiniBtn, RoSectionDot, SelectBox, WindowPanel } from '../ui'
 import { calcSubtotal, getInvalidTael, isJinUnit } from './calc'
 
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
@@ -132,6 +132,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
       }
     >
       <form onSubmit={handleAddDraft} className="space-y-3">
+        <RoBanner>{draft.length > 0 ? '已有暫存品項，日期與廠商已鎖定。' : '先確認進貨日期與廠商，再加入品項。'}</RoBanner>
         <div className="space-y-1">
           <div className="grid grid-cols-[8.5rem_1fr] gap-1.5">
             <input
@@ -211,10 +212,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
         <Button type="submit" variant="secondary" disabled={supplierItems.length === 0} className="w-full">{curPreviewSub > 0 ? `加入暫存（NT$ ${curPreviewSub.toLocaleString()}）` : "加入暫存"}</Button>
 
         <div className="space-y-2 border-t border-stone-200 pt-3">
-          <div className="flex items-baseline justify-between">
-            <span className="text-xs font-medium text-stone-500">暫存明細（{draft.length} 樣）</span>
-            <MoneyText amount={draftTotal} className="text-sm font-semibold text-stone-900" />
-          </div>
+          <RoSectionDot title={`暫存明細（${draft.length} 樣）`} right={<MoneyText amount={draftTotal} className="text-xs font-bold text-[#1f2b40]" />} />
           {draft.length === 0 ? (
             <p className="text-sm text-stone-500">先加入品項，核對完再整張送出</p>
           ) : (
@@ -237,14 +235,20 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <MoneyText amount={calcSubtotal(row.qty, row.unitPrice, row.unit)} className="font-medium text-stone-900" />
-                      <Button type="button" variant="secondary" onClick={() => setDraft((prev) => prev.filter((d) => d.key !== row.key))} className="px-2.5 text-red-700">移除</Button>
+                      <RoMiniBtn onClick={() => setDraft((prev) => prev.filter((d) => d.key !== row.key))} className="px-2 text-red-700">移除</RoMiniBtn>
                     </div>
                   </li>
                 )
               })}
             </ul>
           )}
-          <Button type="button" disabled={draft.length === 0} onClick={() => setConfirmOpen(true)} className="w-full">整張送出</Button>
+          <div className="flex items-center justify-between border-t border-[#c5d1e6] pt-2">
+            <div className="flex items-center gap-1.5 text-xs">
+              <span className="rounded-[2px] border border-[#5c78a8] bg-gradient-to-b from-[#b7cef5] to-[#7fa4e0] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1f2b40]">{draft.length}樣</span>
+              <MoneyText amount={draftTotal} className="font-semibold text-[#1f2b40]" />
+            </div>
+            <RoMiniBtn disabled={draft.length === 0} onClick={() => setConfirmOpen(true)} className="border-[#4a6ba3] font-semibold">整張送出</RoMiniBtn>
+          </div>
         </div>
 
         <Modal open={confirmOpen} title="確認送出進貨" onClose={() => setConfirmOpen(false)}>
@@ -279,7 +283,10 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
               <span>總金額</span>
               <MoneyText amount={draftTotal} className="text-base font-semibold text-stone-900" />
             </div>
-            <Button type="button" onClick={handleConfirmSubmit} className="w-full">確認送出</Button>
+            <div className="flex items-center justify-end gap-1.5 border-t border-[#c5d1e6] pt-2">
+              <RoMiniBtn onClick={() => setConfirmOpen(false)}>取消</RoMiniBtn>
+              <RoMiniBtn onClick={handleConfirmSubmit} className="border-[#4a6ba3] font-semibold">確認送出</RoMiniBtn>
+            </div>
           </div>
         </Modal>
           </>
