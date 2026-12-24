@@ -185,26 +185,41 @@ export function SupplierTab({
       </div>
 
       <Modal open={Boolean(pending)} title={pending?.mode === 'edit' ? '確認修改廠商' : '確認新增廠商'} onClose={() => setPending(null)}>
-        <div className="space-y-2 text-sm text-stone-700">
-          <p>名稱：<span className="font-semibold text-stone-900">{pending?.name}</span></p>
-          <p className="tabular-nums">電話：<span className="text-stone-900">{pending?.phone || '未填'}</span></p>
-          <p>地址：<span className="text-stone-900">{pending?.address || '未填'}</span></p>
-          <p>配送日：<span className="text-stone-900">{pending?.deliveryDays?.length ? pending.deliveryDays.join('、') : '未指定'}</span></p>
-          <Button type="button" onClick={handleConfirmPending} className="w-full">確認</Button>
+        <div className="space-y-2.5 text-xs text-[#1f2b40]">
+          <RoBanner>請再次核對以下廠商建檔資訊。</RoBanner>
+          <RoSectionDot title="廠商明細" />
+          <div className="space-y-1.5 rounded-[2px] border border-[#c5d1e6] bg-[#f8faff] px-2.5 py-2">
+            <p>名稱：<span className="font-semibold text-[#1f2b40]">{pending?.name}</span></p>
+            <p className="tabular-nums">電話：<span className="text-stone-700">{pending?.phone || '未填'}</span></p>
+            <p>地址：<span className="text-stone-700">{pending?.address || '未填'}</span></p>
+            <p>配送日：<span className="text-stone-700">{pending?.deliveryDays?.length ? pending.deliveryDays.join('、') : '未指定'}</span></p>
+          </div>
+          <div className="flex items-center justify-end gap-1.5 border-t border-[#c5d1e6] pt-2">
+            <RoMiniBtn onClick={() => setPending(null)}>取消</RoMiniBtn>
+            <RoMiniBtn onClick={handleConfirmPending} className="border-[#4a6ba3] font-semibold">確認</RoMiniBtn>
+          </div>
         </div>
       </Modal>
 
       <Modal open={Boolean(pauseTarget)} title={pauseTarget?.paused ? '確認恢復廠商' : '確認暫停廠商'} onClose={() => setPauseTarget(null)}>
-        <div className="space-y-3 text-sm text-stone-700">
-          <p>{pauseTarget?.name}：{pauseTarget?.paused ? '恢復後可再次進貨。' : '暫停後進貨選單將無法選擇。'}</p>
-          <Button type="button" onClick={() => { onToggleSupplierPaused?.(pauseTarget.id); setPauseTarget(null) }} className="w-full">確認</Button>
+        <div className="space-y-2.5 text-xs text-[#1f2b40]">
+          <RoBanner>{pauseTarget?.paused ? '恢復後將重新開放進貨選取。' : '暫停後進貨選單將隱藏此廠商。'}</RoBanner>
+          <p className="px-1 py-1 text-stone-700">目標廠商：<span className="font-semibold text-[#1f2b40]">{pauseTarget?.name}</span></p>
+          <div className="flex items-center justify-end gap-1.5 border-t border-[#c5d1e6] pt-2">
+            <RoMiniBtn onClick={() => setPauseTarget(null)}>取消</RoMiniBtn>
+            <RoMiniBtn onClick={() => { onToggleSupplierPaused?.(pauseTarget.id); setPauseTarget(null) }} className="border-[#4a6ba3] font-semibold">確認</RoMiniBtn>
+          </div>
         </div>
       </Modal>
 
       <Modal open={Boolean(deleteTarget)} title="確認刪除廠商" onClose={() => setDeleteTarget(null)}>
-        <div className="space-y-3 text-sm text-stone-700">
-          <p>確定要刪除 <span className="font-semibold text-stone-900">{deleteTarget?.name}</span> 嗎？</p>
-          <Button type="button" onClick={handleConfirmDelete} className="w-full text-red-200">確認刪除</Button>
+        <div className="space-y-2.5 text-xs text-[#1f2b40]">
+          <RoBanner>刪除後將無法復原此廠商資料。</RoBanner>
+          <p className="px-1 py-1 text-stone-700">確定要刪除 <span className="font-semibold text-red-700">{deleteTarget?.name}</span> 嗎？</p>
+          <div className="flex items-center justify-end gap-1.5 border-t border-[#c5d1e6] pt-2">
+            <RoMiniBtn onClick={() => setDeleteTarget(null)}>取消</RoMiniBtn>
+            <RoMiniBtn onClick={handleConfirmDelete} className="border-red-300 font-semibold text-red-700">確認刪除</RoMiniBtn>
+          </div>
         </div>
       </Modal>
     </WindowPanel>
