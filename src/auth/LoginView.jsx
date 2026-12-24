@@ -42,7 +42,6 @@ export function LoginView({ onLogin }) {
 
             <div className="flex items-center gap-2">
               <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#1f2b40]">
-                <span className="h-2.5 w-2.5 rounded-full border border-[#a8383b] bg-gradient-to-br from-[#ff9e9e] to-[#d94848]" aria-hidden="true" />
                 <span>員工帳號</span>
               </span>
               <input
@@ -75,7 +74,6 @@ export function LoginView({ onLogin }) {
 
             <div className="flex items-center gap-2">
               <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#1f2b40]">
-                <span className="h-2.5 w-2.5 rounded-full border border-[#a8383b] bg-gradient-to-br from-[#ff9e9e] to-[#d94848]" aria-hidden="true" />
                 <span>登入密碼</span>
               </span>
               <input
