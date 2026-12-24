@@ -1,14 +1,16 @@
-export function WindowPanel({ title, right, children, fixedHeight = false, className = '' }) {
+export function WindowPanel({ title, right, children, fixedHeight = false, hideHeader = false, className = '' }) {
   return (
     <section
       className={`flex flex-col overflow-visible rounded-[4px] border border-[#4c5d7a] bg-white shadow-[inset_0_1px_0_#ffffff] ${
         fixedHeight ? 'h-[74dvh] min-h-[26rem] max-h-[42rem]' : ''
       } ${className}`}
     >
-      <div className="flex min-h-[38px] shrink-0 items-center justify-between gap-2 rounded-t-[3px] border-b border-[#8d9cb8] bg-gradient-to-b from-[#eef3fc] to-[#d9e3f5] px-3 py-1.5">
-        <h2 className="text-sm font-semibold text-[#1f2b40]">{title}</h2>
-        {right ? <div className="shrink-0">{right}</div> : null}
-      </div>
+      {!hideHeader ? (
+        <div className="flex min-h-[38px] shrink-0 items-center justify-between gap-2 rounded-t-[3px] border-b border-[#8d9cb8] bg-gradient-to-b from-[#eef3fc] to-[#d9e3f5] px-3 py-1.5">
+          <h2 className="text-sm font-semibold text-[#1f2b40]">{title}</h2>
+          {right ? <div className="shrink-0">{right}</div> : null}
+        </div>
+      ) : null}
       <div className={`flex min-h-0 flex-1 flex-col gap-3 p-4 ${fixedHeight ? 'justify-between' : ''}`}>
         {children}
       </div>

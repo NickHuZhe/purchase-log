@@ -84,7 +84,7 @@ export function NoticeView({ user, perms = {} }) {
   const hasSigned = Boolean(user?.id && sigs.some((s) => (s.userId ? s.userId === user.id : s.name === user.name)))
 
   return (
-    <WindowPanel title="店內公告" fixedHeight>
+    <WindowPanel title="店內公告" fixedHeight hideHeader>
       {(() => {
         const isSignedByMe = (item) => {
           const arr = Array.isArray(item.signatures) ? item.signatures : [];
@@ -99,7 +99,7 @@ export function NoticeView({ user, perms = {} }) {
         return (
           <div className="flex min-h-0 flex-1 flex-col justify-between gap-2">
             <div className="flex min-h-0 flex-1 flex-col">
-              <div className="shrink-0 border-b border-[#7083a6]">
+              <div className="-mx-4 -mt-4 shrink-0 rounded-t-[3px] border-b border-[#7083a6] bg-gradient-to-b from-[#eef3fc] to-[#d9e3f5] px-2 pt-1.5">
                 <RoTabs
                   active={tabFilter}
                   onChange={setTabFilter}
