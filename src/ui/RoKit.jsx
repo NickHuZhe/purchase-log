@@ -38,7 +38,7 @@ export function RoMiniBtn({ children, onClick, disabled = false, type = 'button'
       type={type}
       disabled={disabled}
       onClick={onClick}
-      className={`inline-flex min-h-7 min-w-[4.75rem] items-center justify-center rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2 text-center text-xs font-medium text-[#1f2b40] shadow-[inset_0_1px_0_#ffffff] active:from-[#dce4f2] active:to-[#cfd9eb] disabled:opacity-45 ${className}`}
+      className={`inline-flex min-h-[26px] min-w-[4.75rem] items-center justify-center rounded-[5px] border border-[#6e7785] bg-gradient-to-b from-[#ffffff] via-[#f4f5f7] to-[#d5d9e0] px-2.5 text-center text-xs font-medium text-[#1f2b40] shadow-[inset_0_1.5px_1px_#ffffff,inset_0_-1.5px_1px_#b8bec7,0_1px_0_#ffffff] active:from-[#d5d9e0] active:to-[#e6e9ef] disabled:opacity-45 ${className}`}
     >
       {children}
     </button>
@@ -170,6 +170,19 @@ export function RoWatermarkPanel({ bannerTitle, children, className = '' }) {
         </div>
       ) : null}
       <div className="relative z-10 space-y-2.5">{children}</div>
+    </div>
+  )
+}
+
+export function RoBottomBar({ children, className = '' }) {
+  return (
+    <div
+      style={{
+        backgroundImage: 'repeating-linear-gradient(180deg, #f3f4f6 0px, #f3f4f6 2px, #e3e6eb 2px, #e3e6eb 4px)',
+      }}
+      className={`-mx-4 -mb-4 mt-auto flex min-h-[38px] shrink-0 items-center justify-between gap-2 rounded-b-[3px] border-t border-[#9aa3b2] px-3 py-1.5 shadow-[inset_0_1px_0_#ffffff] ${className}`}
+    >
+      {children}
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { RoBanner, RoMiniBtn, RoSectionDot, WindowPanel } from '../ui'
+import { RoBanner, RoBottomBar, RoMiniBtn, RoSectionDot, WindowPanel } from '../ui'
 
 export function LoginView({ onLogin }) {
   const [account, setAccount] = useState('')
@@ -63,7 +63,7 @@ export function LoginView({ onLogin }) {
               </p>
             ) : null}
 
-            <div className="flex items-center justify-between gap-2 border-t border-[#c5d1e6] pt-2.5">
+            <RoBottomBar>
               <span className="text-[11px] text-stone-500">帳號開通或重設密碼請洽店長</span>
               <RoMiniBtn
                 type="submit"
@@ -72,7 +72,7 @@ export function LoginView({ onLogin }) {
               >
                 {loading ? '登入中…' : '登入'}
               </RoMiniBtn>
-            </div>
+            </RoBottomBar>
           </form>
         </WindowPanel>
       </div>
