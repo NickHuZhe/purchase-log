@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, MoneyText, NumberInput, RoArrow } from '../ui'
+import { Button, Modal, MoneyText, NumberInput, RoArrow, RoBanner, RoMiniBtn, RoScrollBox, SelectBox } from '../ui'
 import { getItemsForSupplier } from './catalog'
 
 const UNIT_OPTIONS = ['公斤', '台斤', '件', '台斤&件', '箱', '籃', '包', '罐', '片', '條']
@@ -161,42 +161,68 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseIt
       <div className="max-h-[70vh] space-y-2.5 overflow-y-auto pr-0.5">
       {!formOpen && error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
       <Modal open={formOpen} title={editingId ? '編輯品項' : '新增品項'} onClose={resetForm}>
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="flex gap-2">
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="品項名稱（例如 豬五花）" className="min-h-11 min-w-0 flex-1 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
-            <select value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="單位" className="min-h-11 w-24 shrink-0 rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2.5 text-base text-[#1f2b40]">
-              {unitChoices.map((option) => (
-                <option key={option} value={option}>{option}</option>
-              ))}
-            </select>
+        <form onSubmit={handleSubmit} className="space-y-2.5 text-xs text-[#1f2b40]">
+          <RoBanner>{editingId ? '修改品項名稱或計價單位。' : '請輸入品項名稱、單位與預設單價。'}</RoBanner>
+
+          <div className="grid grid-cols-[1fr_6.5rem] gap-1.5">
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="品項名稱（例如 豬五花）"
+              className="h-9 w-full rounded-[2px] border border-[#7083a6] bg-white px-2.5 text-xs font-medium text-[#1f2b40] shadow-[inset_0_1px_2px_rgba(31,43,64,0.06)] focus:border-[#46639c] focus:outline-none"
+            />
+            <SelectBox
+              compact
+              value={unit}
+              dialogTitle="選擇計價單位"
+              options={unitChoices.map((u) => ({
+                value: u,
+                label: u,
+                hint: u === '台斤' ? '支援 16 兩制（00～15 兩）換算' : u === '台斤&件' ? '進貨時可一鍵切換「台斤」或「件」' : `以「${u}」為單位計算數量與單價`,
+              }))}
+              onChange={(val) => setUnit(val)}
+            />
           </div>
+
           {editingId ? (
-            <div className="flex min-h-11 w-full items-center justify-between rounded-[2px] border border-stone-200 bg-stone-100 px-3 text-xs text-stone-500">
-              <span>目前單價（不可於編輯修改，請改用「調價」）</span>
-              <span className="font-semibold text-stone-800">{Number(unitPrice) > 0 ? `NT$ ${unitPrice}` : '依當日市價'}</span>
+            <div className="flex h-9 w-full items-center justify-between rounded-[2px] border border-[#c5d1e6] bg-[#f8faff] px-2.5 text-xs text-stone-500">
+              <span>目前單價（請改用「調價」調整）</span>
+              <span className="font-semibold text-[#1f2b40]">{Number(unitPrice) > 0 ? `NT$ ${Math.round(Number(unitPrice)).toLocaleString()}` : '依當日市價'}</span>
             </div>
           ) : (
-            <div className="flex gap-2">
+            <div className="flex gap-1.5">
               <div className="min-w-0 flex-1">
                 {isMarket ? (
-                  <div className="flex min-h-11 w-full items-center justify-end rounded-[2px] border border-[#8d9cb8] bg-stone-100 px-3 text-sm font-medium text-stone-500">
-                    依當日市價
+                  <div className="flex h-9 w-full items-center justify-end rounded-[2px] border border-[#c5d1e6] bg-[#f8faff] px-2.5 text-xs font-medium text-stone-500">
+                    依當日市價輸入
                   </div>
                 ) : (
-                  <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={`預設單價（NT$ / ${unit}）`} />
+                  <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={`預設單價（NT$ / ${unit}）`} className="!min-h-0 h-9 text-xs" />
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => { setIsMarket((v) => !v); setError('') }}
-                className={`min-h-11 shrink-0 rounded-[2px] border px-3 text-sm font-semibold transition-colors ${isMarket ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] text-[#24324d]"}`}
+                className={`h-9 shrink-0 rounded-[2px] border px-3 text-xs font-semibold transition-colors ${
+                  isMarket
+                    ? 'border-[#5574a8] bg-gradient-to-b from-[#d8e7fc] via-[#9bbcf0] to-[#7aa2e3] text-[#1f2b40] shadow-[inset_0_1px_0_#ffffff]'
+                    : 'border-[#8d9cb8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] text-[#24324d]'
+                }`}
               >
                 市價
               </button>
             </div>
           )}
-          {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-          <Button type="submit" className="w-full">{editingId ? '儲存修改' : '新增品項'}</Button>
+
+          {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-2.5 py-1.5 text-xs text-red-700">{error}</p> : null}
+
+          <div className="flex items-center justify-end gap-1.5 border-t border-[#c5d1e6] pt-2">
+            <RoMiniBtn onClick={resetForm}>取消</RoMiniBtn>
+            <RoMiniBtn type="submit" className="border-[#4a6ba3] font-semibold">
+              {editingId ? '儲存修改' : '新增品項'}
+            </RoMiniBtn>
+          </div>
         </form>
       </Modal>
 
@@ -223,18 +249,18 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseIt
                 {expanded ? (
                   <div className="mt-1.5 pb-1">
                     {perms.supplierWrite ? (
-                      <div className={`grid ${perms.supplierDel ? "grid-cols-[1.85rem_1fr_1fr_1fr_1fr]" : "grid-cols-[1.85rem_1fr_1fr_1fr]"} gap-1.5`}>
-                        <div className="flex h-9 flex-col overflow-hidden rounded-[2px] border border-[#8d9cb8]">
+                      <div className={`grid ${perms.supplierDel ? "grid-cols-[2.75rem_1fr_1fr_1fr_1fr]" : "grid-cols-[2.75rem_1fr_1fr_1fr]"} gap-1.5`}>
+                        <div className="flex h-7 overflow-hidden rounded-[3px] border border-[#7c8ea8] shadow-[inset_0_1px_0_#ffffff]">
                           <button type="button" disabled={idx === 0} onClick={() => onMoveItem?.(item.id, -1)} aria-label="上移" className="flex flex-1 items-center justify-center border-b border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 -rotate-90" /></button>
                           <button type="button" disabled={idx === list.length - 1} onClick={() => onMoveItem?.(item.id, 1)} aria-label="下移" className="flex flex-1 items-center justify-center bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 rotate-90" /></button>
                         </div>
-                        <Button type="button" variant="secondary" onClick={() => startEdit(item)} className="!min-h-0 h-9 px-0 text-xs whitespace-nowrap">編輯</Button>
+                        <Button type="button" variant="secondary" onClick={() => startEdit(item)} className="px-0 whitespace-nowrap">編輯</Button>
                         {Number(item.lastUnitPrice) > 0 ? (
-                          <Button type="button" variant="secondary" onClick={() => openPriceHistory(item)} className="!min-h-0 h-9 px-0 text-xs whitespace-nowrap">調價</Button>
+                          <Button type="button" variant="secondary" onClick={() => openPriceHistory(item)} className="px-0 whitespace-nowrap">調價</Button>
                         ) : (
-                          <Button type="button" variant="secondary" disabled className="!min-h-0 h-9 px-0 text-xs whitespace-nowrap opacity-45">市價</Button>
+                          <Button type="button" variant="secondary" disabled className="px-0 whitespace-nowrap opacity-45">市價</Button>
                         )}
-                        <Button type="button" variant="secondary" onClick={() => setPauseTarget(item)} className="!min-h-0 h-9 px-0 text-xs whitespace-nowrap">{item.paused ? '恢復' : '暫停'}</Button>
+                        <Button type="button" variant="secondary" onClick={() => setPauseTarget(item)} className="px-0 whitespace-nowrap">{item.paused ? '恢復' : '暫停'}</Button>
                         {perms.supplierDel ? (
                           <Button
                             type="button"
@@ -242,7 +268,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseIt
                             disabled={hasRecords}
                             title={hasRecords ? '已有進貨紀錄，不可刪除' : '刪除品項'}
                             onClick={() => setDeleteTarget(item)}
-                            className={`!min-h-0 h-9 px-0 text-xs whitespace-nowrap ${hasRecords ? 'opacity-40 cursor-not-allowed text-stone-400' : 'text-red-700'}`}
+                            className={`px-0 whitespace-nowrap ${hasRecords ? 'opacity-40 cursor-not-allowed text-stone-400' : 'text-red-700'}`}
                           >
                             刪除
                           </Button>
