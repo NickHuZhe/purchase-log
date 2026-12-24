@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, MoneyText, NumPad, RoAddButton, RoQuestRow, RoScrollBox, RoSectionDot, RoSheet, RoWatermarkPanel, WindowPanel } from '../ui'
+import { Button, Modal, MoneyText, NumPad, RoQuestRow, RoScrollBox, RoSectionDot, RoSheet, RoWatermarkPanel, WindowPanel } from '../ui'
 
 const SHIFTS = ['早上', '中午', '晚上']
 const EDIT_FIELDS = [
@@ -203,7 +203,7 @@ export function CashCheckView({ user, perms = {} }) {
   const autoRev = calcRevenue(vals)
 
   return (
-    <WindowPanel title="現金盤點" right={<RoAddButton label={todayRec ? '今日盤點' : '新增今日盤點'} onClick={() => openDayModal(todayRec)} />}>
+    <WindowPanel title="現金盤點">
       <RoSheet className="p-2">
         <RoScrollBox maxHeight="max-h-[52vh]" className="min-h-[13rem]"><div className="space-y-1.5">
           {loading ? (
@@ -240,16 +240,25 @@ export function CashCheckView({ user, perms = {} }) {
           <span className="font-medium text-stone-600">晚盤合計</span>
           <MoneyText amount={visibleRecords.reduce((s, r) => s + getEveningTotal(r.shifts), 0)} className="font-semibold text-[#1f2b40]" />
         </div>
-        {perms.exportCsv ? (
+        <div className="flex items-center gap-1.5">
+          {perms.exportCsv ? (
+            <button
+              type="button"
+              disabled={visibleRecords.length === 0}
+              onClick={exportCashCsv}
+              className="min-h-7 rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2.5 text-xs font-medium text-[#1f2b40] disabled:opacity-45"
+            >
+              匯出
+            </button>
+          ) : null}
           <button
             type="button"
-            disabled={visibleRecords.length === 0}
-            onClick={exportCashCsv}
-            className="min-h-7 rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2.5 text-xs font-medium text-[#1f2b40] disabled:opacity-45"
+            onClick={() => openDayModal(todayRec)}
+            className="min-h-7 min-w-[4.75rem] rounded-[3px] border border-[#4a6ba3] bg-gradient-to-b from-[#f4f8ff] via-[#dce8fc] to-[#b8cef5] px-2 text-xs font-semibold text-[#1f2b40] shadow-[inset_0_1px_0_#ffffff]"
           >
-            匯出
+            {todayRec ? '今日盤點' : '新增盤點'}
           </button>
-        ) : null}
+        </div>
       </div>
 
       <Modal open={Boolean(activeRec)} hideClose={editingShift} title={activeRec ? `${activeRec.check_date} 現金盤點` : '今日現金盤點'} onClose={() => setActiveRec(null)}>

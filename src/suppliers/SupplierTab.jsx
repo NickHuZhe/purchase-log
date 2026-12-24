@@ -1,6 +1,6 @@
 import { useState } from 'react'
 const WEEK_DAYS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日']
-import { Button, Modal, RoAddButton, RoArrow, RoBanner, RoMiniBtn, RoScrollBox, RoSectionDot, RoSheet, WindowPanel } from '../ui'
+import { Button, Modal, RoArrow, RoBanner, RoMiniBtn, RoScrollBox, RoSectionDot, RoSheet, WindowPanel } from '../ui'
 import { getItemsForSupplier } from './catalog'
 
 export function SupplierTab({
@@ -86,11 +86,7 @@ export function SupplierTab({
   }
 
   return (
-    <WindowPanel
-      title="現有廠商"
-      right={perms.supplierWrite ? <RoAddButton label="新增廠商" active={formOpen && !editingId} onClick={startAdd} /> : null}
-    >
-      {!formOpen && error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+    <WindowPanel title="現有廠商">
       <Modal open={formOpen} title={editingId ? '編輯廠商' : '新增廠商'} onClose={resetForm}>
         <form onSubmit={handleSubmit} className="space-y-3">
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="廠商名稱（例如 大發肉品）" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
@@ -180,8 +176,9 @@ export function SupplierTab({
           <span className="rounded-[2px] border border-[#5c78a8] bg-gradient-to-b from-[#b7cef5] to-[#7fa4e0] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1f2b40]">
             {suppliers.length}家
           </span>
-          <span className="text-stone-500">點擊廠商可檢視電話、配送日與管理</span>
+          <span className="text-stone-500">點擊廠商可檢視與管理</span>
         </div>
+        {perms.supplierWrite ? <RoMiniBtn onClick={() => { resetForm(); setFormOpen(true) }}>新增廠商</RoMiniBtn> : null}
       </div>
 
       <Modal open={Boolean(pending)} title={pending?.mode === 'edit' ? '確認修改廠商' : '確認新增廠商'} onClose={() => setPending(null)}>
