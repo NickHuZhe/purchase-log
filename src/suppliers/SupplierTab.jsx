@@ -1,6 +1,6 @@
 import { useState } from 'react'
 const WEEK_DAYS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日']
-import { Button, Modal, RoAddButton, RoArrow, WindowPanel } from '../ui'
+import { Button, Modal, RoAddButton, RoArrow, RoMiniBtn, RoSheet, WindowPanel } from '../ui'
 import { getItemsForSupplier } from './catalog'
 
 export function SupplierTab({
@@ -119,7 +119,12 @@ export function SupplierTab({
         </form>
       </Modal>
 
-      <ul className="divide-y divide-stone-100">
+      <RoSheet className="overflow-hidden">
+        <div className="grid grid-cols-[1fr_4.5rem] items-center border-b border-[#c5d1e6] bg-[#f8faff] px-2.5 py-1.5 text-xs font-semibold text-[#1f2b40]">
+          <span>廠商名稱</span>
+          <span className="text-right">品項管理</span>
+        </div>
+        <ul className="max-h-[58vh] divide-y divide-stone-100 overflow-y-auto px-2">
         {suppliers.map((s, idx) => {
           const count = getItemsForSupplier(items, s.id).length
           const expanded = expandedId === s.id
@@ -136,14 +141,9 @@ export function SupplierTab({
                     {s.name}{s.paused ? "（已暫停）" : ""}
                   </span>
                 </button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => onOpenItems?.(s.id)}
-                  className="min-h-0 h-[34px] shrink-0 px-2 text-xs"
-                >
+                <RoMiniBtn onClick={() => onOpenItems?.(s.id)} className="shrink-0">
                   品項（{count}）
-                </Button>
+                </RoMiniBtn>
               </div>
               {expanded ? (
                 <div className="mt-1.5 space-y-2 pb-1">
@@ -171,6 +171,7 @@ export function SupplierTab({
           )
         })}
       </ul>
+      </RoSheet>
 
       <Modal open={Boolean(pending)} title={pending?.mode === 'edit' ? '確認修改廠商' : '確認新增廠商'} onClose={() => setPending(null)}>
         <div className="space-y-2 text-sm text-stone-700">
