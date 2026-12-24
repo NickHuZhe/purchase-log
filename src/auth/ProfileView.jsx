@@ -130,6 +130,9 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
   const [selectedStaffId, setSelectedStaffId] = useState('')
   const [viewTarget, setViewTarget] = useState(null)
   const [pwdOpen, setPwdOpen] = useState(false)
+  const [oldPwd, setOldPwd] = useState('')
+  const [pwdVerified, setPwdVerified] = useState(false)
+  const [pwdChecking, setPwdChecking] = useState(false)
   const [pwd1, setPwd1] = useState('')
   const [pwd2, setPwd2] = useState('')
   const [avatarTarget, setAvatarTarget] = useState(null)
@@ -170,13 +173,36 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
     await saveAvatarValue(dataUrl)
   }
 
+  async function handleVerifyOldPwd(e) {
+    e.preventDefault()
+    if (!oldPwd) return setErr('請輸入當前密碼')
+    if (!user?.email || !supabase) return setErr('無法驗證目前帳號')
+    setErr('')
+    setPwdChecking(true)
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email: user.email, password: oldPwd })
+      if (error) return setErr('當前密碼錯誤，請重新確認')
+      setPwdVerified(true)
+      setErr('')
+    } finally {
+      setPwdChecking(false)
+    }
+  }
+
   async function handleChangeMyPwd(e) {
     e.preventDefault()
+    if (!pwdVerified) return handleVerifyOldPwd(e)
     if (pwd1.length < 6) return setErr('新密碼至少需要 6 碼')
+    if (pwd1 === oldPwd) return setErr('新密碼不可與當前密碼相同')
     if (pwd1 !== pwd2) return setErr('兩次輸入的新密碼不一致')
-    const { error } = await supabase.auth.updateUser({ password: pwd1 })
-    if (error) return setErr('修改密碼失敗：' + error.message)
-    setPwdOpen(false); setPwd1(''); setPwd2(''); setErr(''); setMsg('登入密碼已更新')
+    setPwdChecking(true)
+    try {
+      const { error } = await supabase.auth.updateUser({ password: pwd1 })
+      if (error) return setErr('修改密碼失敗：' + error.message)
+      setPwdOpen(false); setOldPwd(''); setPwdVerified(false); setPwd1(''); setPwd2(''); setErr(''); setMsg('登入密碼已更新')
+    } finally {
+      setPwdChecking(false)
+    }
   }
   const [roleTarget, setRoleTarget] = useState(null)
   const [returnConfirmTarget, setReturnConfirmTarget] = useState(null)
@@ -331,7 +357,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                 </p>
               ) : null}
               <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-[#c5d1e6] pt-2">
-                <RoMiniBtn onClick={() => { setPwdOpen(true); setPwd1(''); setPwd2(''); setErr('') }}>改密碼</RoMiniBtn>
+                <RoMiniBtn onClick={() => { setPwdOpen(true); setOldPwd(''); setPwdVerified(false); setPwd1(''); setPwd2(''); setErr('') }}>改密碼</RoMiniBtn>
                 {!profileLocked ? <Button type="button" variant="secondary" onClick={() => { setEditing(true); setMsg(''); setErr('') }}>編輯</Button> : null}
                 {canManageRole ? <Button type="button" variant="secondary" onClick={() => { setRoleOpen(true); setMsg(''); setErr('') }}>職稱與權限</Button> : null}
                 {gmMode ? <Button type="button" onClick={() => { setControlOpen(true); setMsg(''); setErr('') }}>總控室</Button> : null}
@@ -374,13 +400,45 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
       </Modal>
       <Modal open={pwdOpen} title="修改登入密碼" onClose={() => { setPwdOpen(false); setErr('') }}>
         <form onSubmit={handleChangeMyPwd} className="space-y-2.5 text-xs text-[#1f2b40]">
-          <RoBanner>請輸入新的登入密碼（至少 6 碼）。</RoBanner>
-          <input type="password" value={pwd1} onChange={(e) => setPwd1(e.target.value)} placeholder="輸入新密碼（至少 6 碼）" className="h-9 w-full rounded-[2px] border border-[#7083a6] bg-white px-2.5 text-xs" />
-          <input type="password" value={pwd2} onChange={(e) => setPwd2(e.target.value)} placeholder="再次確認新密碼" className="h-9 w-full rounded-[2px] border border-[#7083a6] bg-white px-2.5 text-xs" />
+          {!pwdVerified ? (
+            <>
+              <RoBanner>請先輸入當前密碼以驗證身分。</RoBanner>
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={oldPwd}
+                onChange={(e) => setOldPwd(e.target.value)}
+                placeholder="請輸入當前密碼"
+                className="h-9 w-full rounded-[2px] border border-[#7083a6] bg-white px-2.5 text-xs"
+              />
+            </>
+          ) : (
+            <>
+              <RoBanner>身分驗證通過，請輸入新的登入密碼。</RoBanner>
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={pwd1}
+                onChange={(e) => setPwd1(e.target.value)}
+                placeholder="輸入新密碼（至少 6 碼）"
+                className="h-9 w-full rounded-[2px] border border-[#7083a6] bg-white px-2.5 text-xs"
+              />
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={pwd2}
+                onChange={(e) => setPwd2(e.target.value)}
+                placeholder="再次確認新密碼"
+                className="h-9 w-full rounded-[2px] border border-[#7083a6] bg-white px-2.5 text-xs"
+              />
+            </>
+          )}
           {err ? <p role="alert" className="rounded-[2px] bg-red-50 px-2.5 py-1.5 text-xs text-red-700">{err}</p> : null}
           <div className="flex items-center justify-end gap-1.5 border-t border-[#c5d1e6] pt-2">
             <RoMiniBtn onClick={() => setPwdOpen(false)}>取消</RoMiniBtn>
-            <RoMiniBtn type="submit" className="border-[#4a6ba3] font-semibold">確認修改</RoMiniBtn>
+            <RoMiniBtn type="submit" disabled={pwdChecking} className="border-[#4a6ba3] font-semibold">
+              {pwdChecking ? '驗證中…' : !pwdVerified ? '下一步' : '確認修改'}
+            </RoMiniBtn>
           </div>
         </form>
       </Modal>
