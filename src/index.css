@@ -1,39 +1,32 @@
 @import "tailwindcss";
 
 /* RO 經典水藍漸層捲軸樣式 */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #88ace3 #f2f5fc;
-}
-*::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-}
+* { scrollbar-width: thin; scrollbar-color: #7ca4e6 #dfe6ed; }
+*::-webkit-scrollbar { width: 14px; height: 14px; }
 *::-webkit-scrollbar-track {
-  background: #f2f5fc;
-  border-left: 1px solid #c3d0e6;
+  background: linear-gradient(90deg, transparent 3px, #cfd8e3 3px, #e3e9f0 5px, #e3e9f0 9px, #cfd8e3 11px, transparent 11px);
 }
 *::-webkit-scrollbar-thumb {
-  background: linear-gradient(90deg, #dbe8fc 0%, #8eb1e8 45%, #779ee0 100%);
-  border: 1px solid #5c78a8;
-  border-radius: 6px;
-  box-shadow: inset 0 1px 0 #ffffff;
-}
-*::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(90deg, #cde0fc 0%, #7aa3e3 45%, #658fd6 100%);
+  background: linear-gradient(90deg, #b8d2fa 0%, #6d9be3 45%, #8bb4f0 85%, #cce0fc 100%);
+  border: 1px solid #4d6fa8;
+  border-radius: 999px;
+  background-clip: content-box;
+  border-left: 2px solid transparent;
+  border-right: 2px solid transparent;
+  box-shadow: inset 0 2px 2px #ffffff, inset 0 -2px 2px #5277b5;
 }
 *::-webkit-scrollbar-button:single-button {
-  background-color: #eef3fc;
-  border: 1px solid #8d9cb8;
+  background-color: transparent;
+  border: none;
   height: 12px;
-  width: 12px;
+  width: 14px;
   display: block;
   background-position: center;
   background-repeat: no-repeat;
 }
 *::-webkit-scrollbar-button:single-button:vertical:decrement {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='8' height='8' viewBox='0 0 8 8'><polygon points='4,2 7,6 1,6' fill='%2388ace3' stroke='%234c5d7a' stroke-width='0.8'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='14' height='11' viewBox='0 0 14 11'><polygon points='7,1 13,9.5 1,9.5' fill='%238cb3f0' stroke='%234868a0' stroke-width='1.2' stroke-linejoin='round'/><polygon points='7,2.5 10.5,8 3.5,8' fill='%23c4dcff'/></svg>");
 }
 *::-webkit-scrollbar-button:single-button:vertical:increment {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='8' height='8' viewBox='0 0 8 8'><polygon points='4,6 7,2 1,2' fill='%2388ace3' stroke='%234c5d7a' stroke-width='0.8'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='14' height='11' viewBox='0 0 14 11'><polygon points='7,10 13,1.5 1,1.5' fill='%238cb3f0' stroke='%234868a0' stroke-width='1.2' stroke-linejoin='round'/><polygon points='7,8.5 10.5,3 3.5,3' fill='%23c4dcff'/></svg>");
 }
