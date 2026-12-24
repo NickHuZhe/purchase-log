@@ -166,6 +166,28 @@ export function CashCheckView({ user, perms = {} }) {
     setEditingShift(false)
   }
 
+  function exportCashCsv() {
+    if (visibleRecords.length === 0) return;
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const header = ['盤點日期', '時段', '自動營業額', '現金盤點', 'LINE Pay', 'Uber Eats', 'Foodpanda', '匯款金額', '匯款姓名', '匯款電話', '匯款地址', '盤點人'];
+    const rows = [];
+    for (const r of visibleRecords) {
+      for (const s of SHIFTS) {
+        const d = r.shifts?.[s];
+        if (!d) continue;
+        rows.push([
+          r.check_date, s, calcRevenue(d), d.cash || 0, d.line || 0, d.uber || 0, d.panda || 0,
+          d.bank || 0, d.bankName || '', d.bankPhone || '', d.bankAddress || '', d.recorderName || ''
+        ]);
+      }
+    }
+    if (rows.length === 0) return;
+    const csv = '\uFEFF' + [header, ...rows].map((row) => row.map(esc).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `現金盤點_${today}.csv` });
+    a.click(); URL.revokeObjectURL(url);
+  }
+
   async function confirmDeleteDay() {
     if (!deleteTarget) return
     await supabase.from('cash_checks').delete().eq('id', deleteTarget.id)
@@ -182,22 +204,62 @@ export function CashCheckView({ user, perms = {} }) {
 
   return (
     <WindowPanel title="現金盤點" right={<RoAddButton label={todayRec ? '今日盤點' : '新增今日盤點'} onClick={() => openDayModal(todayRec)} />}>
-      {loading ? <p className="text-sm text-stone-500">載入盤點紀錄中...</p> : visibleRecords.length === 0 ? <p className="text-sm text-stone-500">尚無盤點紀錄，請點擊右上角新增今日盤點</p> : (
-        <div className="space-y-2">
-          {visibleRecords.map((r) => {
-            const doneCount = SHIFTS.filter((k) => Boolean(r.shifts?.[k])).length
-            return (
-              <button key={r.id} type="button" onClick={() => openDayModal(r)} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-[2px] border border-[#8d9cb8] px-3 py-2 text-left active:bg-[#eef3fc]">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-stone-900">{r.check_date}{r.check_date === today ? '（今日）' : ''}</p>
-                  <p className="text-xs text-stone-500">已完成 {doneCount} / 3 時段（{SHIFTS.filter((k) => r.shifts?.[k]).join('、') || '無'}）</p>
-                </div>
-                <MoneyText amount={getEveningTotal(r.shifts)} className="shrink-0 text-sm font-semibold text-stone-900" />
-              </button>
-            )
-          })}
+      <div className="rounded-[2px] border border-[#7083a6] bg-white shadow-[inset_0_1px_2px_rgba(31,43,64,0.08)]">
+        <div className="grid grid-cols-[4.5rem_1fr_2.75rem_5.25rem] items-center border-b border-[#c5d1e6] bg-[#f8faff] px-2.5 py-1.5 text-xs font-semibold text-[#1f2b40]">
+          <span>日期</span>
+          <span>完成時段</span>
+          <span className="text-center">進度</span>
+          <span className="text-right">晚上總額</span>
         </div>
-      )}
+        <div className="max-h-[52vh] min-h-[13rem] overflow-y-auto divide-y divide-stone-100">
+          {loading ? (
+            <div className="flex h-44 items-center justify-center text-xs text-stone-400">載入盤點紀錄中...</div>
+          ) : visibleRecords.length === 0 ? (
+            <div className="flex h-44 items-center justify-center text-xs text-stone-400">尚無盤點紀錄，請點擊右上角 + 新增</div>
+          ) : (
+            visibleRecords.map((r) => {
+              const doneShifts = SHIFTS.filter((k) => Boolean(r.shifts?.[k]))
+              const isToday = r.check_date === today
+              const shortDate = r.check_date ? r.check_date.slice(5).replace('-', '/') : ''
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => openDayModal(r)}
+                  className={`grid w-full grid-cols-[4.5rem_1fr_2.75rem_5.25rem] items-center px-2.5 py-2 text-left text-xs transition-colors ${
+                    isToday ? 'bg-[#dce6f7]/75 font-semibold text-[#1f2b40]' : 'text-[#1f2b40] hover:bg-[#f2f6fd]'
+                  }`}
+                >
+                  <span className="tabular-nums text-stone-700">{shortDate}{isToday ? '今' : ''}</span>
+                  <span className="truncate pr-1 text-stone-700">{doneShifts.join('・') || '尚未盤點'}</span>
+                  <span className="text-center tabular-nums text-stone-600">{doneShifts.length}/3</span>
+                  <span className="text-right">
+                    <MoneyText amount={getEveningTotal(r.shifts)} className="font-semibold text-stone-900" />
+                  </span>
+                </button>
+              )
+            })
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 border-t border-[#c5d1e6] pt-2">
+        <div className="flex items-center gap-1.5 text-xs">
+          <span className="rounded-[2px] border border-[#5c78a8] bg-gradient-to-b from-[#b7cef5] to-[#7fa4e0] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1f2b40]">
+            {visibleRecords.length}日
+          </span>
+          <span className="font-medium text-stone-600">晚盤合計</span>
+          <MoneyText amount={visibleRecords.reduce((s, r) => s + getEveningTotal(r.shifts), 0)} className="font-semibold text-[#1f2b40]" />
+        </div>
+        <button
+          type="button"
+          disabled={visibleRecords.length === 0}
+          onClick={exportCashCsv}
+          className="min-h-7 rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2.5 text-xs font-medium text-[#1f2b40] disabled:opacity-45"
+        >
+          匯出
+        </button>
+      </div>
 
       <Modal open={Boolean(activeRec)} hideClose={editingShift} title={activeRec ? `${activeRec.check_date} 現金盤點` : '今日現金盤點'} onClose={() => setActiveRec(null)}>
         {activeRec ? (
