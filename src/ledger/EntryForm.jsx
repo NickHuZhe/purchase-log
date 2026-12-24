@@ -165,48 +165,70 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
         </div>
         {supplierId ? (
           <>
-            <div className="flex items-center gap-1.5">
-          <div className="min-w-0 flex-1">
-            <SelectBox value={itemId} disabled={supplierItems.length === 0} placeholder="尚無品項" dialogTitle="請選擇進貨品項"
-              options={supplierItems.map((i) => ({
-                value: i.id,
-                label: draft.some((d) => d.itemId === i.id) ? `✓ ${i.name}` : i.name,
-                hint: `計價單位：${i.unit}\n${Number(i.lastUnitPrice) > 0 ? `預設單價：NT$ ${Math.round(Number(i.lastUnitPrice)).toLocaleString()} / ${i.unit}` : '計價方式：依當日市價輸入'}`,
-              }))} onChange={handleItemChange} />
-          </div>
-          <div className="relative w-28 shrink-0">
-            <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="1" className={isDualUnit ? "pr-12 text-right" : "pr-9 text-right"} />
-            {isDualUnit ? (
-              <button
-                type="button"
-                onClick={() => setActiveUnit((u) => (u === '件' ? '台斤' : '件'))}
-                title="點擊切換台斤 / 件"
-                className="absolute inset-y-1 right-1 flex items-center rounded-[2px] border border-[#6f82a3] bg-[#eef3fc] px-1.5 text-[11px] font-semibold text-[#1f2b40] active:bg-[#dce6f7]"
-              >
-                {unitLabel}⇄
-              </button>
-            ) : (
-              <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[11px] font-medium text-stone-500">{unitLabel}</span>
-            )}
-          </div>
-          <div className="relative w-[5.25rem] shrink-0">
-            {priceUnlocked ? (
-              <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={isMarketItem ? "市價" : "單價"} className="text-right" />
-            ) : (
-              <button
-                type="button"
-                disabled={!selectedItem}
-                onClick={() => { setUnitPrice(String(selectedItem?.lastUnitPrice || '')); setPriceUnlocked(true) }}
-                title="點擊微調單價"
-                className="flex min-h-11 w-full items-center justify-end gap-1 rounded-[2px] border border-stone-300 bg-stone-100 px-2 text-sm font-semibold tabular-nums text-stone-900 active:bg-stone-200"
-              >
-                <span>{Number(selectedItem?.lastUnitPrice || 0).toFixed(0)}</span>
-                <span className="text-[10px] text-stone-400">✎</span>
-              </button>
-            )}
-            
-          </div>
-        </div>
+            <div className="space-y-1.5">
+              {/* 第一排：品項選單（寬敞顯示完整菜名）＋ 獨立「台斤⇄ / 件⇄」切換按鈕 */}
+              <div className="flex items-stretch gap-1.5">
+                <div className="min-w-0 flex-1">
+                  <SelectBox
+                    value={itemId}
+                    disabled={supplierItems.length === 0}
+                    placeholder="尚無品項"
+                    dialogTitle="請選擇進貨品項"
+                    options={supplierItems.map((i) => ({
+                      value: i.id,
+                      label: draft.some((d) => d.itemId === i.id) ? `✓ ${i.name}` : i.name,
+                      hint: `計價單位：${i.unit}\n${Number(i.lastUnitPrice) > 0 ? `預設單價：NT$ ${Math.round(Number(i.lastUnitPrice)).toLocaleString()} / ${i.unit}` : '計價方式：依當日市價輸入'}`,
+                    }))}
+                    onChange={handleItemChange}
+                  />
+                </div>
+                {isDualUnit ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextU = activeUnit === '件' ? '台斤' : '件';
+                      setActiveUnit(nextU);
+                      if (nextU === '件') {
+                        setUnitPrice('');
+                        setPriceUnlocked(true);
+                      } else {
+                        const mkt = !(Number(selectedItem?.lastUnitPrice) > 0);
+                        setUnitPrice(mkt ? '' : String(selectedItem?.lastUnitPrice || ''));
+                        setPriceUnlocked(mkt);
+                      }
+                    }}
+                    title="點擊切換台斤 / 件"
+                    className="flex min-h-11 shrink-0 items-center justify-center rounded-[2px] border border-[#5574a8] bg-gradient-to-b from-[#e8f0fc] via-[#b7cef5] to-[#87ace6] px-2.5 text-xs font-semibold text-[#1f2b40] shadow-[inset_0_1px_0_#ffffff] active:from-[#b7cef5] active:to-[#749ee0]"
+                  >
+                    {unitLabel} ⇄
+                  </button>
+                ) : null}
+              </div>
+
+              {/* 第二排：數量框（左）與 單價/市價框（右）1:1 對半寬敞輸入 */}
+              <div className="grid grid-cols-2 gap-1.5">
+                <div className="relative">
+                  <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="數量（預設 1）" className="pr-10 text-right" />
+                  <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-xs font-medium text-stone-500">{unitLabel}</span>
+                </div>
+                <div className="relative">
+                  {priceUnlocked ? (
+                    <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={unitLabel === '件' ? '輸入件價' : isMarketItem ? '輸入市價' : '輸入單價'} className="text-right" />
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={!selectedItem}
+                      onClick={() => { setUnitPrice(String(selectedItem?.lastUnitPrice || '')); setPriceUnlocked(true) }}
+                      title="點擊微調單價"
+                      className="flex min-h-11 w-full items-center justify-end gap-1 rounded-[2px] border border-stone-300 bg-stone-100 px-2.5 text-sm font-semibold tabular-nums text-stone-900 active:bg-stone-200"
+                    >
+                      <span>NT$ {Math.round(Number(selectedItem?.lastUnitPrice || 0)).toLocaleString()}</span>
+                      <span className="text-[10px] text-stone-400">✎</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
         {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
         {notice ? <p role="status" className="rounded-[2px] bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p> : null}
         <Button type="submit" variant="secondary" disabled={supplierItems.length === 0} className="w-full">{curPreviewSub > 0 ? `加入暫存（NT$ ${curPreviewSub.toLocaleString()}）` : "加入暫存"}</Button>
