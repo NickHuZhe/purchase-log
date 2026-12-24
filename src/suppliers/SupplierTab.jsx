@@ -154,17 +154,18 @@ export function SupplierTab({
                       {s.address ? <span className="min-w-0 truncate">地址：{s.address}</span> : null}
                     </div>
                   ) : null}
-                  {Array.isArray(s.deliveryDays) && s.deliveryDays.length > 0 ? (
-                    <p className="text-xs text-stone-600">配送日：{s.deliveryDays.join('、')}</p>
-                  ) : null}
-                  {perms.supplierWrite ? (<div className={`grid ${perms.supplierDel ? "grid-cols-[1.85rem_1fr_1fr_1fr]" : "grid-cols-[1.85rem_1fr_1fr]"} gap-1.5`}>
-                    <div className="flex h-10 flex-col overflow-hidden rounded-[2px] border border-[#8d9cb8]">
-                      <button type="button" disabled={idx === 0} onClick={() => onMoveSupplier?.(s.id, -1)} aria-label="上移" className="flex flex-1 items-center justify-center border-b border-[#8d9cb8] bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 -rotate-90" /></button>
-                      <button type="button" disabled={idx === suppliers.length - 1} onClick={() => onMoveSupplier?.(s.id, 1)} aria-label="下移" className="flex flex-1 items-center justify-center bg-gradient-to-b from-white to-[#e6ecf7] active:from-[#dde5f4] active:to-[#d3ddf0] disabled:opacity-45"><RoArrow className="h-2.5 w-2.5 rotate-90" /></button>
+                  {perms.supplierWrite ? (<div className={`grid ${perms.supplierDel ? "grid-cols-[3rem_1fr_1fr_1fr]" : "grid-cols-[3rem_1fr_1fr]"} gap-1.5`}>
+                    <div className="flex h-7 overflow-hidden rounded-[3px] border border-[#7c8ea8] shadow-[inset_0_1px_0_#ffffff]">
+                      <button type="button" disabled={idx === 0} onClick={() => onMoveSupplier?.(s.id, -1)} aria-label="上移" className="flex flex-1 items-center justify-center border-r border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] active:from-[#dce4f2] active:to-[#cfd9eb] disabled:opacity-45">
+                        <svg width="9" height="7" viewBox="0 0 10 8"><polygon points="5,1 9,7 1,7" fill="#8fb3eb" stroke="#364a6e" strokeWidth="1.1" strokeLinejoin="round" /></svg>
+                      </button>
+                      <button type="button" disabled={idx === suppliers.length - 1} onClick={() => onMoveSupplier?.(s.id, 1)} aria-label="下移" className="flex flex-1 items-center justify-center bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] active:from-[#dce4f2] active:to-[#cfd9eb] disabled:opacity-45">
+                        <svg width="9" height="7" viewBox="0 0 10 8"><polygon points="1,1 9,1 5,7" fill="#8fb3eb" stroke="#364a6e" strokeWidth="1.1" strokeLinejoin="round" /></svg>
+                      </button>
                     </div>
-                    <Button type="button" variant="secondary" onClick={() => startEdit(s)} className="!min-h-0 h-10 px-0 text-sm">編輯</Button>
-                    <Button type="button" variant="secondary" onClick={() => setPauseTarget(s)} className="!min-h-0 h-10 px-0 text-sm">{s.paused ? '恢復' : '暫停'}</Button>
-                    {perms.supplierDel ? <Button type="button" variant="secondary" onClick={() => setDeleteTarget(s)} className="!min-h-0 h-10 px-0 text-sm text-red-700">刪除</Button> : null}
+                    <RoMiniBtn onClick={() => startEdit(s)} className="px-0">編輯</RoMiniBtn>
+                    <RoMiniBtn onClick={() => setPauseTarget(s)} className="px-0">{s.paused ? '恢復' : '暫停'}</RoMiniBtn>
+                    {perms.supplierDel ? <RoMiniBtn onClick={() => setDeleteTarget(s)} className="px-0 text-red-700">刪除</RoMiniBtn> : null}
                   </div>) : null}
                 </div>
               ) : null}
