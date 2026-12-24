@@ -1,59 +1,31 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Modal } from './Modal'
 
 export function Button({
   children,
   variant = 'primary',
-  className = '',
-  confirmText = '',
-  confirmTitle = '確認操作',
-  disabled = false,
+  confirmTitle,
+  confirmText,
   onClick,
-  ...props
+  type = 'button',
+  disabled = false,
+  className = '',
+  ...rest
 }) {
-  const [askOpen, setAskOpen] = useState(false)
-  const label = typeof children === 'string' ? children.trim() : ''
-  const isAutoEdit = !confirmText && (label === '編輯' || label === '編輯資料')
-  const isDangerDelete = label === '確認刪除'
-  const [cooldown, setCooldown] = useState(isDangerDelete ? 7 : 0)
-
-  useEffect(() => {
-    if (!isDangerDelete) return
-    setCooldown(7)
-    const timer = setInterval(() => {
-      setCooldown((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer)
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [isDangerDelete])
-
-  const finalConfirmText = confirmText || (isAutoEdit ? '確定要編輯這筆資料嗎？' : '')
-  const finalConfirmTitle = confirmText ? confirmTitle : (isAutoEdit ? '確認編輯' : confirmTitle)
-  const isLocked = disabled || (isDangerDelete && cooldown > 0)
+  const [ask, setAsk] = useState(false)
 
   const base =
-    'min-h-11 rounded-[2px] border px-3.5 text-sm font-medium transition-colors disabled:opacity-45'
-  const styles = {
-    primary: isDangerDelete
-      ? 'border-[#8f2424] bg-gradient-to-b from-[#e05252] to-[#b82525] text-white shadow-[inset_0_1px_0_#ffa8a8] active:from-[#b82525] active:to-[#961b1b]'
-      : 'border-[#2b3f66] bg-gradient-to-b from-[#5d7ab3] to-[#3f5a8c] text-white shadow-[inset_0_1px_0_#9cb2dc] active:from-[#3f5a8c] active:to-[#324973]',
-    secondary:
-      'border-[#8d9cb8] bg-gradient-to-b from-[#ffffff] to-[#e6ecf7] text-[#24324d] shadow-[inset_0_1px_0_#ffffff] active:from-[#dde5f4] active:to-[#d3ddf0]',
-  }
+    'inline-flex min-h-8 items-center justify-center rounded-[3px] border px-3 text-xs transition-colors select-none shadow-[inset_0_1px_0_#ffffff] disabled:pointer-events-none disabled:opacity-45'
+
+  const styleByVariant =
+    variant === 'secondary'
+      ? 'border-[#7c8ea8] bg-gradient-to-b from-[#ffffff] via-[#f2f5fb] to-[#dce4f2] font-medium text-[#1f2b40] active:from-[#dce4f2] active:to-[#cfd9eb]'
+      : 'border-[#4a6ba3] bg-gradient-to-b from-[#f4f8ff] via-[#dce8fc] to-[#b8cef5] font-semibold text-[#1f2b40] active:from-[#b8cef5] active:to-[#9ab9ed]'
 
   function handleClick(e) {
-    if (isLocked) {
+    if (confirmTitle || confirmText) {
       e.preventDefault()
-      return
-    }
-    if (finalConfirmText) {
-      e.preventDefault()
-      setAskOpen(true)
+      setAsk(true)
       return
     }
     onClick?.(e)
@@ -62,28 +34,38 @@ export function Button({
   return (
     <>
       <button
-        disabled={isLocked}
+        type={type}
+        disabled={disabled}
         onClick={handleClick}
-        className={`${base} ${styles[variant]} ${className}`}
-        {...props}
+        className={`${base} ${styleByVariant} ${className}`}
+        {...rest}
       >
-        {isDangerDelete && cooldown > 0 ? `確認刪除 (${cooldown}s)` : children}
+        {children}
       </button>
 
-      {finalConfirmText ? (
-        <Modal open={askOpen} title={finalConfirmTitle} onClose={() => setAskOpen(false)}>
-          <div className="space-y-3 text-sm text-stone-700">
-            <p>{finalConfirmText}</p>
-            <Button
-              type="button"
-              className="w-full"
-              onClick={(e) => {
-                setAskOpen(false)
-                onClick?.(e)
-              }}
-            >
-              確認
-            </Button>
+      {confirmTitle || confirmText ? (
+        <Modal open={ask} title={confirmTitle || '確認操作'} onClose={() => setAsk(false)}>
+          <div className="space-y-2.5 text-xs text-[#1f2b40]">
+            {confirmText ? <p className="leading-relaxed text-stone-700">{confirmText}</p> : null}
+            <div className="flex items-center justify-end gap-1.5 border-t border-[#c5d1e6] pt-2">
+              <button
+                type="button"
+                onClick={() => setAsk(false)}
+                className="min-h-7 rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2.5 text-xs font-medium text-[#1f2b40] shadow-[inset_0_1px_0_#ffffff]"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  setAsk(false)
+                  onClick?.(e)
+                }}
+                className="min-h-7 rounded-[3px] border border-[#4a6ba3] bg-gradient-to-b from-[#f4f8ff] via-[#dce8fc] to-[#b8cef5] px-2.5 text-xs font-semibold text-[#1f2b40] shadow-[inset_0_1px_0_#ffffff]"
+              >
+                確認
+              </button>
+            </div>
           </div>
         </Modal>
       ) : null}
