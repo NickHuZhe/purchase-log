@@ -7,7 +7,7 @@ export function WindowPanel({ title, right, children, fixedHeight = false, hideH
       } ${className}`}
     >
       {!hideHeader ? (
-        <div className="flex min-h-[38px] shrink-0 items-center justify-between gap-2 rounded-t-[3px] border-b border-[#8d9cb8] bg-gradient-to-b from-[#eef3fc] to-[#d9e3f5] px-3 py-1.5">
+        <div className="flex min-h-[30px] shrink-0 items-center justify-between gap-2 rounded-t-[3px] border-b border-[#5b7199] bg-gradient-to-b from-[#f4f8ff] via-[#bfd0eb] to-[#dce7f7] px-2.5 py-1 shadow-[inset_0_1px_0_#ffffff,inset_0_-1px_0_#eef5ff]">
           <h2 className="flex items-center gap-1.5 text-sm font-semibold text-[#1f2b40]"><RoTitleGem /><span>{title}</span></h2>
           {right ? <div className="shrink-0">{right}</div> : null}
         </div>
