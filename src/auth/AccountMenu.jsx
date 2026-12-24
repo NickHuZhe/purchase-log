@@ -15,7 +15,7 @@ function RoSlotIcon({ file, label, isLogout = false }) {
         alt={label}
         onError={() => setMissing(true)}
         style={{ imageRendering: 'pixelated' }}
-        className="h-6 w-6 object-contain"
+        className="h-7 w-7 object-contain"
       />
     )
   }
@@ -79,14 +79,9 @@ export function AccountMenu({
                     : 'border-[#9aa8c2] bg-white hover:bg-[#f4f7fd] active:bg-[#dce6f7]'
                 }`}
               >
-                <div className="relative flex h-6 w-6 items-center justify-center">
+                <div className="relative flex h-7 w-7 items-center justify-center">
                   <RoSlotIcon file={s.file} label={s.name} />
-                  <span
-                    style={PIXEL_NUM}
-                    className="pointer-events-none absolute -bottom-0.5 right-0 font-mono text-[9px] font-black leading-none text-white"
-                  >
-                    {s.num}
-                  </span>
+                  
                 </div>
                 <span className={`mt-0.5 text-[9.5px] leading-none ${isOn ? 'font-bold text-[#1f2b40]' : 'font-medium text-stone-600'}`}>
                   {s.name}
@@ -104,14 +99,9 @@ export function AccountMenu({
             title="登出"
             className="relative flex flex-col items-center justify-center rounded-[2px] border border-[#9aa8c2] bg-white py-0.5 transition-colors hover:bg-red-50/60 active:bg-red-100"
           >
-            <div className="relative flex h-6 w-6 items-center justify-center">
+            <div className="relative flex h-7 w-7 items-center justify-center">
               <RoSlotIcon file="logout.png" label="登出" isLogout />
-              <span
-                style={PIXEL_NUM}
-                className="pointer-events-none absolute -bottom-0.5 right-0 font-mono text-[9px] font-black leading-none text-white"
-              >
-                0
-              </span>
+              
             </div>
             <span className="mt-0.5 text-[9.5px] font-medium leading-none text-red-700">登出</span>
           </button>
