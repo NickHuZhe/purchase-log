@@ -379,6 +379,7 @@ export default function App() {
       <div className="mx-auto max-w-sm space-y-4">
         <header className="flex items-center justify-start gap-2">
           <AccountMenu
+            activeTab={showProfile ? 'profile' : showNotice ? 'notice' : showSuppliers ? 'suppliers' : showCash ? 'cash' : 'list'}
             onOpenProfile={() => setShowProfile(true)}
             onOpenNotice={() => { setShowNotice(true); setShowSuppliers(false); setShowCash(false) }}
             onOpenEntry={() => { setShowNotice(false); setShowSuppliers(false); setLedgerView("entry") }}
