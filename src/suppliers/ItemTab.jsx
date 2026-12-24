@@ -229,7 +229,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseIt
       {list.length === 0 ? (
         <p className="text-sm text-stone-500">這家廠商還沒有品項</p>
       ) : (
-        <ul className="divide-y divide-stone-100">
+        <RoScrollBox maxHeight="max-h-[50vh]"><ul className="divide-y divide-stone-100">
           {list.map((item, idx) => {
             const expanded = expandedId === item.id
             const hasRecords = purchaseItems.some((pi) => pi.itemId === item.id) || (historyTarget?.id === item.id && priceLogs.length > 0)
@@ -282,7 +282,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseIt
               </li>
             )
           })}
-        </ul>
+        </ul></RoScrollBox>
       )}
 
       <Modal open={Boolean(pending)} title={pending?.mode === 'edit' ? '確認修改品項' : '確認新增品項'} onClose={() => setPending(null)}>
