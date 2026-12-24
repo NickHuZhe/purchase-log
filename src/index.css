@@ -1,1 +1,39 @@
 @import "tailwindcss";
+
+/* RO 經典水藍漸層捲軸樣式 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #88ace3 #f2f5fc;
+}
+*::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+*::-webkit-scrollbar-track {
+  background: #f2f5fc;
+  border-left: 1px solid #c3d0e6;
+}
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #dbe8fc 0%, #8eb1e8 45%, #779ee0 100%);
+  border: 1px solid #5c78a8;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(90deg, #cde0fc 0%, #7aa3e3 45%, #658fd6 100%);
+}
+*::-webkit-scrollbar-button:single-button {
+  background-color: #eef3fc;
+  border: 1px solid #8d9cb8;
+  height: 12px;
+  width: 12px;
+  display: block;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+*::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='8' height='8' viewBox='0 0 8 8'><polygon points='4,2 7,6 1,6' fill='%2388ace3' stroke='%234c5d7a' stroke-width='0.8'/></svg>");
+}
+*::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='8' height='8' viewBox='0 0 8 8'><polygon points='4,6 7,2 1,2' fill='%2388ace3' stroke='%234c5d7a' stroke-width='0.8'/></svg>");
+}

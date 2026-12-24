@@ -12,3 +12,5 @@ export { RoArrow } from './RoArrow'
 export { NumPad } from './NumPad'
 
 export { RoAddButton } from './RoAddButton'
+
+export { RoSelectDialog } from './RoSelectDialog'

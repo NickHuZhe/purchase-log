@@ -148,7 +148,12 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
             <SelectBox
               value={supplierId}
               disabled={draft.length > 0}
-              options={suppliers.map((s) => ({ value: s.id, label: s.name }))}
+              dialogTitle="請選擇進貨廠商"
+              options={suppliers.map((s) => ({
+                value: s.id,
+                label: s.name,
+                hint: `包含：${items.filter((i) => i.supplierId === s.id).length} 樣品項${s.deliveryDays?.length ? `\n送貨日：週${s.deliveryDays.join('、')}` : ''}${s.phone ? `\n聯絡電話：${s.phone}` : ''}`,
+              }))}
               onChange={handleSupplierChange}
               placeholder="請選擇廠商"
             />
@@ -161,7 +166,12 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
           <>
             <div className="flex items-center gap-1.5">
           <div className="min-w-0 flex-1">
-            <SelectBox value={itemId} disabled={supplierItems.length === 0} placeholder="尚無品項" options={supplierItems.map((i) => ({ value: i.id, label: draft.some((d) => d.itemId === i.id) ? `✓ ${i.name}` : i.name }))} onChange={handleItemChange} />
+            <SelectBox value={itemId} disabled={supplierItems.length === 0} placeholder="尚無品項" dialogTitle="請選擇進貨品項"
+              options={supplierItems.map((i) => ({
+                value: i.id,
+                label: draft.some((d) => d.itemId === i.id) ? `✓ ${i.name}` : i.name,
+                hint: `計價單位：${i.unit}\n${Number(i.lastUnitPrice) > 0 ? `預設單價：NT$ ${Math.round(Number(i.lastUnitPrice)).toLocaleString()} / ${i.unit}` : '計價方式：依當日市價輸入'}`,
+              }))} onChange={handleItemChange} />
           </div>
           <div className="relative w-24 shrink-0">
             <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="1" className="pr-9 text-right" />
