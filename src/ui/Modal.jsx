@@ -23,7 +23,7 @@ export function Modal({ open, title, onClose, hideClose = false, headerRight = n
     >
       <div className="w-full max-w-sm overflow-hidden rounded-[4px] border border-[#4c5d7a] bg-white shadow-lg">
         <div className="flex items-center justify-between gap-2 border-b border-[#8d9cb8] bg-gradient-to-b from-[#eef3fc] to-[#d9e3f5] px-3 py-2">
-          <h3 className="text-sm font-semibold text-[#1f2b40] min-w-0 flex-1">{title}</h3>
+          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#1f2b40]"><RoTitleGem /><span>{title}</span></h3>
           <div className="flex shrink-0 items-center gap-1.5">
             {headerRight}
             {hideClose ? null : (
