@@ -27,7 +27,7 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseIt
   const activeSupplier = suppliers.find((s) => s.id === supplierId) || null
   const activeId = activeSupplier?.id || ''
   const list = getItemsForSupplier(items, activeId)
-  const unitChoices = UNIT_OPTIONS.includes(unit) ? UNIT_OPTIONS : [unit, ...UNIT_OPTIONS]
+  const unitChoices = UNIT_OPTIONS
 
   function resetForm() {
     setFormOpen(false)
