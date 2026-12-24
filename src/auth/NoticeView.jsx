@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, RoAddButton, RoBanner, RoMiniBtn, RoSheet, WindowPanel } from '../ui'
+import { Button, Modal, RoAddButton, RoBanner, RoMiniBtn, RoQuestRow, RoSectionDot, RoSheet, RoSideTabs, RoWatermarkPanel, WindowPanel } from '../ui'
 
 const todayIso = () => new Date().toLocaleDateString('en-CA')
 const toRocDate = (iso) => (iso?.includes('-') ? `${Number(iso.split('-')[0]) - 1911}/${iso.slice(5).replace('-', '/')}` : iso || '')
@@ -9,6 +9,7 @@ export function NoticeView({ user, perms = {} }) {
   const [notices, setNotices] = useState([])
   const [loading, setLoading] = useState(true)
   const [formOpen, setFormOpen] = useState(false)
+  const [tabFilter, setTabFilter] = useState('all')
   const [activeNotice, setActiveNotice] = useState(null)
   const [editing, setEditing] = useState(false)
   const [signing, setSigning] = useState(false)
@@ -91,46 +92,68 @@ export function NoticeView({ user, perms = {} }) {
         ) : null
       }
     >
-      <RoSheet className="overflow-hidden">
-        <div className="grid grid-cols-[1fr_3.5rem_5.25rem] items-center border-b border-[#c5d1e6] bg-[#f8faff] px-2.5 py-1.5 text-xs font-semibold text-[#1f2b40]">
-          <span>公告主旨</span>
-          <span className="text-center">已讀</span>
-          <span className="text-right">發布日期</span>
-        </div>
-        <div className="max-h-[52vh] min-h-[11rem] overflow-y-auto divide-y divide-stone-100">
-          {loading ? (
-            <div className="flex h-36 items-center justify-center text-xs text-stone-400">載入公告中...</div>
-          ) : notices.length === 0 ? (
-            <div className="flex h-36 items-center justify-center text-xs text-stone-400">目前沒有公告</div>
-          ) : (
-            notices.map((item) => {
-              const count = Array.isArray(item.signatures) ? item.signatures.length : 0
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => openDetail(item)}
-                  className="grid w-full grid-cols-[1fr_3.5rem_5.25rem] items-center px-2.5 py-2 text-left text-xs text-[#1f2b40] transition-colors hover:bg-[#f2f6fd] active:bg-[#dce6f7]"
-                >
-                  <span className="truncate pr-1.5 font-semibold text-[#1f2b40]">{item.title}</span>
-                  <span className="text-center tabular-nums text-stone-600">{count}人</span>
-                  <span className="text-right tabular-nums text-stone-500">{toRocDate(item.notice_date)}</span>
-                </button>
-              )
-            })
-          )}
-        </div>
-      </RoSheet>
-
-      <div className="flex items-center justify-between border-t border-[#c5d1e6] pt-2 text-xs">
-        <div className="flex items-center gap-1.5">
-          <span className="rounded-[2px] border border-[#5c78a8] bg-gradient-to-b from-[#b7cef5] to-[#7fa4e0] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1f2b40]">
-            {notices.length}則
-          </span>
-          <span className="text-stone-500">點擊主旨查看內容並簽名</span>
-        </div>
-        {perms.noticeWrite ? <RoMiniBtn onClick={() => { setFormOpen(true); setError('') }}>發布公告</RoMiniBtn> : null}
-      </div>
+      {(() => {
+        const isSignedByMe = (item) => {
+          const arr = Array.isArray(item.signatures) ? item.signatures : [];
+          return arr.some((s) => (user?.id && s.userId === user.id) || (user?.name && s.name === user.name));
+        };
+        const unreadCount = notices.filter((n) => !isSignedByMe(n)).length;
+        const visibleNotices = notices.filter((n) => {
+          if (tabFilter === 'unread') return !isSignedByMe(n);
+          if (tabFilter === 'read') return isSignedByMe(n);
+          return true;
+        });
+        return (
+          <div className="space-y-2">
+            <div className="flex items-stretch">
+              <RoSideTabs
+                active={tabFilter}
+                onChange={setTabFilter}
+                tabs={[
+                  { value: 'all', label: '全部' },
+                  { value: 'unread', label: unreadCount > 0 ? `未讀(${unreadCount})` : '未讀' },
+                  { value: 'read', label: '已讀' },
+                ]}
+              />
+              <RoSheet className="min-w-0 flex-1 p-2">
+                <div className="max-h-[52vh] min-h-[12rem] space-y-1.5 overflow-y-auto pr-0.5">
+                  {loading ? (
+                    <div className="flex h-40 items-center justify-center text-xs text-stone-400">載入任務公告中...</div>
+                  ) : visibleNotices.length === 0 ? (
+                    <div className="flex h-40 items-center justify-center text-xs text-stone-400">這個分類下沒有公告</div>
+                  ) : (
+                    visibleNotices.map((item) => {
+                      const signed = isSignedByMe(item);
+                      const count = Array.isArray(item.signatures) ? item.signatures.length : 0;
+                      return (
+                        <RoQuestRow
+                          key={item.id}
+                          badge="EP"
+                          title={item.title}
+                          sub={`${toRocDate(item.notice_date)}${item.author_name ? ` · 發布：${item.author_name}` : ''}`}
+                          checked={signed}
+                          active={activeNotice?.id === item.id}
+                          rightMeta={<span className="text-[11px] tabular-nums text-stone-500">{count}人</span>}
+                          onClick={() => openDetail(item)}
+                        />
+                      );
+                    })
+                  )}
+                </div>
+              </RoSheet>
+            </div>
+            <div className="flex items-center justify-between border-t border-[#c5d1e6] pt-2 text-xs">
+              <div className="flex items-center gap-1.5">
+                <span className="rounded-[2px] border border-[#5c78a8] bg-gradient-to-b from-[#b7cef5] to-[#7fa4e0] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1f2b40]">
+                  {visibleNotices.length}則
+                </span>
+                <span className="text-stone-500">右側方框打勾代表已完成簽名</span>
+              </div>
+              {perms.noticeWrite ? <RoMiniBtn onClick={() => { setFormOpen(true); setError('') }}>發布公告</RoMiniBtn> : null}
+            </div>
+          </div>
+        );
+      })()}
 
       <Modal
         open={Boolean(activeNotice)}
@@ -157,24 +180,24 @@ export function NoticeView({ user, perms = {} }) {
               />
             </div>
           ) : (
-            <RoSheet className="p-2.5 space-y-2">
-              <RoBanner>
-                {activeNotice?.author_name ? `發布人：${activeNotice.author_name}` : '門市公告'} · {toRocDate(activeNotice?.notice_date)}
-              </RoBanner>
-              <div className="max-h-[40vh] overflow-y-auto px-1 py-0.5">
+            <RoWatermarkPanel bannerTitle={activeNotice?.title || '門市公告'}>
+              <RoSectionDot
+                title="公告內容"
+                right={<span className="text-[11px] text-stone-500">{activeNotice?.author_name ? `${activeNotice.author_name} · ` : ''}{toRocDate(activeNotice?.notice_date)}</span>}
+              />
+              <div className="max-h-[38vh] overflow-y-auto px-0.5 py-0.5">
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#1f2b40]">{activeNotice?.body}</p>
               </div>
-            </RoSheet>
+            </RoWatermarkPanel>
           )}
 
           {!editing ? (
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-stone-600">已讀簽名（{sigs.length} 人）</span>
+              <RoSectionDot title={`已讀簽名（${sigs.length} 人）`} right={
                 <RoMiniBtn disabled={hasSigned || signing} onClick={handleSign} className={hasSigned ? '' : 'border-[#4a6ba3] font-semibold'}>
                   {hasSigned ? '已簽名 ✓' : '已讀簽名'}
                 </RoMiniBtn>
-              </div>
+              } />
               <RoSheet className="p-2">
                 {sigs.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">

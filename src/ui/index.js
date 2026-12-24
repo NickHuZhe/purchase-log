@@ -15,3 +15,5 @@ export { RoAddButton } from './RoAddButton'
 
 export { RoSelectDialog } from './RoSelectDialog'
 export { RoTabs, RoBanner, RoMiniBtn, RoSheet } from './RoKit'
+
+export { RoSideTabs, RoSectionDot, RoQuestRow, RoWatermarkPanel } from './RoKit'

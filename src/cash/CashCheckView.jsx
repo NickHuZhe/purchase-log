@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, MoneyText, NumPad, RoAddButton, WindowPanel } from '../ui'
+import { Button, Modal, MoneyText, NumPad, RoAddButton, RoQuestRow, RoSectionDot, RoSheet, RoWatermarkPanel, WindowPanel } from '../ui'
 
 const SHIFTS = ['早上', '中午', '晚上']
 const EDIT_FIELDS = [
@@ -204,44 +204,33 @@ export function CashCheckView({ user, perms = {} }) {
 
   return (
     <WindowPanel title="現金盤點" right={<RoAddButton label={todayRec ? '今日盤點' : '新增今日盤點'} onClick={() => openDayModal(todayRec)} />}>
-      <div className="rounded-[2px] border border-[#7083a6] bg-white shadow-[inset_0_1px_2px_rgba(31,43,64,0.08)]">
-        <div className="grid grid-cols-[4.5rem_1fr_2.75rem_5.25rem] items-center border-b border-[#c5d1e6] bg-[#f8faff] px-2.5 py-1.5 text-xs font-semibold text-[#1f2b40]">
-          <span>日期</span>
-          <span>完成時段</span>
-          <span className="text-center">進度</span>
-          <span className="text-right">晚上總額</span>
-        </div>
-        <div className="max-h-[52vh] min-h-[13rem] overflow-y-auto divide-y divide-stone-100">
+      <RoSheet className="p-2">
+        <div className="max-h-[52vh] min-h-[13rem] space-y-1.5 overflow-y-auto pr-0.5">
           {loading ? (
             <div className="flex h-44 items-center justify-center text-xs text-stone-400">載入盤點紀錄中...</div>
           ) : visibleRecords.length === 0 ? (
             <div className="flex h-44 items-center justify-center text-xs text-stone-400">尚無盤點紀錄，請點擊右上角 + 新增</div>
           ) : (
             visibleRecords.map((r) => {
-              const doneShifts = SHIFTS.filter((k) => Boolean(r.shifts?.[k]))
-              const isToday = r.check_date === today
-              const shortDate = r.check_date ? r.check_date.slice(5).replace('-', '/') : ''
+              const doneShifts = SHIFTS.filter((k) => Boolean(r.shifts?.[k]));
+              const isToday = r.check_date === today;
+              const allDone = doneShifts.length === 3;
               return (
-                <button
+                <RoQuestRow
                   key={r.id}
-                  type="button"
+                  badge={`${doneShifts.length}/3`}
+                  title={`${r.check_date}${isToday ? '（今日任務）' : ''}`}
+                  sub={`已完成：${doneShifts.join('・') || '尚未盤點'}`}
+                  checked={allDone}
+                  active={isToday}
+                  rightMeta={<MoneyText amount={getEveningTotal(r.shifts)} className="text-xs font-bold text-[#1f2b40]" />}
                   onClick={() => openDayModal(r)}
-                  className={`grid w-full grid-cols-[4.5rem_1fr_2.75rem_5.25rem] items-center px-2.5 py-2 text-left text-xs transition-colors ${
-                    isToday ? 'bg-[#dce6f7]/75 font-semibold text-[#1f2b40]' : 'text-[#1f2b40] hover:bg-[#f2f6fd]'
-                  }`}
-                >
-                  <span className="tabular-nums text-stone-700">{shortDate}{isToday ? '今' : ''}</span>
-                  <span className="truncate pr-1 text-stone-700">{doneShifts.join('・') || '尚未盤點'}</span>
-                  <span className="text-center tabular-nums text-stone-600">{doneShifts.length}/3</span>
-                  <span className="text-right">
-                    <MoneyText amount={getEveningTotal(r.shifts)} className="font-semibold text-stone-900" />
-                  </span>
-                </button>
-              )
+                />
+              );
             })
           )}
         </div>
-      </div>
+      </RoSheet>
 
       <div className="flex items-center justify-between gap-2 border-t border-[#c5d1e6] pt-2">
         <div className="flex items-center gap-1.5 text-xs">
@@ -331,10 +320,11 @@ export function CashCheckView({ user, perms = {} }) {
                 </div>
               </form>
             ) : (
-              <div className="space-y-2">
+              <RoWatermarkPanel bannerTitle={`${activeShift}盤點結算報告`}>
+                <RoSectionDot title="盤點明細" right={<span className="text-[11px] text-stone-500">盤點人：{currentShiftData.recorderName}</span>} />
                 <div className="grid grid-cols-2 gap-1.5">
                   {EDIT_FIELDS.map(([k, label]) => (
-                    <div key={k} className="flex items-center justify-between gap-1 rounded-[2px] border border-stone-200 bg-stone-50 px-2 py-1.5 text-xs">
+                    <div key={k} className="flex items-center justify-between gap-1 rounded-[2px] border border-[#c5d1e6] bg-white/85 px-2 py-1.5 text-xs">
                       <span className="shrink-0 text-stone-500">{label}</span>
                       <MoneyText amount={k === 'revenue' ? calcRevenue(currentShiftData) : (currentShiftData[k] || 0)} className="font-semibold text-stone-900" />
                     </div>
@@ -364,7 +354,7 @@ export function CashCheckView({ user, perms = {} }) {
                   <MoneyText amount={sumShift(currentShiftData)} className="text-base font-semibold text-stone-900" />
                 </div>
                 {canEditCurrent ? <Button type="button" variant="secondary" onClick={() => setEditingShift(true)} className="w-full">編輯</Button> : null}
-              </div>
+              </RoWatermarkPanel>
             )}
 
             <div className="flex items-center justify-between border-t border-stone-200 pt-2">
