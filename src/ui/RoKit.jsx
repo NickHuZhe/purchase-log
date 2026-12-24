@@ -65,7 +65,7 @@ export function RoSideTabs({ tabs = [], active, onChange }) {
             onClick={() => onChange?.(t.value)}
             className={`rounded-l-[4px] border border-r-0 py-2.5 px-1 text-center text-[11px] font-semibold leading-tight tracking-tighter transition-colors ${
               isOn
-                ? 'relative z-10 -mr-[1px] border-[#7083a6] bg-white text-[#1f2b40]'
+                ? 'relative z-[1] -mr-[1px] border-[#7083a6] bg-white text-[#1f2b40]'
                 : 'border-[#9aa8c2] bg-gradient-to-r from-[#dfe7f5] to-[#eef3fc] text-stone-500 hover:text-[#1f2b40]'
             }`}
             style={{ writingMode: 'vertical-rl' }}
