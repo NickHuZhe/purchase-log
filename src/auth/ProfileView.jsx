@@ -304,32 +304,36 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
           {staffList.filter((s) => s.id !== user?.id && s.email !== '7777777@store.local').length === 0 ? (
             <p className="text-sm text-stone-500">目前尚無其他同仁帳號，請點擊右上角 ＋ 新增</p>
           ) : (
-            <ul className="divide-y divide-stone-100 rounded-[2px] border border-stone-200 bg-white px-2.5">
+            <div className="space-y-1.5">
               {staffList.filter((s) => s.id !== user?.id && s.email !== '7777777@store.local' && s.email !== '7777777@store.app').map((s) => {
-    const m = getRoleMeta(s.job_title, s.role)
-    const selected = selectedStaffId === s.id
-    const showActions = selected && (canViewStaff || canUnlockStaff || gmMode)
-    return (
-      <li key={s.id} className="py-2 text-sm">
-        <button type="button" onClick={() => { setSelectedStaffId(selected ? '' : s.id); setMsg(''); setErr('') }} className="flex w-full items-center gap-2.5 text-left">
-          <span className="shrink-0 font-mono text-xs text-stone-500">{s.email?.replace(/@store\.(local|app)$/, '')}</span>
-          <span className="font-semibold text-stone-900">{s.name}</span>
-          <div className="ml-auto shrink-0 text-right">
-            <p className="text-xs font-medium text-[#1f2b40]">{s.job_title || m.label}</p>
-            <p className="text-[10px] leading-tight text-stone-400">{m.en}</p>
-          </div>
-        </button>
-        {showActions ? (
-          <div className={`mt-2 grid ${[canViewStaff, canUnlockStaff, gmMode].filter(Boolean).length === 3 ? "grid-cols-3" : [canViewStaff, canUnlockStaff, gmMode].filter(Boolean).length === 2 ? "grid-cols-2" : "grid-cols-1"} gap-1.5`}>
-            {canViewStaff ? <Button type="button" variant="secondary" onClick={() => setViewTarget(s)} className="!min-h-0 h-8 px-0 text-xs">查看</Button> : null}
-            {canUnlockStaff ? <Button type="button" variant="secondary" onClick={() => setReturnConfirmTarget(s)} className="!min-h-0 h-8 px-0 text-xs">退回</Button> : null}
-            {gmMode ? <Button type="button" variant="secondary" onClick={() => setRoleTarget(s)} className="!min-h-0 h-8 px-0 text-xs">職位調整</Button> : null}
-          </div>
-        ) : null}
-      </li>
-    )
-  })}
-            </ul>
+                const m = getRoleMeta(s.job_title, s.role);
+                const label = s.job_title || m.label;
+                const shortBadge = label.split(' ').pop();
+                const empNo = s.email?.replace(/@store\.(local|app)$/, '') || '';
+                const selected = selectedStaffId === s.id;
+                const showActions = selected && (canViewStaff || canUnlockStaff || gmMode);
+                const profileDone = Boolean(s.phone && s.birthday && s.address && s.bank_account && s.emergency_name && s.emergency_phone);
+                return (
+                  <div key={s.id} className="space-y-1.5">
+                    <RoQuestRow
+                      badge={shortBadge}
+                      title={`${s.name}（${empNo}）`}
+                      sub={`${label} · ${m.en}`}
+                      checked={profileDone}
+                      active={selected}
+                      onClick={() => { setSelectedStaffId(selected ? '' : s.id); setMsg(''); setErr('') }}
+                    />
+                    {showActions ? (
+                      <div className="flex items-center justify-end gap-1.5 px-1 pb-1">
+                        {canViewStaff ? <RoMiniBtn onClick={() => setViewTarget(s)}>查看</RoMiniBtn> : null}
+                        {canUnlockStaff ? <RoMiniBtn onClick={() => setReturnConfirmTarget(s)}>退回</RoMiniBtn> : null}
+                        {gmMode ? <RoMiniBtn onClick={() => setRoleTarget(s)} className="border-[#4a6ba3] font-semibold">職位調整</RoMiniBtn> : null}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
           )}
         </div>
       </Modal>
