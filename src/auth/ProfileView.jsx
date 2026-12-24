@@ -130,12 +130,14 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
   const [pwdOpen, setPwdOpen] = useState(false)
   const [pwd1, setPwd1] = useState('')
   const [pwd2, setPwd2] = useState('')
+  const [avatarTarget, setAvatarTarget] = useState(null)
   const fileRef = useRef(null)
 
   async function handleAvatarChange(e) {
     const file = e.target.files?.[0]
     e.target.value = ''
-    if (!file || !user?.id || !supabase) return
+    const target = avatarTarget || user
+    if (!gmMode || !file || !target?.id || !supabase) return
     const img = new Image()
     img.src = URL.createObjectURL(file)
     await new Promise((res) => { img.onload = res })
@@ -147,9 +149,14 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
     canvas.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, 200, 200)
     URL.revokeObjectURL(img.src)
     const dataUrl = canvas.toDataURL('image/jpeg', 0.8)
-    const { error } = await supabase.from('staff_profiles').upsert({ id: user.id, name: user.name, role: user.role, avatar_url: dataUrl })
+    const { error } = await supabase.from('staff_profiles').upsert({ id: target.id, name: target.name, role: target.role, avatar_url: dataUrl })
     if (error) return setErr('頭像儲存失敗：' + error.message)
-    onUpdateUser?.({ ...user, avatarUrl: dataUrl })
+    if (target.id === user.id) {
+      onUpdateUser?.({ ...user, avatarUrl: dataUrl })
+    } else {
+      setViewTarget((prev) => (prev && prev.id === target.id ? { ...prev, avatar_url: dataUrl, avatarUrl: dataUrl } : prev))
+      setStaffList((prev) => prev.map((s) => (s.id === target.id ? { ...s, avatar_url: dataUrl } : s)))
+    }
     setMsg('大頭照已更新')
   }
 
@@ -306,7 +313,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
           </form>
         ) : (
           <div className="space-y-3">
-            <input ref={fileRef} type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" /><ProfileCard data={user} editable onPickAvatar={() => fileRef.current?.click()} />
+            <input ref={fileRef} type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" /><ProfileCard data={user} editable={gmMode} onPickAvatar={() => { setAvatarTarget(user); fileRef.current?.click(); }} />
             <div className="space-y-2">
               {profileLocked ? (
                 <p className="rounded-[2px] bg-stone-100 px-3 py-2 text-center text-xs text-stone-500">
