@@ -174,8 +174,8 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
                 hint: `計價單位：${i.unit}\n${Number(i.lastUnitPrice) > 0 ? `預設單價：NT$ ${Math.round(Number(i.lastUnitPrice)).toLocaleString()} / ${i.unit}` : '計價方式：依當日市價輸入'}`,
               }))} onChange={handleItemChange} />
           </div>
-          <div className="relative w-24 shrink-0">
-            <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="1" className="pr-9 text-right" />
+          <div className="relative w-28 shrink-0">
+            <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="1" className={isDualUnit ? "pr-12 text-right" : "pr-9 text-right"} />
             {isDualUnit ? (
               <button
                 type="button"
@@ -189,7 +189,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
               <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[11px] font-medium text-stone-500">{unitLabel}</span>
             )}
           </div>
-          <div className="relative w-24 shrink-0">
+          <div className="relative w-[5.25rem] shrink-0">
             {priceUnlocked ? (
               <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={isMarketItem ? "市價" : "單價"} className="text-right" />
             ) : (
