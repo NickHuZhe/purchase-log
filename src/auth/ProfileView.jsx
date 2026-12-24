@@ -1,12 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, RoSelectDialog, SelectBox, RoScrollBox, RoMiniBtn, RoQuestRow } from '../ui'
+import { Button, Modal, RoBanner, RoMiniBtn, RoQuestRow, RoScrollBox, RoSectionDot, RoSelectDialog, SelectBox } from '../ui'
 
 import { DEFAULT_ROLE_PERMS, ROLES, getRoleMeta, isSuperGM } from './permissions'
 
-const SlimeAvatar = () => (
-  <div className="flex h-full min-h-[132px] w-full items-center justify-center rounded-[2px] border border-[#8d9cb8] bg-gradient-to-b from-[#eef6ff] to-[#d5e6fb] p-2">
+const SlimeAvatar = ({ src, editable, onPick }) => (
+  <button
+    type="button"
+    disabled={!editable}
+    onClick={onPick}
+    className={`group relative flex h-full min-h-[132px] w-full items-center justify-center overflow-hidden rounded-[2px] border border-[#8d9cb8] bg-gradient-to-b from-[#eef6ff] to-[#d5e6fb] ${src ? 'p-0' : 'p-2'} ${editable ? 'cursor-pointer active:opacity-90' : 'cursor-default'}`}
+  >
+    {src ? (
+      <img src={src} alt="大頭照" className="h-full w-full object-cover" />
+    ) : (
     <svg viewBox="0 0 80 72" aria-label="預設史萊姆大頭照" className="h-20 w-20">
       <defs>
         <radialGradient id="slimeBody" cx="38%" cy="30%" r="65%">
@@ -22,7 +30,13 @@ const SlimeAvatar = () => (
       <path d="M35 53 Q40 57 45 53" fill="none" stroke="#102a43" strokeWidth="2" strokeLinecap="round" />
       <ellipse cx="23" cy="50" rx="3.2" ry="1.8" fill="#ff8787" opacity="0.55" /><ellipse cx="57" cy="50" rx="3.2" ry="1.8" fill="#ff8787" opacity="0.55" />
     </svg>
-  </div>
+    )}
+    {editable ? (
+      <span className="absolute inset-x-0 bottom-0 bg-[#1f2b40]/75 py-0.5 text-center text-[10px] font-medium text-white">
+        更換頭像
+      </span>
+    ) : null}
+  </button>
 )
 
 const FieldBox = ({ label, value }) => (
@@ -61,7 +75,7 @@ const formatRoc7 = (raw) => {
   return `${d.slice(0, 3)}/${d.slice(3, 5)}/${d.slice(5)}`
 }
 
-const ProfileCard = ({ data }) => {
+const ProfileCard = ({ data, editable = false, onPickAvatar }) => {
   const code = (data?.email || '').replace(/@store\.(local|app)$/, '')
   return (
     <div className="space-y-3">
@@ -80,10 +94,10 @@ const ProfileCard = ({ data }) => {
   })()}</div>
                 <div className="grid grid-cols-2 gap-2"><FieldBox label="身分證號" value={data?.nationalId} /><FieldBox label="聯絡電話" value={formatPhone(data?.phone)} /></div>
               </div>
-              <SlimeAvatar />
+              <SlimeAvatar src={data?.avatarUrl || data?.avatar_url} editable={editable} onPick={onPickAvatar} />
             </div>
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-[#1f2b40]">薪轉資料</p>
+              <RoSectionDot title="薪轉資料" />
               <div className="grid grid-cols-[4.25rem_5.25rem_1fr] gap-1.5">
                 <FieldBox label="銀行代號" value={data?.bankCode} />
                 <FieldBox label="分行名稱" value={data?.bankBranch} />
@@ -92,7 +106,7 @@ const ProfileCard = ({ data }) => {
             </div>
             <div className="border-t border-stone-200 pt-1" />
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-[#1f2b40]">緊急聯絡人資訊</p>
+              <RoSectionDot title="緊急聯絡人資訊" />
               <div className="grid grid-cols-[4.25rem_5.25rem_1fr] gap-1.5"><FieldBox label="姓名" value={data?.emergencyName} /><FieldBox label="關係" value={data?.emergencyRelation} /><FieldBox label="聯絡電話" value={formatPhone(data?.emergencyPhone)} /></div>
             </div>
     </div>
@@ -113,6 +127,40 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
   const [newTitle, setNewTitle] = useState('兼職 PT')
   const [selectedStaffId, setSelectedStaffId] = useState('')
   const [viewTarget, setViewTarget] = useState(null)
+  const [pwdOpen, setPwdOpen] = useState(false)
+  const [pwd1, setPwd1] = useState('')
+  const [pwd2, setPwd2] = useState('')
+  const fileRef = useRef(null)
+
+  async function handleAvatarChange(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file || !user?.id || !supabase) return
+    const img = new Image()
+    img.src = URL.createObjectURL(file)
+    await new Promise((res) => { img.onload = res })
+    const canvas = document.createElement('canvas')
+    canvas.width = 200; canvas.height = 200
+    const side = Math.min(img.width, img.height)
+    const sx = (img.width - side) / 2
+    const sy = (img.height - side) / 2
+    canvas.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, 200, 200)
+    URL.revokeObjectURL(img.src)
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.8)
+    const { error } = await supabase.from('staff_profiles').upsert({ id: user.id, name: user.name, role: user.role, avatar_url: dataUrl })
+    if (error) return setErr('頭像儲存失敗：' + error.message)
+    onUpdateUser?.({ ...user, avatarUrl: dataUrl })
+    setMsg('大頭照已更新')
+  }
+
+  async function handleChangeMyPwd(e) {
+    e.preventDefault()
+    if (pwd1.length < 6) return setErr('新密碼至少需要 6 碼')
+    if (pwd1 !== pwd2) return setErr('兩次輸入的新密碼不一致')
+    const { error } = await supabase.auth.updateUser({ password: pwd1 })
+    if (error) return setErr('修改密碼失敗：' + error.message)
+    setPwdOpen(false); setPwd1(''); setPwd2(''); setErr(''); setMsg('登入密碼已更新')
+  }
   const [roleTarget, setRoleTarget] = useState(null)
   const [returnConfirmTarget, setReturnConfirmTarget] = useState(null)
   const [pendingRoleChange, setPendingRoleChange] = useState(null)
@@ -258,17 +306,18 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
           </form>
         ) : (
           <div className="space-y-3">
-            <ProfileCard data={user} />
+            <input ref={fileRef} type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" /><ProfileCard data={user} editable onPickAvatar={() => fileRef.current?.click()} />
             <div className="space-y-2">
               {profileLocked ? (
                 <p className="rounded-[2px] bg-stone-100 px-3 py-2 text-center text-xs text-stone-500">
                   人事資料建檔已滿 7 日並鎖定，如需異動請洽主管
                 </p>
               ) : null}
-              <div className={`grid ${gmMode ? (profileLocked ? "grid-cols-2" : "grid-cols-3") : canManageRole ? (profileLocked ? "grid-cols-1" : "grid-cols-2") : "grid-cols-1"} gap-2`}>
-                {!profileLocked ? <Button type="button" variant="secondary" onClick={() => { setEditing(true); setMsg(''); setErr('') }} className="w-full">編輯</Button> : null}
-                {canManageRole ? <Button type="button" variant="secondary" onClick={() => { setRoleOpen(true); setMsg(''); setErr('') }} className="w-full">職稱與權限</Button> : null}
-                {gmMode ? <Button type="button" onClick={() => { setControlOpen(true); setMsg(''); setErr('') }} className="w-full">總控室</Button> : null}
+              <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-[#c5d1e6] pt-2">
+                <RoMiniBtn onClick={() => { setPwdOpen(true); setPwd1(''); setPwd2(''); setErr('') }}>改密碼</RoMiniBtn>
+                {!profileLocked ? <Button type="button" variant="secondary" onClick={() => { setEditing(true); setMsg(''); setErr('') }}>編輯</Button> : null}
+                {canManageRole ? <Button type="button" variant="secondary" onClick={() => { setRoleOpen(true); setMsg(''); setErr('') }}>職稱與權限</Button> : null}
+                {gmMode ? <Button type="button" onClick={() => { setControlOpen(true); setMsg(''); setErr('') }}>總控室</Button> : null}
               </div>
             </div>
           </div>
@@ -276,6 +325,18 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
         {msg && !editing ? <p className="rounded-[2px] bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{msg}</p> : null}
         {err && !editing ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-xs text-red-700">{err}</p> : null}
         </div>
+      <Modal open={pwdOpen} title="修改登入密碼" onClose={() => { setPwdOpen(false); setErr('') }}>
+        <form onSubmit={handleChangeMyPwd} className="space-y-2.5 text-xs text-[#1f2b40]">
+          <RoBanner>請輸入新的登入密碼（至少 6 碼）。</RoBanner>
+          <input type="password" value={pwd1} onChange={(e) => setPwd1(e.target.value)} placeholder="輸入新密碼（至少 6 碼）" className="h-9 w-full rounded-[2px] border border-[#7083a6] bg-white px-2.5 text-xs" />
+          <input type="password" value={pwd2} onChange={(e) => setPwd2(e.target.value)} placeholder="再次確認新密碼" className="h-9 w-full rounded-[2px] border border-[#7083a6] bg-white px-2.5 text-xs" />
+          {err ? <p role="alert" className="rounded-[2px] bg-red-50 px-2.5 py-1.5 text-xs text-red-700">{err}</p> : null}
+          <div className="flex items-center justify-end gap-1.5 border-t border-[#c5d1e6] pt-2">
+            <RoMiniBtn onClick={() => setPwdOpen(false)}>取消</RoMiniBtn>
+            <RoMiniBtn type="submit" className="border-[#4a6ba3] font-semibold">確認修改</RoMiniBtn>
+          </div>
+        </form>
+      </Modal>
       <Modal open={addStaffOpen} title="新增同仁" onClose={() => { setAddStaffOpen(false); setErr('') }}>
         <form onSubmit={handleCreateStaff} className="space-y-2.5">
           <div className="grid grid-cols-2 gap-2">
