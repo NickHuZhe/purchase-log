@@ -74,14 +74,20 @@ export function LoginView({ onLogin }) {
 
             <div className="space-y-1.5">
               <RoSectionDot title="登入密碼" />
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="請輸入密碼"
-                className="h-9 w-full rounded-[2px] border border-[#7083a6] bg-white px-2.5 text-xs text-[#1f2b40] shadow-[inset_0_1px_2px_rgba(31,43,64,0.06)] focus:border-[#46639c] focus:outline-none"
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="請輸入密碼"
+                  className="h-9 min-w-0 flex-1 rounded-[2px] border border-[#7083a6] bg-white px-2.5 text-xs text-[#1f2b40] shadow-[inset_0_1px_2px_rgba(31,43,64,0.06)] focus:border-[#46639c] focus:outline-none"
+                />
+                <div aria-hidden="true" className="invisible inline-flex shrink-0 items-center gap-1.5 py-1 text-xs font-medium select-none">
+                  <span className="h-4 w-4" />
+                  <span>記住帳號</span>
+                </div>
+              </div>
             </div>
 
             {error ? (
