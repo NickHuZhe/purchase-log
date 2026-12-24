@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, RoAddButton, WindowPanel } from '../ui'
+import { Button, Modal, RoAddButton, RoMiniBtn, RoSheet, WindowPanel } from '../ui'
 
 const todayIso = () => new Date().toLocaleDateString('en-CA')
 const toRocDate = (iso) => (iso?.includes('-') ? `${Number(iso.split('-')[0]) - 1911}/${iso.slice(5).replace('-', '/')}` : iso || '')
@@ -91,28 +91,46 @@ export function NoticeView({ user, perms = {} }) {
         ) : null
       }
     >
-      {loading ? (
-        <p className="text-sm text-stone-500">載入公告中...</p>
-      ) : notices.length === 0 ? (
-        <p className="text-sm text-stone-500">目前沒有公告</p>
-      ) : (
-        <ul className="divide-y divide-stone-100">
-          {notices.map((item) => {
-            const count = Array.isArray(item.signatures) ? item.signatures.length : 0
-            return (
-              <li key={item.id} className="py-2.5 first:pt-0 last:pb-0">
-                <button type="button" onClick={() => openDetail(item)} className="flex w-full items-center justify-between gap-3 text-left">
-                  <span className="truncate text-sm font-semibold text-[#1f2b40]">{item.title}</span>
-                  <div className="flex shrink-0 items-center gap-2">
-                    {count > 0 ? <span className="rounded-[2px] bg-stone-100 px-1.5 py-0.5 text-xs text-stone-600">{count}人已讀</span> : null}
-                    <span className="text-xs tabular-nums text-stone-500">{toRocDate(item.notice_date)}</span>
-                  </div>
+      <RoSheet className="overflow-hidden">
+        <div className="grid grid-cols-[1fr_3.5rem_5.25rem] items-center border-b border-[#c5d1e6] bg-[#f8faff] px-2.5 py-1.5 text-xs font-semibold text-[#1f2b40]">
+          <span>公告主旨</span>
+          <span className="text-center">已讀</span>
+          <span className="text-right">發布日期</span>
+        </div>
+        <div className="max-h-[52vh] min-h-[11rem] overflow-y-auto divide-y divide-stone-100">
+          {loading ? (
+            <div className="flex h-36 items-center justify-center text-xs text-stone-400">載入公告中...</div>
+          ) : notices.length === 0 ? (
+            <div className="flex h-36 items-center justify-center text-xs text-stone-400">目前沒有公告</div>
+          ) : (
+            notices.map((item) => {
+              const count = Array.isArray(item.signatures) ? item.signatures.length : 0
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => openDetail(item)}
+                  className="grid w-full grid-cols-[1fr_3.5rem_5.25rem] items-center px-2.5 py-2 text-left text-xs text-[#1f2b40] transition-colors hover:bg-[#f2f6fd] active:bg-[#dce6f7]"
+                >
+                  <span className="truncate pr-1.5 font-semibold text-[#1f2b40]">{item.title}</span>
+                  <span className="text-center tabular-nums text-stone-600">{count}人</span>
+                  <span className="text-right tabular-nums text-stone-500">{toRocDate(item.notice_date)}</span>
                 </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+              )
+            })
+          )}
+        </div>
+      </RoSheet>
+
+      <div className="flex items-center justify-between border-t border-[#c5d1e6] pt-2 text-xs">
+        <div className="flex items-center gap-1.5">
+          <span className="rounded-[2px] border border-[#5c78a8] bg-gradient-to-b from-[#b7cef5] to-[#7fa4e0] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1f2b40]">
+            {notices.length}則
+          </span>
+          <span className="text-stone-500">點擊主旨查看內容並簽名</span>
+        </div>
+        {perms.noticeWrite ? <RoMiniBtn onClick={() => { setFormOpen(true); setError('') }}>發布公告</RoMiniBtn> : null}
+      </div>
 
       <Modal
         open={Boolean(activeNotice)}
@@ -149,9 +167,9 @@ export function NoticeView({ user, perms = {} }) {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-stone-600">已讀簽名（{sigs.length} 人）</span>
-                <Button type="button" variant={hasSigned ? 'secondary' : 'primary'} disabled={hasSigned || signing} onClick={handleSign} className="px-2.5 py-1 text-xs">
-                  {hasSigned ? '已簽名' : '已讀簽名'}
-                </Button>
+                <RoMiniBtn disabled={hasSigned || signing} onClick={handleSign} className={hasSigned ? '' : 'border-[#4a6ba3] font-semibold'}>
+                  {hasSigned ? '已簽名 ✓' : '已讀簽名'}
+                </RoMiniBtn>
               </div>
               {sigs.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5 rounded-[2px] border border-stone-100 p-2">
@@ -166,12 +184,12 @@ export function NoticeView({ user, perms = {} }) {
           <div className="flex items-center justify-end gap-2 border-t border-stone-100 pt-2.5">
             {editing ? (
               <>
-                <Button type="button" variant="secondary" onClick={() => setEditing(false)} className="px-3">取消</Button>
+                <RoMiniBtn onClick={() => setEditing(false)}>取消</RoMiniBtn>
                 <Button type="submit" className="px-3">儲存修改</Button>
               </>
             ) : (
               <>
-                {perms.noticeDel ? <Button type="button" variant="secondary" onClick={() => setDeleteTarget(activeNotice)} className="px-2.5 text-red-700">刪除</Button> : null}
+                {perms.noticeDel ? <RoMiniBtn onClick={() => setDeleteTarget(activeNotice)} className="text-red-700">刪除</RoMiniBtn> : null}
                 {perms.noticeWrite ? <Button type="button" variant="secondary" confirmTitle="確認編輯公告" confirmText="確定要編輯這則公告嗎？" onClick={() => setEditing(true)} className="px-2.5">編輯</Button> : null}
               </>
             )}
