@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, RoAddButton, RoBanner, RoMiniBtn, RoQuestRow, RoScrollBox, RoSectionDot, RoSheet, RoSideTabs, RoWatermarkPanel, WindowPanel } from '../ui'
+import { Button, Modal, RoBanner, RoMiniBtn, RoQuestRow, RoScrollBox, RoSectionDot, RoSheet, RoSideTabs, RoWatermarkPanel, WindowPanel } from '../ui'
 
 const todayIso = () => new Date().toLocaleDateString('en-CA')
 const toRocDate = (iso) => (iso?.includes('-') ? `${Number(iso.split('-')[0]) - 1911}/${iso.slice(5).replace('-', '/')}` : iso || '')
@@ -84,14 +84,7 @@ export function NoticeView({ user, perms = {} }) {
   const hasSigned = Boolean(user?.id && sigs.some((s) => (s.userId ? s.userId === user.id : s.name === user.name)))
 
   return (
-    <WindowPanel
-      title="店內公告"
-      right={
-        perms.noticeWrite ? (
-          <RoAddButton label="新增公告" active={formOpen} onClick={() => { setFormOpen((v) => !v); setError('') }} />
-        ) : null
-      }
-    >
+    <WindowPanel title="店內公告">
       {(() => {
         const isSignedByMe = (item) => {
           const arr = Array.isArray(item.signatures) ? item.signatures : [];
