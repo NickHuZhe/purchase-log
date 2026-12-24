@@ -251,14 +251,16 @@ export function CashCheckView({ user, perms = {} }) {
           <span className="font-medium text-stone-600">晚盤合計</span>
           <MoneyText amount={visibleRecords.reduce((s, r) => s + getEveningTotal(r.shifts), 0)} className="font-semibold text-[#1f2b40]" />
         </div>
-        <button
-          type="button"
-          disabled={visibleRecords.length === 0}
-          onClick={exportCashCsv}
-          className="min-h-7 rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2.5 text-xs font-medium text-[#1f2b40] disabled:opacity-45"
-        >
-          匯出
-        </button>
+        {perms.exportCsv ? (
+          <button
+            type="button"
+            disabled={visibleRecords.length === 0}
+            onClick={exportCashCsv}
+            className="min-h-7 rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2.5 text-xs font-medium text-[#1f2b40] disabled:opacity-45"
+          >
+            匯出
+          </button>
+        ) : null}
       </div>
 
       <Modal open={Boolean(activeRec)} hideClose={editingShift} title={activeRec ? `${activeRec.check_date} 現金盤點` : '今日現金盤點'} onClose={() => setActiveRec(null)}>

@@ -203,7 +203,7 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
         </div>
         <div className="flex items-center gap-1.5">
           {openKey ? <button type="button" onClick={() => { setOpenKey(''); setExpandedRowId('') }} className="min-h-7 rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2.5 text-xs font-medium text-[#1f2b40]">收合</button> : null}
-          <button type="button" disabled={filtered.length === 0} onClick={exportFilteredCsv} className="min-h-7 rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2.5 text-xs font-medium text-[#1f2b40] disabled:opacity-45">匯出</button>
+          {perms.exportCsv ? <button type="button" disabled={filtered.length === 0} onClick={exportFilteredCsv} className="min-h-7 rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2.5 text-xs font-medium text-[#1f2b40] disabled:opacity-45">匯出</button> : null}
         </div>
       </div>
 

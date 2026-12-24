@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import { supabase } from '../storage/supabase'
-import { Button, Modal } from '../ui'
+import { Button, Modal, RoSelectDialog, SelectBox } from '../ui'
 
 import { DEFAULT_ROLE_PERMS, ROLES, getRoleMeta, isSuperGM } from './permissions'
 
@@ -335,18 +335,21 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
       </Modal>
       <Modal open={controlOpen} title="總控室 · 職位權限設定" onClose={() => { setControlOpen(false); setErr('') }}>
         <div className="max-h-[72vh] space-y-3 overflow-y-auto pr-0.5 text-xs">
-          <div className="grid grid-cols-[4.25rem_5.25rem_1fr] gap-1.5">
-            {ROLES.filter((r) => r.label !== 'GM').map((r) => (
-              <button
-                key={r.label}
-                type="button"
-                onClick={() => { setControlRole(r.label); setMsg(''); setErr('') }}
-                className={`rounded-[2px] border px-1 py-1.5 text-center font-medium ${controlRole === r.label ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-[#8d9cb8] bg-[#f8faff] text-[#1f2b40]"}`}
-              >
-                <p className="truncate">{r.label}</p>
-                <p className={`text-[8.5px] leading-tight tracking-tighter ${controlRole === r.label ? "text-blue-100" : "text-stone-400"}`}>{r.en}</p>
-              </button>
-            ))}
+          <div className="flex items-center gap-2">
+            <span className="shrink-0 font-mono text-[11px] font-black text-[#1f2b40]">ROLE</span>
+            <div className="min-w-0 flex-1">
+              <SelectBox
+                compact
+                value={controlRole}
+                dialogTitle="選擇要設定權限的職位"
+                options={ROLES.filter((r) => r.label !== 'GM').map((r) => ({
+                  value: r.label,
+                  label: `${r.label}（${r.en}）`,
+                  hint: `系統層級：${r.sys === 'owner' ? '店務主管層（Owner）' : '門市夥伴層（Staff）'}\n確認後可自由調整此職級的各項操作權限。`,
+                }))}
+                onChange={(val) => { setControlRole(val); setMsg(''); setErr('') }}
+              />
+            </div>
           </div>
 
           {(() => {
@@ -388,17 +391,21 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                 <div className="flex items-center justify-between gap-2 py-2">
                   <span className="font-semibold text-[#1f2b40]">進貨紀錄</span>
                   <div className="flex items-center gap-1.5">
-                    <select
-                      value={Number(curPerms.orderEditDays ?? 7)}
-                      onChange={(e) => togglePerm('orderEditDays', Number(e.target.value))}
-                      className="h-7 rounded-[2px] border border-[#8d9cb8] bg-white px-1.5 text-xs font-medium text-[#1f2b40]"
-                    >
-                      <option value={0}>禁止編輯</option>
-                      <option value={3}>3 日內編輯</option>
-                      <option value={7}>7 日內編輯</option>
-                      <option value={14}>14 日內編輯</option>
-                      <option value={9999}>不限天數</option>
-                    </select>
+                    <div className="w-28">
+                      <SelectBox
+                        compact
+                        value={String(Number(curPerms.orderEditDays ?? 7))}
+                        dialogTitle="設定進貨紀錄可編輯天數"
+                        options={[
+                          { value: '0', label: '禁止編輯', hint: '除本人 3 日內自我修正期外，不可編輯進貨紀錄。' },
+                          { value: '3', label: '3 日內編輯', hint: '僅可編輯最近 3 日內的進貨紀錄。' },
+                          { value: '7', label: '7 日內編輯', hint: '可編輯最近 7 日內的進貨紀錄。' },
+                          { value: '14', label: '14 日內編輯', hint: '可編輯最近 14 日內的進貨紀錄。' },
+                          { value: '9999', label: '不限天數', hint: '可修改所有歷史進貨紀錄（不限天數）。' },
+                        ]}
+                        onChange={(val) => togglePerm('orderEditDays', Number(val))}
+                      />
+                    </div>
                     <button type="button" onClick={() => togglePerm('orderDel', !curPerms.orderDel)} className={btnCls(curPerms.orderDel)}>刪除</button>
                   </div>
                 </div>
@@ -412,8 +419,11 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                 </div>
 
                 <div className="flex items-center justify-between gap-2 py-2">
-                  <span className="font-semibold text-[#1f2b40]">歷史紀錄</span>
-                  <button type="button" onClick={() => togglePerm('viewOver7Days', !curPerms.viewOver7Days)} className={btnCls(curPerms.viewOver7Days)}>查看 7 日前資料</button>
+                  <span className="font-semibold text-[#1f2b40]">歷史與報表</span>
+                  <div className="flex items-center gap-1.5">
+                    <button type="button" onClick={() => togglePerm('viewOver7Days', !curPerms.viewOver7Days)} className={btnCls(curPerms.viewOver7Days)}>查看 7 日前</button>
+                    <button type="button" onClick={() => togglePerm('exportCsv', !curPerms.exportCsv)} className={btnCls(curPerms.exportCsv)}>匯出 CSV</button>
+                  </div>
                 </div>
 
                 <div className="space-y-1.5 py-2">
@@ -454,26 +464,23 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
         ) : null}
       </Modal>
 
-      <Modal open={Boolean(roleTarget)} title={roleTarget ? `${roleTarget.name} · 職位調整` : '職位調整'} onClose={() => setRoleTarget(null)}>
-        {roleTarget ? (
-          <div className="space-y-1.5">
-            {ROLES.filter((r) => r.label !== 'GM').map((r) => {
-              const active = (roleTarget.job_title || getRoleMeta(roleTarget.job_title, roleTarget.role).label) === r.label
-              return (
-                <button
-                  key={r.label}
-                  type="button"
-                  onClick={() => setPendingRoleChange({ staff: roleTarget, nextRole: r })}
-                  className={`flex w-full items-center justify-between rounded-[2px] border px-3 py-2 text-left text-sm ${active ? "border-[#2b3f66] bg-[#3f5a8c] text-white" : "border-[#8d9cb8] bg-[#f8faff] text-[#1f2b40]"}`}
-                >
-                  <span className="font-semibold">{r.label}</span>
-                  <span className={`text-xs ${active ? "text-blue-100" : "text-stone-400"}`}>{r.en}</span>
-                </button>
-              )
-            })}
-          </div>
-        ) : null}
-      </Modal>
+      <RoSelectDialog
+        open={Boolean(roleTarget)}
+        title={roleTarget ? `請選擇「${roleTarget.name}」的新職位` : '職位調整'}
+        value={roleTarget ? (roleTarget.job_title || getRoleMeta(roleTarget.job_title, roleTarget.role).label) : ''}
+        options={ROLES.filter((r) => r.label !== 'GM').map((r) => ({
+          value: r.label,
+          label: `${r.label}（${r.en}）`,
+          hint: roleTarget
+            ? `目前職位：${roleTarget.job_title || getRoleMeta(roleTarget.job_title, roleTarget.role).label}\n包含權限：${r.sys === 'owner' ? '店務主管層（Owner）' : '門市夥伴層（Staff）'}`
+            : '',
+        }))}
+        onConfirm={(nextLabel) => {
+          const nextRole = ROLES.find((r) => r.label === nextLabel);
+          if (roleTarget && nextRole) setPendingRoleChange({ staff: roleTarget, nextRole });
+        }}
+        onClose={() => setRoleTarget(null)}
+      />
       <Modal open={Boolean(returnConfirmTarget)} title="確認退回編輯" onClose={() => setReturnConfirmTarget(null)}>
         {returnConfirmTarget ? (
           <div className="space-y-3 text-sm text-stone-700">
