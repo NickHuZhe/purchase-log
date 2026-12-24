@@ -115,11 +115,15 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
 
   return (
     <WindowPanel title="進貨紀錄" right={<RoAddButton label="新增進貨" onClick={() => setEntryOpen(true)} />}>
-      <DateRangePicker from={dateFrom} to={dateTo} today={today} onChange={applyRange} />
-      <select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)} aria-label="篩選廠商" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2.5 text-sm text-[#1f2b40]">
+      <div className="grid grid-cols-[1fr_7.5rem] sm:grid-cols-[1fr_9.5rem] gap-1.5 items-center">
+        <div className="min-w-0">
+          <DateRangePicker from={dateFrom} to={dateTo} today={today} onChange={applyRange} />
+        </div>
+        <select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)} aria-label="篩選廠商" className="h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-2 text-xs sm:text-sm font-medium text-[#1f2b40]">
           <option value="">全部廠商</option>
           {supplierNames.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
+      </div>
 
       {groups.length === 0 ? (
         <p className="text-sm text-stone-500">這個條件下沒有紀錄</p>
