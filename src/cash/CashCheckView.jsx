@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, MoneyText, NumPad, RoMiniBtn, RoQuestRow, RoScrollBox, RoSectionDot, RoSheet, RoWatermarkPanel, WindowPanel } from '../ui'
+import { Button, Modal, MoneyText, NumPad, RoMiniBtn, RoQuestRow, RoScrollBox, RoSectionDot, RoSheet, RoTabs, RoWatermarkPanel, WindowPanel } from '../ui'
 
 const SHIFTS = ['早上', '中午', '晚上']
 const EDIT_FIELDS = [
@@ -254,15 +254,15 @@ export function CashCheckView({ user, perms = {} }) {
       <Modal open={Boolean(activeRec)} hideClose={editingShift} title={activeRec ? `${activeRec.check_date} 現金盤點` : '今日現金盤點'} onClose={() => setActiveRec(null)}>
         {activeRec ? (
           <div className="space-y-2.5 text-sm text-stone-700">
-            <div className="grid grid-cols-3 gap-1.5">
-              {SHIFTS.map((s) => {
-                const done = Boolean(activeRec.shifts?.[s])
-                return (
-                  <button key={s} type="button" onClick={() => switchShift(s)} className={`h-9 rounded-[2px] border text-xs font-medium ${activeShift === s ? 'border-[#2b3f66] bg-[#3f5a8c] text-white' : 'border-[#8d9cb8] bg-[#f8faff] text-[#24324d]'}`}>
-                    {s}{done ? ' ✓' : ''}
-                  </button>
-                )
-              })}
+            <div className="-mx-4 -mt-3 border-b border-[#7083a6] bg-gradient-to-b from-[#eef3fc] to-[#d9e3f5] px-2 pt-1.5">
+              <RoTabs
+                active={activeShift}
+                onChange={(s) => switchShift(s)}
+                tabs={SHIFTS.map((s) => ({
+                  value: s,
+                  label: activeRec.shifts?.[s] ? `${s} ✓` : s,
+                }))}
+              />
             </div>
 
             {showForm ? (
@@ -271,7 +271,7 @@ export function CashCheckView({ user, perms = {} }) {
                   {EDIT_FIELDS.map(([k, label]) => {
                     if (k === 'revenue') {
                       return (
-                        <div key={k} className="flex h-9 w-full items-center justify-between gap-1 rounded-[2px] border border-[#8d9cb8] bg-stone-100/80 px-2 text-xs">
+                        <div key={k} className="flex h-9 w-full items-center justify-between gap-1 rounded-[2px] border border-dashed border-[#8d9cb8] bg-[#f4f7fd] px-2 text-xs">
                           <span className="shrink-0 font-medium text-stone-500">{label}</span>
                           <span className="truncate font-semibold tabular-nums text-[#1f2b40]">{autoRev}</span>
                         </div>
@@ -282,7 +282,7 @@ export function CashCheckView({ user, perms = {} }) {
                         key={k}
                         type="button"
                         onClick={() => { setActiveField(k); setFreshField(true) }}
-                        className={`flex h-9 w-full items-center justify-between gap-1 rounded-[2px] border px-2 text-xs ${activeField === k ? 'border-[#2b3f66] bg-[#eef3fc] ring-1 ring-[#3f5a8c]' : 'border-[#8d9cb8] bg-[#f8faff]'}`}
+                        className={`flex h-9 w-full items-center justify-between gap-1 rounded-[2px] border px-2 text-xs transition-colors ${activeField === k ? 'border-[#5574a8] bg-gradient-to-b from-[#e8f0fc] via-[#cfe0fa] to-[#b7cef5] shadow-[inset_0_1px_0_#ffffff]' : 'border-[#7083a6] bg-white'}`}
                       >
                         <span className="shrink-0 font-medium text-[#1f2b40]">{label}</span>
                         <span className="truncate font-semibold tabular-nums text-[#1f2b40]">{vals[k] || '0'}</span>
@@ -313,9 +313,15 @@ export function CashCheckView({ user, perms = {} }) {
 
                 <NumPad onKey={handlePadKey} />
                 {err ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-1.5 text-xs text-red-700">{err}</p> : null}
-                <div className={editingShift ? 'grid grid-cols-2 gap-2' : ''}>
-                  {editingShift ? <Button type="button" variant="secondary" onClick={() => setEditingShift(false)}>取消</Button> : null}
-                  <Button type="submit" className="w-full">{editingShift ? '儲存修改' : `送出${activeShift}盤點`}</Button>
+                <div className="flex items-center justify-between border-t border-[#c5d1e6] pt-2">
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <span className="text-stone-500">晚上總額</span>
+                    <MoneyText amount={getEveningTotal(activeRec.shifts)} className="font-bold text-[#1f2b40]" />
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {editingShift ? <RoMiniBtn onClick={() => setEditingShift(false)}>取消</RoMiniBtn> : perms.cashDel && activeRec?.id ? <RoMiniBtn onClick={() => setDeleteTarget(activeRec)} className="text-red-700">刪除整日</RoMiniBtn> : null}
+                    <RoMiniBtn type="submit" className="border-[#4a6ba3] font-semibold">{editingShift ? '儲存修改' : `送出${activeShift}`}</RoMiniBtn>
+                  </div>
                 </div>
               </form>
             ) : (
@@ -356,11 +362,15 @@ export function CashCheckView({ user, perms = {} }) {
               </RoWatermarkPanel>
             )}
 
-            <div className="flex items-center justify-between border-t border-stone-200 pt-2">
-              <span className="text-xs font-medium text-stone-500">當日最終盤點總額（晚上）</span>
-              <MoneyText amount={getEveningTotal(activeRec.shifts)} className="text-base font-bold text-[#1f2b40]" />
-            </div>
-            {perms.cashDel ? <Button type="button" variant="secondary" onClick={() => setDeleteTarget(activeRec)} className="w-full text-red-700">刪除整日盤點</Button> : null}
+            {!showForm ? (
+              <div className="flex items-center justify-between border-t border-[#c5d1e6] pt-2">
+                <div className="flex items-center gap-1.5 text-xs">
+                  <span className="text-stone-500">晚上總額</span>
+                  <MoneyText amount={getEveningTotal(activeRec.shifts)} className="font-bold text-[#1f2b40]" />
+                </div>
+                {perms.cashDel && activeRec?.id ? <RoMiniBtn onClick={() => setDeleteTarget(activeRec)} className="text-red-700">刪除整日</RoMiniBtn> : null}
+              </div>
+            ) : null}
           </div>
         ) : null}
       </Modal>
