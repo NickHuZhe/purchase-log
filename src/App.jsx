@@ -42,8 +42,36 @@ function getOrCreateDeviceToken() {
 
 function getDeviceSummary() {
   const ua = navigator.userAgent || ''
-  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : '手機裝置'
-  return `${os} (${window.screen?.width || 0}×${window.screen?.height || 0})`
+  const w = Math.min(window.screen?.width || 0, window.screen?.height || 0)
+  const h = Math.max(window.screen?.width || 0, window.screen?.height || 0)
+  const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator?.standalone
+  const browser = isStandalone ? '主畫面App' : /Line\//i.test(ua) ? 'LINE瀏覽器' : /CriOS|Chrome/i.test(ua) && !/Edg/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) && !/Chrome|CriOS/i.test(ua) ? 'Safari' : '瀏覽器'
+
+  if (/iPhone/.test(ua)) {
+    const iosVer = (ua.match(/OS ([0-9_]+)/)?.[1] || '').replace(/_/g, '.')
+    const map = {
+      '375x667': 'iPhone SE / 8',
+      '414x736': 'iPhone 8 Plus',
+      '375x812': 'iPhone X / XS / 11 Pro / 13 mini',
+      '414x896': 'iPhone XR / 11 / XS Max',
+      '390x844': 'iPhone 12 / 13 / 14 / 16e',
+      '428x926': 'iPhone 12 / 13 Pro Max / 14 Plus',
+      '393x852': 'iPhone 14 Pro / 15 / 15 Pro / 16',
+      '430x932': 'iPhone 14 Pro Max / 15 Plus / 16 Plus',
+      '402x874': 'iPhone 16 Pro / 17',
+      '440x956': 'iPhone 16 Pro Max / 17 Pro Max',
+    }
+    const model = map[`${w}x${h}`] || `iPhone (${w}×${h})`
+    return `${model}${iosVer ? ` · iOS ${iosVer}` : ''} · ${browser}`
+  }
+  if (/iPad/.test(ua)) return `iPad (${w}×${h}) · ${browser}`
+  if (/Android/.test(ua)) {
+    const andVer = ua.match(/Android ([0-9.]+)/)?.[1] || ''
+    const devModel = (ua.match(/Android [^;]+;\s*([^;)]+)/)?.[1] || 'Android 手機').replace(/\s*Build.*/, '').trim()
+    return `${devModel}${andVer ? ` · Android ${andVer}` : ''} · ${browser}`
+  }
+  const pc = /Mac/.test(ua) ? 'Mac 電腦' : /Windows/.test(ua) ? 'Windows 電腦' : '電腦裝置'
+  return `${pc} · ${browser}`
 }
 
 export default function App() {
