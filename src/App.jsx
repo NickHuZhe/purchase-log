@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AccountMenu, LoginView, NoticeView, ProfileView } from './auth'
 import { resolveUserPerms } from './auth/permissions'
 import { CashCheckView } from './cash/CashCheckView'
@@ -48,6 +48,7 @@ function getDeviceSummary() {
 
 export default function App() {
   const [user, setUser] = useState(null)
+  const checkingLoginRef = useRef(false)
   const [showNotice, setShowNotice] = useState(true)
   const [showProfile, setShowProfile] = useState(false)
   const [showSuppliers, setShowSuppliers] = useState(false)
@@ -92,12 +93,14 @@ export default function App() {
   useEffect(() => {
     if (!supabase) return
     supabase.auth.getSession().then(({ data }) => syncUserProfile(data.session?.user))
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => syncUserProfile(session?.user))
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => { if (!checkingLoginRef.current) syncUserProfile(session?.user) })
     return () => sub.subscription.unsubscribe()
   }, [])
 
   async function handleLogin({ account, password, confirmBind = false }) {
     if (!supabase) return { ok: false, message: "尚未設定雲端連線" }
+    checkingLoginRef.current = true
+    try {
     const isLegacy = account === "7777777" || account === "aaaaaa"
     const email = account.includes("@") ? account : `${account}@store.${isLegacy ? "local" : "app"}`
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
@@ -149,6 +152,9 @@ export default function App() {
     setShowNotice(true)
     await syncUserProfile(u)
     return { ok: true }
+    } finally {
+      checkingLoginRef.current = false
+    }
   }
 
   async function handleLogout() {
