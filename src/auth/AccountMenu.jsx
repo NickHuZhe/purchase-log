@@ -15,7 +15,7 @@ function RoSlotIcon({ file, label, isLogout = false }) {
         alt={label}
         onError={() => setMissing(true)}
         style={{ imageRendering: 'pixelated' }}
-        className="h-7 w-7 object-contain"
+        className="h-[31px] w-[31px] object-contain"
       />
     )
   }
@@ -73,17 +73,17 @@ export function AccountMenu({
                 type="button"
                 onClick={s.onClick}
                 title={s.name}
-                className={`relative flex flex-col items-center justify-center rounded-[2px] border py-0.5 transition-colors ${
+                className={`relative flex flex-col items-center justify-center rounded-[2px] border pt-0.5 pb-[3px] transition-colors ${
                   isOn
                     ? 'border-[#3f66ab] bg-gradient-to-b from-[#d8e8ff] to-[#a6c8fa] shadow-[inset_0_0_0_1px_#ffffff]'
                     : 'border-[#9aa8c2] bg-white hover:bg-[#f4f7fd] active:bg-[#dce6f7]'
                 }`}
               >
-                <div className="relative flex h-7 w-7 items-center justify-center">
+                <div className="relative flex h-[31px] w-[31px] items-center justify-center">
                   <RoSlotIcon file={s.file} label={s.name} />
                   
                 </div>
-                <span className={`mt-0.5 text-[9.5px] leading-none ${isOn ? 'font-bold text-[#1f2b40]' : 'font-medium text-stone-600'}`}>
+                <span className={`mt-[2px] text-[9px] leading-none ${isOn ? 'font-bold text-[#1f2b40]' : 'font-medium text-stone-600'}`}>
                   {s.name}
                 </span>
               </button>
@@ -97,13 +97,13 @@ export function AccountMenu({
             type="button"
             onClick={() => setLogoutAsk(true)}
             title="登出"
-            className="relative flex flex-col items-center justify-center rounded-[2px] border border-[#9aa8c2] bg-white py-0.5 transition-colors hover:bg-red-50/60 active:bg-red-100"
+            className="relative flex flex-col items-center justify-center rounded-[2px] border border-[#9aa8c2] bg-white pt-0.5 pb-[3px] transition-colors hover:bg-red-50/60 active:bg-red-100"
           >
-            <div className="relative flex h-7 w-7 items-center justify-center">
+            <div className="relative flex h-[31px] w-[31px] items-center justify-center">
               <RoSlotIcon file="logout.png" label="登出" isLogout />
               
             </div>
-            <span className="mt-0.5 text-[9.5px] font-medium leading-none text-red-700">登出</span>
+            <span className="mt-[2px] text-[9px] font-medium leading-none text-red-700">登出</span>
           </button>
         </div>
       </div>
