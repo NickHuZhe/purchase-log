@@ -5,39 +5,41 @@ import { Button, Modal, RoBanner, RoMiniBtn, RoQuestRow, RoScrollBox, RoSectionD
 
 import { DEFAULT_ROLE_PERMS, ROLES, getRoleMeta, isSuperGM } from './permissions'
 
-const SlimeAvatar = ({ src, editable, onPick }) => (
-  <button
-    type="button"
-    disabled={!editable}
-    onClick={onPick}
-    className={`group relative flex h-full min-h-[132px] w-full items-center justify-center overflow-hidden rounded-[2px] border border-[#8d9cb8] bg-gradient-to-b from-[#eef6ff] to-[#d5e6fb] ${src ? 'p-0' : 'p-2'} ${editable ? 'cursor-pointer active:opacity-90' : 'cursor-default'}`}
-  >
-    {src ? (
-      <img src={src} alt="大頭照" className="h-full w-full object-cover" />
-    ) : (
-    <svg viewBox="0 0 80 72" aria-label="預設史萊姆大頭照" className="h-20 w-20">
-      <defs>
-        <radialGradient id="slimeBody" cx="38%" cy="30%" r="65%">
-          <stop offset="0%" stopColor="#a5d8ff" /><stop offset="55%" stopColor="#339af0" /><stop offset="100%" stopColor="#1864ab" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="40" cy="65" rx="28" ry="4.5" fill="#1864ab" opacity="0.18" />
-      <path d="M40 7 C43 18, 68 26, 68 47 C68 60, 56 64, 40 64 C24 64, 12 60, 12 47 C12 26, 37 18, 40 7 Z" fill="url(#slimeBody)" stroke="#1864ab" strokeWidth="2.2" strokeLinejoin="round" />
-      <ellipse cx="28" cy="30" rx="6" ry="3.5" transform="rotate(-25 28 30)" fill="#ffffff" opacity="0.75" />
-      <circle cx="24" cy="37" r="2" fill="#ffffff" opacity="0.65" />
-      <ellipse cx="31" cy="46" rx="2.8" ry="3.6" fill="#102a43" /><ellipse cx="49" cy="46" rx="2.8" ry="3.6" fill="#102a43" />
-      <circle cx="30" cy="45" r="1" fill="#ffffff" /><circle cx="48" cy="45" r="1" fill="#ffffff" />
-      <path d="M35 53 Q40 57 45 53" fill="none" stroke="#102a43" strokeWidth="2" strokeLinecap="round" />
-      <ellipse cx="23" cy="50" rx="3.2" ry="1.8" fill="#ff8787" opacity="0.55" /><ellipse cx="57" cy="50" rx="3.2" ry="1.8" fill="#ff8787" opacity="0.55" />
-    </svg>
-    )}
-    {editable ? (
-      <span className="absolute inset-x-0 bottom-0 bg-[#1f2b40]/75 py-0.5 text-center text-[10px] font-medium text-white">
-        更換頭像
-      </span>
-    ) : null}
-  </button>
-)
+const PORING_GALLERY = [
+  { file: 'Poring.webp', name: '波利（預設）' },
+  { file: 'Drops.webp', name: '土波利' },
+  { file: 'Poporing.webp', name: '波波利' },
+  { file: 'Marin.webp', name: '冰波利' },
+  { file: 'Mastering.webp', name: '波利之王' },
+  { file: 'Angeling.webp', name: '天使波利' },
+  { file: 'Deviling.webp', name: '惡魔波利' },
+  { file: 'Ghostring.webp', name: '幽靈波利' },
+]
+
+const SlimeAvatar = ({ src, editable, onPick }) => {
+  const displaySrc = src || '/ro-icons/Poring.webp'
+  const isSprite = displaySrc.startsWith('/ro-icons/')
+  return (
+    <button
+      type="button"
+      disabled={!editable}
+      onClick={onPick}
+      className={`group relative flex h-full min-h-[132px] w-full items-center justify-center overflow-hidden rounded-[2px] border border-[#8d9cb8] bg-gradient-to-b from-[#eef6ff] to-[#d5e6fb] ${isSprite ? 'p-2' : 'p-0'} ${editable ? 'cursor-pointer active:opacity-90' : 'cursor-default'}`}
+    >
+      <img
+        src={displaySrc}
+        alt="大頭照"
+        style={isSprite ? { imageRendering: 'pixelated' } : undefined}
+        className={isSprite ? 'h-20 w-20 object-contain' : 'h-full w-full object-cover'}
+      />
+      {editable ? (
+        <span className="absolute inset-x-0 bottom-0 bg-[#1f2b40]/75 py-0.5 text-center text-[10px] font-medium text-white">
+          更換頭像
+        </span>
+      ) : null}
+    </button>
+  )
+}
 
 const FieldBox = ({ label, value }) => (
   <div className="min-w-0 rounded-[2px] border border-stone-200 bg-stone-50/80 px-1.5 sm:px-2 py-1.5">
@@ -131,6 +133,22 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
   const [pwd1, setPwd1] = useState('')
   const [pwd2, setPwd2] = useState('')
   const [avatarTarget, setAvatarTarget] = useState(null)
+  const [avatarPickerOpen, setAvatarPickerOpen] = useState(false)
+
+  async function saveAvatarValue(val) {
+    const target = avatarTarget || user
+    if (!gmMode || !target?.id || !supabase) return
+    const { error } = await supabase.from('staff_profiles').upsert({ id: target.id, name: target.name, role: target.role, avatar_url: val })
+    if (error) return setErr('頭像儲存失敗：' + error.message)
+    if (target.id === user.id) {
+      onUpdateUser?.({ ...user, avatarUrl: val })
+    } else {
+      setViewTarget((prev) => (prev && prev.id === target.id ? { ...prev, avatar_url: val, avatarUrl: val } : prev))
+      setStaffList((prev) => prev.map((s) => (s.id === target.id ? { ...s, avatar_url: val } : s)))
+    }
+    setAvatarPickerOpen(false)
+    setMsg('大頭照已更新')
+  }
   const fileRef = useRef(null)
 
   async function handleAvatarChange(e) {
@@ -149,15 +167,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
     canvas.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, 200, 200)
     URL.revokeObjectURL(img.src)
     const dataUrl = canvas.toDataURL('image/jpeg', 0.8)
-    const { error } = await supabase.from('staff_profiles').upsert({ id: target.id, name: target.name, role: target.role, avatar_url: dataUrl })
-    if (error) return setErr('頭像儲存失敗：' + error.message)
-    if (target.id === user.id) {
-      onUpdateUser?.({ ...user, avatarUrl: dataUrl })
-    } else {
-      setViewTarget((prev) => (prev && prev.id === target.id ? { ...prev, avatar_url: dataUrl, avatarUrl: dataUrl } : prev))
-      setStaffList((prev) => prev.map((s) => (s.id === target.id ? { ...s, avatar_url: dataUrl } : s)))
-    }
-    setMsg('大頭照已更新')
+    await saveAvatarValue(dataUrl)
   }
 
   async function handleChangeMyPwd(e) {
@@ -313,7 +323,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
           </form>
         ) : (
           <div className="space-y-3">
-            <input ref={fileRef} type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" /><ProfileCard data={user} editable={gmMode} onPickAvatar={() => { setAvatarTarget(user); fileRef.current?.click(); }} />
+            <input ref={fileRef} type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" /><ProfileCard data={user} editable={gmMode} onPickAvatar={() => { setAvatarTarget(user); setAvatarPickerOpen(true); }} />
             <div className="space-y-2">
               {profileLocked ? (
                 <p className="rounded-[2px] bg-stone-100 px-3 py-2 text-center text-xs text-stone-500">
@@ -332,6 +342,36 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
         {msg && !editing ? <p className="rounded-[2px] bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{msg}</p> : null}
         {err && !editing ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-xs text-red-700">{err}</p> : null}
         </div>
+      <Modal open={avatarPickerOpen} title={`更換頭像（${(avatarTarget || user)?.name || ''}）`} onClose={() => setAvatarPickerOpen(false)}>
+        <div className="space-y-2.5 text-xs text-[#1f2b40]">
+          <RoBanner>點擊選擇 RO 波利角色頭像，或從裝置上傳照片。</RoBanner>
+          <div className="grid grid-cols-4 gap-1.5">
+            {PORING_GALLERY.map((item) => {
+              const path = `/ro-icons/${item.file}`
+              const current = ((avatarTarget || user)?.avatarUrl || (avatarTarget || user)?.avatar_url || '/ro-icons/Poring.webp') === path
+              return (
+                <button
+                  key={item.file}
+                  type="button"
+                  onClick={() => saveAvatarValue(path)}
+                  className={`flex flex-col items-center justify-center rounded-[3px] border p-1.5 transition-colors ${
+                    current
+                      ? 'border-[#4a6ba3] bg-gradient-to-b from-[#e8f0fc] via-[#cfe0fa] to-[#b7cef5] font-bold shadow-[inset_0_1px_0_#ffffff]'
+                      : 'border-[#8d9cb8] bg-white hover:bg-[#f4f7fd]'
+                  }`}
+                >
+                  <img src={path} alt={item.name} style={{ imageRendering: 'pixelated' }} className="h-11 w-11 object-contain" />
+                  <span className="mt-1 truncate text-[10px] text-[#1f2b40]">{item.name}</span>
+                </button>
+              )
+            })}
+          </div>
+          <div className="flex items-center justify-between border-t border-[#c5d1e6] pt-2">
+            <RoMiniBtn onClick={() => fileRef.current?.click()}>上傳自訂照片</RoMiniBtn>
+            <RoMiniBtn onClick={() => setAvatarPickerOpen(false)}>取消</RoMiniBtn>
+          </div>
+        </div>
+      </Modal>
       <Modal open={pwdOpen} title="修改登入密碼" onClose={() => { setPwdOpen(false); setErr('') }}>
         <form onSubmit={handleChangeMyPwd} className="space-y-2.5 text-xs text-[#1f2b40]">
           <RoBanner>請輸入新的登入密碼（至少 6 碼）。</RoBanner>
