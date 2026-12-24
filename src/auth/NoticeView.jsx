@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, RoBanner, RoMiniBtn, RoQuestRow, RoScrollBox, RoSectionDot, RoSheet, RoSideTabs, RoWatermarkPanel, WindowPanel } from '../ui'
+import { Button, Modal, RoBanner, RoTabs, RoMiniBtn, RoQuestRow, RoScrollBox, RoSectionDot, RoSheet, RoWatermarkPanel, WindowPanel } from '../ui'
 
 const todayIso = () => new Date().toLocaleDateString('en-CA')
 const toRocDate = (iso) => (iso?.includes('-') ? `${Number(iso.split('-')[0]) - 1911}/${iso.slice(5).replace('-', '/')}` : iso || '')
@@ -98,42 +98,42 @@ export function NoticeView({ user, perms = {} }) {
         });
         return (
           <div className="flex min-h-0 flex-1 flex-col justify-between gap-2">
-            <div className="flex min-h-0 flex-1 items-stretch">
-              <RoSideTabs
-                active={tabFilter}
-                onChange={setTabFilter}
-                tabs={[
-                  { value: 'all', label: '全部' },
-                  { value: 'unread', label: unreadCount > 0 ? `未讀(${unreadCount})` : '未讀' },
-                  { value: 'read', label: '已讀' },
-                ]}
-              />
-              <div className="min-w-0 flex-1 rounded-[2px] border border-[#c5d1e6] bg-white p-2">
-                <RoScrollBox maxHeight="flex-1"><div className="space-y-1.5">
-                  {loading ? (
-                    <div className="flex h-40 items-center justify-center text-xs text-stone-400">載入任務公告中...</div>
-                  ) : visibleNotices.length === 0 ? (
-                    <div className="flex h-40 items-center justify-center text-xs text-stone-400">這個分類下沒有公告</div>
-                  ) : (
-                    visibleNotices.map((item) => {
-                      const signed = isSignedByMe(item);
-                      const count = Array.isArray(item.signatures) ? item.signatures.length : 0;
-                      return (
-                        <RoQuestRow
-                          key={item.id}
-                          badge="EP"
-                          title={item.title}
-                          sub={`${toRocDate(item.notice_date)}${item.author_name ? ` · 發布：${item.author_name}` : ''}`}
-                          checked={signed}
-                          active={activeNotice?.id === item.id}
-                          rightMeta={<span className="text-[11px] tabular-nums text-stone-500">{count}人</span>}
-                          onClick={() => openDetail(item)}
-                        />
-                      );
-                    })
-                  )}
-                </div></RoScrollBox>
+            <div className="flex min-h-0 flex-1 flex-col">
+              <div className="shrink-0 border-b border-[#7083a6]">
+                <RoTabs
+                  active={tabFilter}
+                  onChange={setTabFilter}
+                  tabs={[
+                    { value: 'all', label: '全部' },
+                    { value: 'unread', label: unreadCount > 0 ? `未讀（${unreadCount}）` : '未讀' },
+                    { value: 'read', label: '已讀' },
+                  ]}
+                />
               </div>
+              <RoScrollBox maxHeight="flex-1" className="pt-2"><div className="space-y-1.5">
+                {loading ? (
+                  <div className="flex h-40 items-center justify-center text-xs text-stone-400">載入任務公告中...</div>
+                ) : visibleNotices.length === 0 ? (
+                  <div className="flex h-40 items-center justify-center text-xs text-stone-400">這個分類下沒有公告</div>
+                ) : (
+                  visibleNotices.map((item) => {
+                    const signed = isSignedByMe(item);
+                    const count = Array.isArray(item.signatures) ? item.signatures.length : 0;
+                    return (
+                      <RoQuestRow
+                        key={item.id}
+                        badge="EP"
+                        title={item.title}
+                        sub={`${toRocDate(item.notice_date)}${item.author_name ? ` · 發布：${item.author_name}` : ''}`}
+                        checked={signed}
+                        active={activeNotice?.id === item.id}
+                        rightMeta={<span className="text-[11px] tabular-nums text-stone-500">{count}人</span>}
+                        onClick={() => openDetail(item)}
+                      />
+                    );
+                  })
+                )}
+              </div></RoScrollBox>
             </div>
             <div className="flex items-center justify-between border-t border-[#c5d1e6] pt-2 text-xs">
               <div className="flex items-center gap-1.5">
