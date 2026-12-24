@@ -241,9 +241,14 @@ export function ItemTab({ open = false, perms = {}, suppliers, items, purchaseIt
                   onClick={() => setExpandedId(expanded ? '' : item.id)}
                   className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-[2px] px-1 text-left text-sm active:bg-[#eef3fc] ${item.paused ? 'opacity-50' : ''}`}
                 >
-                  <span className="truncate text-stone-900">
-                    {item.name}（{item.unit}）{item.paused ? '（已暫停）' : ''}
-                  </span>
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                    <span className="truncate font-medium text-[#1f2b40]">
+                      {item.name}{item.paused ? '（已暫停）' : ''}
+                    </span>
+                    <span className="shrink-0 rounded-[2px] border border-[#b7cef5] bg-[#eef3fc] px-1.5 py-0.5 text-[11px] font-medium leading-none text-[#364a6e]">
+                      {item.unit}
+                    </span>
+                  </div>
                   {Number(item.lastUnitPrice) > 0 ? <MoneyText amount={item.lastUnitPrice} className="shrink-0 text-xs font-medium text-stone-600" /> : <span className="shrink-0 rounded-[2px] bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-800">市價</span>}
                 </button>
                 {expanded ? (
