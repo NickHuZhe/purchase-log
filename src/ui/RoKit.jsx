@@ -38,7 +38,7 @@ export function RoMiniBtn({ children, onClick, disabled = false, type = 'button'
       type={type}
       disabled={disabled}
       onClick={onClick}
-      className={`min-h-7 rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2.5 text-xs font-medium text-[#1f2b40] shadow-[inset_0_1px_0_#ffffff] active:from-[#dce4f2] active:to-[#cfd9eb] disabled:opacity-45 ${className}`}
+      className={`inline-flex min-h-7 min-w-[4.75rem] items-center justify-center rounded-[3px] border border-[#7c8ea8] bg-gradient-to-b from-white via-[#f2f5fb] to-[#dce4f2] px-2 text-center text-xs font-medium text-[#1f2b40] shadow-[inset_0_1px_0_#ffffff] active:from-[#dce4f2] active:to-[#cfd9eb] disabled:opacity-45 ${className}`}
     >
       {children}
     </button>
