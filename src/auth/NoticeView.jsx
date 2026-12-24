@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../storage/supabase'
-import { Button, Modal, RoAddButton, RoMiniBtn, RoSheet, WindowPanel } from '../ui'
+import { Button, Modal, RoAddButton, RoBanner, RoMiniBtn, RoSheet, WindowPanel } from '../ui'
 
 const todayIso = () => new Date().toLocaleDateString('en-CA')
 const toRocDate = (iso) => (iso?.includes('-') ? `${Number(iso.split('-')[0]) - 1911}/${iso.slice(5).replace('-', '/')}` : iso || '')
@@ -157,10 +157,14 @@ export function NoticeView({ user, perms = {} }) {
               />
             </div>
           ) : (
-            <div className="max-h-[45vh] overflow-y-auto rounded-[2px] bg-stone-50 p-3">
-              <p className="whitespace-pre-wrap text-sm text-stone-700">{activeNotice?.body}</p>
-              {activeNotice?.author_name ? <p className="mt-3 text-right text-xs text-stone-500">發布人：{activeNotice.author_name}</p> : null}
-            </div>
+            <RoSheet className="p-2.5 space-y-2">
+              <RoBanner>
+                {activeNotice?.author_name ? `發布人：${activeNotice.author_name}` : '門市公告'} · {toRocDate(activeNotice?.notice_date)}
+              </RoBanner>
+              <div className="max-h-[40vh] overflow-y-auto px-1 py-0.5">
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#1f2b40]">{activeNotice?.body}</p>
+              </div>
+            </RoSheet>
           )}
 
           {!editing ? (
@@ -171,13 +175,19 @@ export function NoticeView({ user, perms = {} }) {
                   {hasSigned ? '已簽名 ✓' : '已讀簽名'}
                 </RoMiniBtn>
               </div>
-              {sigs.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5 rounded-[2px] border border-stone-100 p-2">
-                  {sigs.map((s, idx) => (
-                    <span key={s.userId || `${s.name}-${idx}`} className="rounded-[2px] bg-stone-100 px-2 py-0.5 text-xs text-stone-700">{(s.userId && staffMap[s.userId]) || s.name} ({toRocDate(s.date).slice(4)})</span>
-                  ))}
-                </div>
-              ) : <p className="text-xs text-stone-400">尚未有同仁簽名</p>}
+              <RoSheet className="p-2">
+                {sigs.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {sigs.map((s, idx) => (
+                      <span key={s.userId || `${s.name}-${idx}`} className="rounded-[2px] border border-[#b7cef5] bg-[#eef3fc] px-2 py-0.5 text-xs font-medium text-[#1f2b40]">
+                        {(s.userId && staffMap[s.userId]) || s.name}（{toRocDate(s.date).slice(4)}）
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-center text-xs text-stone-400">尚未有同仁簽名</p>
+                )}
+              </RoSheet>
             </div>
           ) : null}
 
@@ -185,12 +195,12 @@ export function NoticeView({ user, perms = {} }) {
             {editing ? (
               <>
                 <RoMiniBtn onClick={() => setEditing(false)}>取消</RoMiniBtn>
-                <Button type="submit" className="px-3">儲存修改</Button>
+                <RoMiniBtn type="submit" className="border-[#4a6ba3] font-semibold">儲存修改</RoMiniBtn>
               </>
             ) : (
               <>
                 {perms.noticeDel ? <RoMiniBtn onClick={() => setDeleteTarget(activeNotice)} className="text-red-700">刪除</RoMiniBtn> : null}
-                {perms.noticeWrite ? <Button type="button" variant="secondary" confirmTitle="確認編輯公告" confirmText="確定要編輯這則公告嗎？" onClick={() => setEditing(true)} className="px-2.5">編輯</Button> : null}
+                {perms.noticeWrite ? <RoMiniBtn onClick={() => setEditing(true)}>編輯</RoMiniBtn> : null}
               </>
             )}
           </div>
