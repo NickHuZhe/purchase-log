@@ -205,33 +205,39 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
                 ) : null}
               </div>
 
-              {/* 第二排：數量框（左）與 單價/市價框（右）1:1 對半寬敞輸入 */}
-              <div className="grid grid-cols-2 gap-1.5">
-                <div className="relative">
-                  <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="數量（預設 1）" className="pr-10 text-right" />
-                  <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-xs font-medium text-stone-500">{unitLabel}</span>
+              {/* 第二排：數量框 ＋ 單價/市價框 ＋ 與「整張送出」等寬等高的「加入暫存」按鈕 */}
+              <div className="flex items-center gap-1.5">
+                <div className="relative min-w-0 flex-1">
+                  <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="1" className="pr-9 text-right" />
+                  <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[11px] font-medium text-stone-500">{unitLabel}</span>
                 </div>
-                <div className="relative">
+                <div className="relative min-w-0 flex-1">
                   {priceUnlocked ? (
-                    <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={unitLabel === '件' ? '輸入件價' : isMarketItem ? '輸入市價' : '輸入單價'} className="text-right" />
+                    <NumberInput decimal value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} placeholder={unitLabel === '件' ? '件價' : isMarketItem ? '市價' : '單價'} className="text-right" />
                   ) : (
                     <button
                       type="button"
                       disabled={!selectedItem}
                       onClick={() => { setUnitPrice(String(selectedItem?.lastUnitPrice || '')); setPriceUnlocked(true) }}
                       title="點擊微調單價"
-                      className="flex min-h-11 w-full items-center justify-end gap-1 rounded-[2px] border border-stone-300 bg-stone-100 px-2.5 text-sm font-semibold tabular-nums text-stone-900 active:bg-stone-200"
+                      className="flex min-h-11 w-full items-center justify-end gap-1 rounded-[2px] border border-stone-300 bg-stone-100 px-2 text-xs font-semibold tabular-nums text-stone-900 active:bg-stone-200"
                     >
-                      <span>NT$ {Math.round(Number(selectedItem?.lastUnitPrice || 0)).toLocaleString()}</span>
+                      <span>{Math.round(Number(selectedItem?.lastUnitPrice || 0)).toLocaleString()}</span>
                       <span className="text-[10px] text-stone-400">✎</span>
                     </button>
                   )}
                 </div>
+                <RoMiniBtn
+                  type="submit"
+                  disabled={supplierItems.length === 0}
+                  className="w-[4.75rem] shrink-0 px-0 text-center"
+                >
+                  加入暫存
+                </RoMiniBtn>
               </div>
             </div>
         {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
         {notice ? <p role="status" className="rounded-[2px] bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p> : null}
-        <Button type="submit" variant="secondary" disabled={supplierItems.length === 0} className="w-full">{curPreviewSub > 0 ? `加入暫存（NT$ ${curPreviewSub.toLocaleString()}）` : "加入暫存"}</Button>
 
         <div className="space-y-2 border-t border-stone-200 pt-3">
           <RoSectionDot title={`暫存明細（${draft.length} 樣）`} right={<MoneyText amount={draftTotal} className="text-xs font-bold text-[#1f2b40]" />} />
@@ -269,7 +275,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
               <span className="rounded-[2px] border border-[#5c78a8] bg-gradient-to-b from-[#b7cef5] to-[#7fa4e0] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1f2b40]">{draft.length}樣</span>
               <MoneyText amount={draftTotal} className="font-semibold text-[#1f2b40]" />
             </div>
-            <RoMiniBtn disabled={draft.length === 0} onClick={() => setConfirmOpen(true)} className="border-[#4a6ba3] font-semibold">整張送出</RoMiniBtn>
+            <RoMiniBtn disabled={draft.length === 0} onClick={() => setConfirmOpen(true)} className="w-[4.75rem] shrink-0 border-[#4a6ba3] px-0 text-center font-semibold">整張送出</RoMiniBtn>
           </div>
         </div>
 
