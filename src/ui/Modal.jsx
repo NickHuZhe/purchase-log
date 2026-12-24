@@ -1,5 +1,4 @@
 import { RoTitleGem } from './RoTitleGem'
-import { RoScrollBox } from './RoScrollBox'
 import { useEffect } from 'react'
 
 export function Modal({ open, title, onClose, hideClose = false, headerRight = null, children }) {
@@ -22,8 +21,11 @@ export function Modal({ open, title, onClose, hideClose = false, headerRight = n
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
     >
       <div className="w-full max-w-sm overflow-hidden rounded-[4px] border border-[#4c5d7a] bg-white shadow-lg">
-        <div className="flex items-center justify-between gap-2 border-b border-[#8d9cb8] bg-gradient-to-b from-[#eef3fc] to-[#d9e3f5] px-3 py-2">
-          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#1f2b40]"><RoTitleGem /><span>{title}</span></h3>
+        <div className="flex min-h-[30px] shrink-0 items-center justify-between gap-2 rounded-t-[3px] border-b border-[#5b7199] bg-gradient-to-b from-[#f4f8ff] via-[#bfd0eb] to-[#dce7f7] px-2.5 py-1 shadow-[inset_0_1px_0_#ffffff,inset_0_-1px_0_#eef5ff]">
+          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#1f2b40]">
+            <RoTitleGem />
+            <span>{title}</span>
+          </h3>
           <div className="flex shrink-0 items-center gap-1.5">
             {headerRight}
             {hideClose ? null : (
