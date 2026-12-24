@@ -86,7 +86,7 @@ export function SupplierTab({
   }
 
   return (
-    <WindowPanel title="現有廠商">
+    <WindowPanel title="現有廠商" fixedHeight>
       <Modal open={formOpen} title={editingId ? '編輯廠商' : '新增廠商'} onClose={resetForm}>
         <form onSubmit={handleSubmit} className="space-y-3">
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="廠商名稱（例如 大發肉品）" className="min-h-11 w-full rounded-[2px] border border-[#6f82a3] bg-[#f8faff] px-3 text-base text-[#1f2b40]" />
@@ -115,8 +115,8 @@ export function SupplierTab({
         </form>
       </Modal>
 
-      <RoSheet className="overflow-hidden">
-        <RoScrollBox maxHeight="max-h-[58vh]"><ul className="divide-y divide-stone-100">
+      <RoSheet className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <RoScrollBox maxHeight="flex-1"><ul className="divide-y divide-stone-100">
         {suppliers.map((s, idx) => {
           const count = getItemsForSupplier(items, s.id).length
           const expanded = expandedId === s.id

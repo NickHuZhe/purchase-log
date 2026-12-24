@@ -84,7 +84,7 @@ export function NoticeView({ user, perms = {} }) {
   const hasSigned = Boolean(user?.id && sigs.some((s) => (s.userId ? s.userId === user.id : s.name === user.name)))
 
   return (
-    <WindowPanel title="店內公告">
+    <WindowPanel title="店內公告" fixedHeight>
       {(() => {
         const isSignedByMe = (item) => {
           const arr = Array.isArray(item.signatures) ? item.signatures : [];
@@ -97,8 +97,8 @@ export function NoticeView({ user, perms = {} }) {
           return true;
         });
         return (
-          <div className="space-y-2">
-            <div className="flex items-stretch">
+          <div className="flex min-h-0 flex-1 flex-col justify-between gap-2">
+            <div className="flex min-h-0 flex-1 items-stretch">
               <RoSideTabs
                 active={tabFilter}
                 onChange={setTabFilter}
@@ -109,7 +109,7 @@ export function NoticeView({ user, perms = {} }) {
                 ]}
               />
               <div className="min-w-0 flex-1 rounded-[2px] border border-[#c5d1e6] bg-white p-2">
-                <RoScrollBox maxHeight="max-h-[52vh]" className="min-h-[12rem]"><div className="space-y-1.5">
+                <RoScrollBox maxHeight="flex-1"><div className="space-y-1.5">
                   {loading ? (
                     <div className="flex h-40 items-center justify-center text-xs text-stone-400">載入任務公告中...</div>
                   ) : visibleNotices.length === 0 ? (

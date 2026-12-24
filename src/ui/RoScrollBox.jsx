@@ -62,11 +62,11 @@ export function RoScrollBox({ children, maxHeight = 'max-h-[52vh]', className = 
   }
 
   return (
-    <div className="relative flex items-stretch">
+    <div className={`relative flex items-stretch ${maxHeight === "flex-1" ? "min-h-0 flex-1" : ""}`}>
       <div
         ref={viewRef}
         onScroll={sync}
-        className={`ro-no-native-scroll min-w-0 flex-1 overflow-y-auto ${maxHeight} ${info.show ? 'pr-1.5' : ''} ${className}`}
+        className={`ro-no-native-scroll min-w-0 flex-1 overflow-y-auto ${maxHeight === "flex-1" ? "h-full" : maxHeight} ${info.show ? 'pr-1.5' : ''} ${className}`}
       >
         {children}
       </div>

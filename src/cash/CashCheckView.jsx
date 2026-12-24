@@ -203,9 +203,9 @@ export function CashCheckView({ user, perms = {} }) {
   const autoRev = calcRevenue(vals)
 
   return (
-    <WindowPanel title="現金盤點" right={perms.exportCsv ? <RoMiniBtn disabled={visibleRecords.length === 0} onClick={exportCashCsv} className="!min-h-6 !min-w-[3.75rem] px-2">匯出</RoMiniBtn> : null}>
-      <RoSheet className="p-2">
-        <RoScrollBox maxHeight="max-h-[52vh]" className="min-h-[13rem]"><div className="space-y-1.5">
+    <WindowPanel title="現金盤點" fixedHeight right={perms.exportCsv ? <RoMiniBtn disabled={visibleRecords.length === 0} onClick={exportCashCsv} className="!min-h-6 !min-w-[3.75rem] px-2">匯出</RoMiniBtn> : null}>
+      <RoSheet className="flex min-h-0 flex-1 flex-col p-2">
+        <RoScrollBox maxHeight="flex-1"><div className="space-y-1.5">
           {loading ? (
             <div className="flex h-44 items-center justify-center text-xs text-stone-400">載入盤點紀錄中...</div>
           ) : visibleRecords.length === 0 ? (

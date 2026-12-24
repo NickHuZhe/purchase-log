@@ -124,7 +124,7 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
   }
 
   return (
-    <WindowPanel title="進貨紀錄" right={perms.exportCsv ? <RoMiniBtn disabled={filtered.length === 0} onClick={exportFilteredCsv} className="!min-h-6 !min-w-[3.75rem] px-2">匯出</RoMiniBtn> : null}>
+    <WindowPanel title="進貨紀錄" fixedHeight right={perms.exportCsv ? <RoMiniBtn disabled={filtered.length === 0} onClick={exportFilteredCsv} className="!min-h-6 !min-w-[3.75rem] px-2">匯出</RoMiniBtn> : null}>
       <div className="grid grid-cols-[1fr_8.25rem] sm:grid-cols-[1fr_10rem] items-center gap-1.5">
         <div className="flex items-center gap-1 min-w-0">
           <span className="shrink-0 font-mono text-[11px] font-black text-[#1f2b40]">DATE</span>
@@ -140,11 +140,11 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
         </div>
       </div>
       {rangeError ? <p role="alert" className="rounded-[2px] bg-red-50 px-2.5 py-1.5 text-xs text-red-700">{rangeError}</p> : null}
-      <div>
-        <div className="grid grid-cols-[4rem_1fr_2.75rem_5rem] items-center border-b border-[#c5d1e6] px-1 pb-1.5 text-xs font-semibold text-[#1f2b40]">
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="grid shrink-0 grid-cols-[4rem_1fr_2.75rem_5rem] items-center border-b border-[#c5d1e6] px-1 pb-1.5 text-xs font-semibold text-[#1f2b40]">
           <span>日期</span><span>廠商</span><span className="text-center">樣數</span><span className="text-right">金額</span>
         </div>
-        <RoScrollBox maxHeight="max-h-[52vh]" className="min-h-[13rem]"><div className="divide-y divide-stone-100">
+        <RoScrollBox maxHeight="flex-1"><div className="divide-y divide-stone-100">
           {groups.length === 0 ? (
             <div className="flex h-44 items-center justify-center text-xs text-stone-400">這個條件下沒有進貨紀錄</div>
           ) : groups.map((g) => {
