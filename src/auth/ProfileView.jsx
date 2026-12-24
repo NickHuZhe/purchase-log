@@ -129,6 +129,14 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
   const [newTitle, setNewTitle] = useState('兼職 PT')
   const [selectedStaffId, setSelectedStaffId] = useState('')
   const [viewTarget, setViewTarget] = useState(null)
+
+  async function handleUnbindDevice(target) {
+    if (!target?.id || !supabase) return
+    const { error } = await supabase.from('staff_profiles').update({ bound_device_id: '', bound_device_info: '' }).eq('id', target.id)
+    if (error) return setErr('解除裝置綁定失敗：' + error.message)
+    setStaffList((prev) => prev.map((s) => (s.id === target.id ? { ...s, bound_device_id: '', bound_device_info: '' } : s)))
+    setMsg(`已解除「${target.name}」的裝置綁定，下次登入將自動綁定新裝置`)
+  }
   const [pwdOpen, setPwdOpen] = useState(false)
   const [oldPwd, setOldPwd] = useState('')
   const [pwdVerified, setPwdVerified] = useState(false)
@@ -484,7 +492,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                     <RoQuestRow
                       badge={shortBadge}
                       title={`${s.name}（${empNo}）`}
-                      sub={`${label} · ${m.en}`}
+                      sub={`${label}${s.bound_device_id ? ` · 已綁定(${s.bound_device_info || "裝置"})` : " · 未綁定裝置"}`}
                       checked={profileDone}
                       active={selected}
                       onClick={() => { setSelectedStaffId(selected ? '' : s.id); setMsg(''); setErr('') }}
@@ -493,6 +501,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                       <div className="flex items-center justify-end gap-1.5 px-1 pb-1">
                         {canViewStaff ? <RoMiniBtn onClick={() => setViewTarget(s)}>查看</RoMiniBtn> : null}
                         {canUnlockStaff ? <RoMiniBtn onClick={() => setReturnConfirmTarget(s)}>退回</RoMiniBtn> : null}
+                        {(canUnlockStaff || gmMode) && s.bound_device_id ? <RoMiniBtn onClick={() => handleUnbindDevice(s)}>解綁裝置</RoMiniBtn> : null}
                         {gmMode ? <RoMiniBtn onClick={() => setRoleTarget(s)} className="border-[#4a6ba3] font-semibold">職位調整</RoMiniBtn> : null}
                       </div>
                     ) : null}

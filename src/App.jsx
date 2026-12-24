@@ -24,6 +24,28 @@ function getLocalToday() {
   return `${y}-${m}-${d}`
 }
 
+
+const DEVICE_TOKEN_KEY = 'purchase_log_device_token'
+
+function getOrCreateDeviceToken() {
+  try {
+    let tk = localStorage.getItem(DEVICE_TOKEN_KEY)
+    if (!tk) {
+      tk = 'dev_' + crypto.randomUUID()
+      localStorage.setItem(DEVICE_TOKEN_KEY, tk)
+    }
+    return tk
+  } catch {
+    return ''
+  }
+}
+
+function getDeviceSummary() {
+  const ua = navigator.userAgent || ''
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : '手機裝置'
+  return `${os} (${window.screen?.width || 0}×${window.screen?.height || 0})`
+}
+
 export default function App() {
   const [user, setUser] = useState(null)
   const [showNotice, setShowNotice] = useState(true)
@@ -81,6 +103,35 @@ export default function App() {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) return { ok: false, message: "帳號或密碼輸入錯誤，請重新確認" }
     const u = data.user
+
+    if (account !== "7777777") {
+      const localToken = getOrCreateDeviceToken()
+      if (!localToken) {
+        await supabase.auth.signOut()
+        return { ok: false, message: "請勿使用無痕視窗登入，請改用一般瀏覽器開啟" }
+      }
+      const { data: prof } = await supabase
+        .from('staff_profiles')
+        .select('name, role, bound_device_id, bound_device_info')
+        .eq('id', u.id)
+        .maybeSingle()
+      const boundId = prof?.bound_device_id || ''
+      if (boundId && boundId !== localToken) {
+        await supabase.auth.signOut()
+        const devHint = prof?.bound_device_info ? `（${prof.bound_device_info}）` : ''
+        return { ok: false, message: `此帳號已綁定其他裝置${devHint}，如需換機請洽主管解除綁定` }
+      }
+      if (!boundId) {
+        await supabase.from('staff_profiles').upsert({
+          id: u.id,
+          name: prof?.name || u.user_metadata?.name || account,
+          role: prof?.role || u.user_metadata?.role || 'staff',
+          bound_device_id: localToken,
+          bound_device_info: getDeviceSummary(),
+        })
+      }
+    }
+
     setShowNotice(true)
     await syncUserProfile(u)
     return { ok: true }
