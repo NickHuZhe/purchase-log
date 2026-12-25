@@ -69,10 +69,31 @@ export function CashCheckView({ user, perms = {} }) {
 
   useEffect(() => {
     if (!supabase) return setLoading(false)
-    supabase.from('cash_checks').select('*').order('check_date', { ascending: false }).then(({ data }) => {
-      if (data) setRecords(data)
-      setLoading(false)
-    })
+    let alive = true
+    const loadCash = () => {
+      supabase.from('cash_checks').select('*').order('check_date', { ascending: false }).then(({ data }) => {
+        if (!alive) return
+        if (data) {
+          setRecords(data)
+          setActiveRec((prev) => (prev?.id ? data.find((r) => r.id === prev.id) || prev : prev))
+        }
+        setLoading(false)
+      })
+    }
+    loadCash()
+    const ch = supabase
+      .channel('cash-live-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'cash_checks' }, loadCash)
+      .subscribe()
+    const onVis = () => { if (document.visibilityState === 'visible') loadCash() }
+    document.addEventListener('visibilitychange', onVis)
+    const iv = setInterval(() => { if (document.visibilityState === 'visible') loadCash() }, 15000)
+    return () => {
+      alive = false
+      clearInterval(iv)
+      document.removeEventListener('visibilitychange', onVis)
+      supabase.removeChannel(ch)
+    }
   }, [])
 
   const todayRec = records.find((r) => r.check_date === today) || null

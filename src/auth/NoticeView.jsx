@@ -30,8 +30,32 @@ export function NoticeView({ user, perms = {} }) {
 
   useEffect(() => {
     if (!supabase) return setLoading(false)
-    supabase.from('notices').select('*').order('notice_date', { ascending: false }).order('created_at', { ascending: false })
-      .then(({ data }) => { if (data) setNotices(data); setLoading(false) })
+    let alive = true
+    const loadNotices = () => {
+      supabase.from('notices').select('*').order('notice_date', { ascending: false }).order('created_at', { ascending: false })
+        .then(({ data }) => {
+          if (!alive) return
+          if (data) {
+            setNotices(data)
+            setActiveNotice((prev) => (prev?.id ? data.find((n) => n.id === prev.id) || prev : prev))
+          }
+          setLoading(false)
+        })
+    }
+    loadNotices()
+    const ch = supabase
+      .channel('notices-live-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notices' }, loadNotices)
+      .subscribe()
+    const onVis = () => { if (document.visibilityState === 'visible') loadNotices() }
+    document.addEventListener('visibilitychange', onVis)
+    const iv = setInterval(() => { if (document.visibilityState === 'visible') loadNotices() }, 15000)
+    return () => {
+      alive = false
+      clearInterval(iv)
+      document.removeEventListener('visibilitychange', onVis)
+      supabase.removeChannel(ch)
+    }
   }, [])
 
   function openDetail(item) {
