@@ -76,8 +76,9 @@ export function CashCheckView({ user, perms = {} }) {
   }, [])
 
   const todayRec = records.find((r) => r.check_date === today) || null
-  const minDate7 = (() => { const d = new Date(); d.setDate(d.getDate() - 6); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })()
-  const visibleRecords = perms.viewOver7Days ? records : records.filter((r) => r.check_date >= minDate7)
+  const maxCashViewDays = Number(perms.cashViewDays ?? (perms.viewOver7Days ? 9999 : 7))
+  const minCashDate = (() => { const d = new Date(); d.setDate(d.getDate() - Math.max(0, maxCashViewDays - 1)); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })()
+  const visibleRecords = maxCashViewDays >= 9999 ? records : records.filter((r) => r.check_date >= minCashDate)
 
   function openDayModal(rec, preferredShift) {
     const targetRec = rec || { id: '', check_date: today, shifts: {} }

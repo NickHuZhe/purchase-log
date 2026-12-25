@@ -607,6 +607,22 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                 <div className="flex items-center justify-between gap-2 py-2">
                   <span className="font-semibold text-[#1f2b40]">現金盤點</span>
                   <div className="flex items-center gap-1.5">
+                    <div className="w-28">
+                      <SelectBox
+                        compact
+                        value={String(Number(curPerms.cashViewDays ?? (curPerms.viewOver7Days ? 9999 : 7)))}
+                        dialogTitle="設定現金盤點最高查閱天數"
+                        options={[
+                          { value: '1', label: '僅查閱當天', hint: '僅可查閱當日現金盤點紀錄。' },
+                          { value: '3', label: '3 日內查閱', hint: '僅可查閱最近 3 日內的盤點紀錄。' },
+                          { value: '7', label: '7 日內查閱', hint: '僅可查閱最近 7 日內的盤點紀錄。' },
+                          { value: '14', label: '14 日內查閱', hint: '僅可查閱最近 14 日內的盤點紀錄。' },
+                          { value: '30', label: '30 日內查閱', hint: '僅可查閱最近 30 日內的盤點紀錄。' },
+                          { value: '9999', label: '不限天數查閱', hint: '可查閱所有歷史盤點紀錄（不限天數）。' },
+                        ]}
+                        onChange={(val) => togglePerm('cashViewDays', Number(val))}
+                      />
+                    </div>
                     <button type="button" onClick={() => togglePerm('cashEdit', !curPerms.cashEdit)} className={btnCls(curPerms.cashEdit)}>編輯</button>
                     <button type="button" onClick={() => togglePerm('cashDel', !curPerms.cashDel)} className={btnCls(curPerms.cashDel)}>刪除</button>
                   </div>
@@ -615,7 +631,6 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                 <div className="flex items-center justify-between gap-2 py-2">
                   <span className="font-semibold text-[#1f2b40]">歷史與報表</span>
                   <div className="flex items-center gap-1.5">
-                    <button type="button" onClick={() => togglePerm('viewOver7Days', !curPerms.viewOver7Days)} className={btnCls(curPerms.viewOver7Days)}>查看 7 日前</button>
                     <button type="button" onClick={() => togglePerm('exportCsv', !curPerms.exportCsv)} className={btnCls(curPerms.exportCsv)}>匯出 CSV</button>
                   </div>
                 </div>

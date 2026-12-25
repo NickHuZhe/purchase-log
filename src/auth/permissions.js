@@ -16,7 +16,8 @@ export const ALL_PERMS = {
   orderViewDays: 9999,
   orderEditDays: 9999,
   orderDel: true,
-  cashEdit: true,
+  cashViewDays: 9999,
+  cashViewDays: 14, cashEdit: true,
   cashDel: true,
   staffAdd: true,
   staffRole: true,
@@ -27,10 +28,10 @@ export const ALL_PERMS = {
 }
 
 export const DEFAULT_ROLE_PERMS = {
-  '兼職 PT': { noticeWrite: false, noticeDel: false, supplierWrite: false, supplierDel: false, orderViewDays: 7, orderEditDays: 3, orderDel: false, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false, viewOver7Days: false, exportCsv: false },
-  '正職 CS': { noticeWrite: false, noticeDel: false, supplierWrite: false, supplierDel: false, orderViewDays: 7, orderEditDays: 7, orderDel: false, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false, viewOver7Days: false, exportCsv: false },
-  '資深人員 SCS': { noticeWrite: false, noticeDel: false, supplierWrite: true, supplierDel: false, orderViewDays: 7, orderEditDays: 7, orderDel: false, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false, viewOver7Days: false, exportCsv: false },
-  '儲備幹部 MT': { noticeWrite: true, noticeDel: false, supplierWrite: true, supplierDel: false, orderViewDays: 14, orderEditDays: 14, orderDel: false, cashEdit: true, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false, viewOver7Days: false, exportCsv: false },
+  '兼職 PT': { noticeWrite: false, noticeDel: false, supplierWrite: false, supplierDel: false, orderViewDays: 7, orderEditDays: 3, orderDel: false, cashViewDays: 7, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false, viewOver7Days: false, exportCsv: false },
+  '正職 CS': { noticeWrite: false, noticeDel: false, supplierWrite: false, supplierDel: false, orderViewDays: 7, orderEditDays: 7, orderDel: false, cashViewDays: 7, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false, viewOver7Days: false, exportCsv: false },
+  '資深人員 SCS': { noticeWrite: false, noticeDel: false, supplierWrite: true, supplierDel: false, orderViewDays: 7, orderEditDays: 7, orderDel: false, cashViewDays: 7, cashEdit: false, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false, viewOver7Days: false, exportCsv: false },
+  '儲備幹部 MT': { noticeWrite: true, noticeDel: false, supplierWrite: true, supplierDel: false, orderViewDays: 14, orderEditDays: 14, orderDel: false, cashViewDays: 14, cashEdit: true, cashDel: false, staffAdd: false, staffRole: false, staffView: false, staffUnlock: false, viewOver7Days: false, exportCsv: false },
   '副店長 AM': { ...ALL_PERMS, staffRole: false, staffView: false, staffUnlock: false, viewOver7Days: false, exportCsv: false },
   '店長 SM': { ...ALL_PERMS, staffView: false, staffUnlock: false, viewOver7Days: false, exportCsv: false },
   'GM': { ...ALL_PERMS },
@@ -51,6 +52,7 @@ export function resolveUserPerms(user, permMap = {}) {
   const saved = permMap[meta.label] || {}
   const base = { ...DEFAULT_ROLE_PERMS['兼職 PT'], ...(DEFAULT_ROLE_PERMS[meta.label] || {}), ...saved }
   if (saved.orderViewDays === undefined && saved.viewOver7Days !== undefined) base.orderViewDays = saved.viewOver7Days ? 9999 : 7
+  if (saved.cashViewDays === undefined && saved.viewOver7Days !== undefined) base.cashViewDays = saved.viewOver7Days ? 9999 : 7
   if (saved.staffAdd === undefined && saved.staffManage !== undefined) base.staffAdd = Boolean(saved.staffManage)
   if (saved.staffRole === undefined && saved.staffManage !== undefined) base.staffRole = Boolean(saved.staffManage)
   return base
