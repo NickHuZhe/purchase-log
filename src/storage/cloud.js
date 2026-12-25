@@ -43,25 +43,27 @@ export const cloud = {
   async addEntry(order, item) {
     if (!supabase) return
     if (order) {
-      const r1 = check(await supabase.from('purchase_orders').insert({
+      const r1 = check(await supabase.from('purchase_orders').upsert({
         id: order.id,
         order_date: order.date,
         supplier_id: order.supplierId,
         recorder_id: order.recorderId || null,
         recorder_name: order.recorderName,
         note: order.note || '',
-      }))
+      }, { onConflict: 'id', ignoreDuplicates: true }))
       if (r1?.error) return
     }
-    check(await supabase.from('purchase_items').insert({
-      id: item.id,
-      order_id: item.orderId,
-      item_id: item.itemId,
-      unit: item.unit || '',
-      qty: item.qty,
-      base_unit_price: item.baseUnitPrice,
-      unit_price: item.unitPrice,
-    }))
+    if (item) {
+      check(await supabase.from('purchase_items').insert({
+        id: item.id,
+        order_id: item.orderId,
+        item_id: item.itemId,
+        unit: item.unit || '',
+        qty: item.qty,
+        base_unit_price: item.baseUnitPrice,
+        unit_price: item.unitPrice,
+      }))
+    }
   },
   updateEntry: async (id, p) => check(await supabase?.from('purchase_items').update({ qty: p.qty, unit_price: p.unitPrice }).eq('id', id)),
   async deleteEntry(id, dropOrderId) {

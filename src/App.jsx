@@ -382,7 +382,7 @@ export default function App() {
     return round1((Number(a) || 0) + (Number(b) || 0))
   }
 
-  function handleAddEntry(payload) {
+  async function handleAddEntry(payload) {
     const targetDate = payload.date || getLocalToday()
     const supplierId = payload.supplierId
     const incomingList = Array.isArray(payload.items)
@@ -438,10 +438,10 @@ export default function App() {
         }
         nextPurchaseItems = [newItem, ...nextPurchaseItems]
         if (needCreateOrderInCloud) {
-          cloud.addEntry(targetOrder, newItem)
+          await cloud.addEntry(targetOrder, newItem)
           needCreateOrderInCloud = false
         } else {
-          cloud.addEntry(null, newItem)
+          await cloud.addEntry(targetOrder, newItem)
         }
       }
     }
