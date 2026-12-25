@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button, Modal, MoneyText, NumberInput, RoBanner, RoMiniBtn, RoSectionDot, SelectBox, WindowPanel , RoScrollBox } from '../ui'
-import { calcSubtotal, getInvalidTael, isJinUnit } from './calc'
+import { calcSubtotal, formatJinLabel, getInvalidTael, isJinUnit } from './calc'
 
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 function getLocalToday() {
@@ -75,6 +75,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
     const parsedPrice = priceUnlocked ? round1(unitPrice) : basePrice
     if (!supplierId || !selectedItem) return setError('這家廠商還沒有品項，請先建立')
     if (!(parsedQty > 0) || parsedPrice <= 0) return setError('數量與單價都要大於 0')
+    if (getInvalidTael(qty === '' ? '1' : qty, unitLabel)) return setError('台斤小數為兩數（01～15兩），例如 1斤8兩請輸入 1.08')
     setError('')
     setNotice('')
     setDraft((prev) => [
@@ -103,6 +104,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
       supplierId,
       items: draft.map((row) => ({
         itemId: row.itemId,
+        unit: row.unit,
         qty: row.qty,
         baseUnitPrice: row.baseUnitPrice,
         unitPrice: row.unitPrice,
@@ -206,7 +208,7 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
               {/* 第二排：數量框 ＋ 單價/市價框 ＋ 與「整張送出」等寬等高的「加入暫存」按鈕 */}
               <div className="flex items-center gap-1.5">
                 <div className="relative min-w-0 flex-1">
-                  <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder="1" className="pr-9 text-right" />
+                  <NumberInput decimal value={qty} onChange={(e) => setQty(e.target.value)} placeholder={isJinUnit(unitLabel) ? "1.00" : "1"} className="pr-9 text-right" />
                   <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[11px] font-medium text-stone-500">{unitLabel}</span>
                 </div>
                 <div className="relative min-w-0 flex-1">
@@ -233,6 +235,11 @@ export function EntryForm({ suppliers, items, onAddEntry, onClose }) {
                   加入暫存
                 </RoMiniBtn>
               </div>
+              {isJinUnit(unitLabel) ? (
+                <p className="text-[11px] text-stone-500">
+                  台斤 16 兩制（小數兩位為兩數，如 1.08＝1斤8兩）{qty && !getInvalidTael(qty, unitLabel) ? ` → 目前：${formatJinLabel(qty)}` : ''}
+                </p>
+              ) : null}
             </div>
         {error ? <p role="alert" className="rounded-[2px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
         {notice ? <p role="status" className="rounded-[2px] bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p> : null}
