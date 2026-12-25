@@ -69,9 +69,12 @@ export function OrderList({ user, perms = {}, rows, onUpdateEntry, onDeleteEntry
 
   function applyRange(nextFrom, nextTo, moved) {
     if (!nextFrom || !nextTo) return
-    const minAllowed = daysAgo(6)
-    if (!perms.viewOver7Days && nextFrom < minAllowed) {
-      return setRangeError("目前職位僅限查閱 7 日內紀錄，超過 7 日需更高權限")
+    const maxViewDays = Number(perms.orderViewDays ?? (perms.viewOver7Days ? 9999 : 7))
+    if (maxViewDays < 9999) {
+      const minAllowed = daysAgo(Math.max(0, maxViewDays - 1))
+      if (nextFrom < minAllowed) {
+        return setRangeError(maxViewDays <= 1 ? "目前職位僅限查閱當日紀錄" : `目前職位僅限查閱 ${maxViewDays} 日內紀錄，超過需更高權限`)
+      }
     }
     if (nextFrom > nextTo) {
       if (moved === "from") nextTo = nextFrom

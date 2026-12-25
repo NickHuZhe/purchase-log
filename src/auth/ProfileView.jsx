@@ -567,25 +567,39 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 py-2">
-                  <span className="font-semibold text-[#1f2b40]">進貨紀錄</span>
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-28">
-                      <SelectBox
-                        compact
-                        value={String(Number(curPerms.orderEditDays ?? 7))}
-                        dialogTitle="設定進貨紀錄可編輯天數"
-                        options={[
-                          { value: '0', label: '禁止編輯', hint: '除本人 3 日內自我修正期外，不可編輯進貨紀錄。' },
-                          { value: '3', label: '3 日內編輯', hint: '僅可編輯最近 3 日內的進貨紀錄。' },
-                          { value: '7', label: '7 日內編輯', hint: '可編輯最近 7 日內的進貨紀錄。' },
-                          { value: '14', label: '14 日內編輯', hint: '可編輯最近 14 日內的進貨紀錄。' },
-                          { value: '9999', label: '不限天數', hint: '可修改所有歷史進貨紀錄（不限天數）。' },
-                        ]}
-                        onChange={(val) => togglePerm('orderEditDays', Number(val))}
-                      />
-                    </div>
+                <div className="space-y-1.5 py-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-[#1f2b40]">進貨紀錄</span>
                     <button type="button" onClick={() => togglePerm('orderDel', !curPerms.orderDel)} className={btnCls(curPerms.orderDel)}>刪除</button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <SelectBox
+                      compact
+                      value={String(Number(curPerms.orderViewDays ?? (curPerms.viewOver7Days ? 9999 : 7)))}
+                      dialogTitle="設定進貨紀錄最高查閱天數"
+                      options={[
+                        { value: '1', label: '僅查閱當天', hint: '僅可查閱當日進貨紀錄。' },
+                        { value: '3', label: '3 日內查閱', hint: '僅可查閱最近 3 日內的進貨紀錄。' },
+                        { value: '7', label: '7 日內查閱', hint: '僅可查閱最近 7 日內的進貨紀錄。' },
+                        { value: '14', label: '14 日內查閱', hint: '僅可查閱最近 14 日內的進貨紀錄。' },
+                        { value: '30', label: '30 日內查閱', hint: '僅可查閱最近 30 日內的進貨紀錄。' },
+                        { value: '9999', label: '不限天數查閱', hint: '可查閱所有歷史進貨紀錄（不限天數）。' },
+                      ]}
+                      onChange={(val) => togglePerm('orderViewDays', Number(val))}
+                    />
+                    <SelectBox
+                      compact
+                      value={String(Number(curPerms.orderEditDays ?? 7))}
+                      dialogTitle="設定進貨紀錄最高編輯天數"
+                      options={[
+                        { value: '0', label: '禁止編輯', hint: '除本人 3 日內自我修正期外，不可編輯進貨紀錄。' },
+                        { value: '3', label: '3 日內編輯', hint: '僅可編輯最近 3 日內的進貨紀錄。' },
+                        { value: '7', label: '7 日內編輯', hint: '可編輯最近 7 日內的進貨紀錄。' },
+                        { value: '14', label: '14 日內編輯', hint: '可編輯最近 14 日內的進貨紀錄。' },
+                        { value: '9999', label: '不限天數編輯', hint: '可修改所有歷史進貨紀錄（不限天數）。' },
+                      ]}
+                      onChange={(val) => togglePerm('orderEditDays', Number(val))}
+                    />
                   </div>
                 </div>
 
