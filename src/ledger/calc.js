@@ -1,7 +1,7 @@
 export const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10
 
 export function isJinUnit(unit) {
-  return unit === '台斤' || unit === '斤'
+  return unit === '台斤' || unit === '斤' || unit === '台斤&件'
 }
 
 export function getInvalidTael(qty, unit) {
