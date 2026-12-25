@@ -90,7 +90,7 @@ export function RoSectionDot({ title, right }) {
   )
 }
 
-export function RoQuestRow({ title, sub, checked = false, badge = 'EP', rightMeta, active = false, onClick }) {
+export function RoQuestRow({ title, sub, checked = false, badge = 'EP', avatarSrc = '', rightMeta, active = false, onClick }) {
   return (
     <button
       type="button"
@@ -102,14 +102,17 @@ export function RoQuestRow({ title, sub, checked = false, badge = 'EP', rightMet
       }`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <div className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border border-[#b88699] bg-gradient-to-b from-[#ffeef4] to-[#ffd4e4]">
-          <svg width="20" height="18" viewBox="0 0 24 22" aria-hidden="true">
-            <ellipse cx="12" cy="14" rx="8.5" ry="6.5" fill="#ff9ec2" stroke="#a64d70" strokeWidth="1.2" />
-            <path d="M12 7.5 C11 4.5, 14 3.5, 13 7.5" fill="none" stroke="#a64d70" strokeWidth="1.2" strokeLinecap="round" />
-            <circle cx="9.2" cy="13" r="1" fill="#4a1d30" />
-            <circle cx="14.8" cy="13" r="1" fill="#4a1d30" />
-            <path d="M11 15.2 Q12 16.2 13 15.2" fill="none" stroke="#4a1d30" strokeWidth="1" strokeLinecap="round" />
-          </svg>
+        <div className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border border-[#8d9cb8] bg-gradient-to-b from-[#eef6ff] to-[#d5e6fb]">
+          {avatarSrc ? (
+            <img
+              src={avatarSrc}
+              alt=""
+              style={avatarSrc.startsWith('/ro-icons/') ? { imageRendering: 'pixelated' } : undefined}
+              className={`h-6 w-6 ${avatarSrc.startsWith('/ro-icons/') ? 'object-contain' : 'rounded-[1px] object-cover'}`}
+            />
+          ) : (
+            <img src="/ro-icons/Poring.webp" alt="" style={{ imageRendering: 'pixelated' }} className="h-6 w-6 object-contain" />
+          )}
           {badge ? (
             <span className="absolute -top-1 -left-1 rounded-[2px] border border-[#5c78a8] bg-[#eef3fc] px-0.5 font-mono text-[8px] font-black leading-none text-[#1f2b40]">
               {badge}
