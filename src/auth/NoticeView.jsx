@@ -23,8 +23,8 @@ export function NoticeView({ user, perms = {} }) {
 
   useEffect(() => {
     if (!supabase) return
-    supabase.from('staff_profiles').select('id, name').then(({ data }) => {
-      if (data) setStaffMap(Object.fromEntries(data.map((r) => [r.id, r.name])))
+    supabase.from('staff_profiles').select('id, name, avatar_url').then(({ data }) => {
+      if (data) setStaffMap(Object.fromEntries(data.map((r) => [r.id, { name: r.name, avatar: r.avatar_url || '/ro-icons/Poring.webp' }])))
     })
   }, [user?.name])
 
@@ -194,11 +194,23 @@ export function NoticeView({ user, perms = {} }) {
               <RoSheet className="p-2">
                 {sigs.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
-                    {sigs.map((s, idx) => (
-                      <span key={s.userId || `${s.name}-${idx}`} className="rounded-[2px] border border-[#b7cef5] bg-[#eef3fc] px-2 py-0.5 text-xs font-medium text-[#1f2b40]">
-                        {(s.userId && staffMap[s.userId]) || s.name}（{toRocDate(s.date).slice(4)}）
-                      </span>
-                    ))}
+                    {sigs.map((s, idx) => {
+                      const info = s.userId ? staffMap[s.userId] : null;
+                      const displayName = (typeof info === 'object' ? info?.name : info) || s.name;
+                      const avatarSrc = (typeof info === 'object' && info?.avatar) || (s.userId === user?.id && user?.avatarUrl) || '/ro-icons/Poring.webp';
+                      const isSprite = avatarSrc.startsWith('/ro-icons/');
+                      return (
+                        <span key={s.userId || `${s.name}-${idx}`} className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#b7cef5] bg-[#eef3fc] py-0.5 pr-2 pl-1 text-xs font-medium text-[#1f2b40]">
+                          <img
+                            src={avatarSrc}
+                            alt=""
+                            style={isSprite ? { imageRendering: 'pixelated' } : undefined}
+                            className={`h-[18px] w-[18px] shrink-0 ${isSprite ? 'object-contain' : 'rounded-[1px] object-cover'}`}
+                          />
+                          <span>{displayName}（{toRocDate(s.date).slice(4)}）</span>
+                        </span>
+                      );
+                    })}
                   </div>
                 ) : (
                   <p className="text-center text-xs text-stone-400">尚未有同仁簽名</p>
