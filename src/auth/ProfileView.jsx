@@ -491,6 +491,7 @@ export function ProfileView({ open, user, perms = {}, permMap = {}, onUpdatePerm
                   <div key={s.id} className="space-y-1.5">
                     <RoQuestRow
                       badge={shortBadge}
+                      avatarSrc={s.avatar_url || '/ro-icons/Poring.webp'}
                       title={`${s.name}（${empNo}）`}
                       sub={`${label}${s.bound_device_id ? ` · 已綁定(${s.bound_device_info || "裝置"})` : " · 未綁定裝置"}`}
                       checked={profileDone}
