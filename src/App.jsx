@@ -92,8 +92,45 @@ export default function App() {
 
   useEffect(() => {
     if (!supabase || !user) return
-    fetchCloudStore().then((data) => { if (data) setStore(data) })
-    supabase.from('role_permissions').select('*').then(({ data }) => { if (data) setPermMap(Object.fromEntries(data.map((r) => [r.job_title, r.perms]))) }).catch((err) => console.error("fetchCloudStore failed:", err))
+    let alive = true
+    let timer = null
+    const refreshAll = () => {
+      if (!alive) return
+      fetchCloudStore()
+        .then((data) => { if (alive && data) setStore(data) })
+        .catch((err) => console.error("fetchCloudStore failed:", err))
+    }
+    const scheduleRefresh = () => {
+      clearTimeout(timer)
+      timer = setTimeout(refreshAll, 300)
+    }
+
+    refreshAll()
+    supabase.from('role_permissions').select('*').then(({ data }) => { if (alive && data) setPermMap(Object.fromEntries(data.map((r) => [r.job_title, r.perms]))) }).catch(() => {})
+
+    const channel = supabase
+      .channel('store-live-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'purchase_orders' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'purchase_items' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'suppliers' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, scheduleRefresh)
+      .subscribe()
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refreshAll()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') refreshAll()
+    }, 15000)
+
+    return () => {
+      alive = false
+      clearTimeout(timer)
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', onVisible)
+      supabase.removeChannel(channel)
+    }
   }, [user?.id])
 
   async function syncUserProfile(u) {
